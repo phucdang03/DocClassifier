@@ -1,0 +1,160 @@
+"""Chạy riêng bằng python -m pytest -q tests/verify_postgres.py trên PostgreSQL thử nghiệm."""
+
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+from fastapi import HTTPException
+from sqlalchemy.orm import sessionmaker
+
+from app.models import User
+from app.services.annotations import transition
+from app.services.documents import claim_extraction, get_accessible_document, recover_expired
+from tests.conftest import postgres_schema
+
+
+def test_upgrade_rollback_and_claim():
+    with postgres_schema(os.environ["TEST_POSTGRES_URL"]) as engine:
+
+        def alembic(*args, fail=False):
+            env = dict(os.environ, DATABASE_URL=engine.url.render_as_string(hide_password=False))
+            run = subprocess.run(
+                [sys.executable, "-m", "alembic", *args], capture_output=True, text=True, env=env
+            )
+            if fail:
+                assert run.returncode and "fk_dataset_item_labels_label_id_scope" in run.stderr, (
+                    run.stderr
+                )
+            else:
+                assert run.returncode == 0, run.stderr
+
+        def sql(query):
+            with engine.begin() as conn:
+                result = conn.exec_driver_sql(query)
+                return result.all() if result.returns_rows else None
+
+        alembic("upgrade", "0004")
+        sql("""
+        INSERT INTO users(email,password_hash) VALUES ('test@example.org','unused');
+        INSERT INTO documents(owner_id,filename,file_type,file_size,storage_path,content_hash,status)
+        VALUES (1,'example.txt','txt',2,'example.txt','hash','extracting');
+        INSERT INTO label_sets(name) VALUES ('Movies');
+        INSERT INTO labels(name,label_set_id) VALUES ('Drama',1),('Drama',2);
+        INSERT INTO datasets(label_set_id,name) VALUES (2,'sample');
+        INSERT INTO dataset_versions(dataset_id,version) VALUES(1,1);
+        INSERT INTO dataset_items(dataset_version_id,document_id,text_snapshot,split) VALUES (1,1,'sample','train');
+        INSERT INTO dataset_item_labels(item_id,label_id,name_snapshot) VALUES (1,1,'Drama');
+        INSERT INTO model_versions(label_set_id,dataset_version_id,version,algorithm,artifact_uri,preprocessing_version,config,metrics)
+        VALUES(2,1,1,'test','sample','1','{}','{}');
+        INSERT INTO model_version_labels(model_version_id,label_id,class_index,threshold) VALUES (1,2,0,0.5);
+        """)
+        alembic("upgrade", "head", fail=True)
+        assert sql("SELECT version_num FROM alembic_version") == [("0004",)]
+        assert sql("SELECT label_id FROM dataset_item_labels") == [(1,)]
+        sql("UPDATE dataset_item_labels SET label_id=2 WHERE item_id=1")
+        alembic("upgrade", "0005")
+        sql("""
+        INSERT INTO users(email,password_hash,role) VALUES ('one@example.org','sample','reviewer'),('two@example.org','sample','admin');
+        INSERT INTO document_labels(document_id,label_id,labeled_by) VALUES(1,1,1),(1,2,NULL);
+        INSERT INTO document_contents(document_id,text,metadata) VALUES (1,'sample','{"source":"cmu_movie_summary_corpus"}');
+        """)
+        alembic("upgrade", "head")
+        alembic("check")
+        assert sql("SELECT id,role FROM users ORDER BY id") == [
+            (1, "user"),
+            (2, "user"),
+            (3, "admin"),
+        ]
+        # The concurrency case below requires two independent administrators.
+        sql("UPDATE users SET role='admin' WHERE id=2")
+        assert sql("SELECT label_id,source FROM document_labels ORDER BY label_id") == [
+            (1, "manual"),
+            (2, "imported"),
+        ]
+        assert sql(
+            "SELECT label_set_id,status,revision FROM document_annotations ORDER BY label_set_id"
+        ) == [(1, "in_progress", 1), (2, "in_progress", 1)]
+        assert sql("SELECT labels->0->>'source' FROM annotation_events ORDER BY label_set_id") == [
+            ("manual",),
+            ("imported",),
+        ]
+        alembic("downgrade", "0005")
+        assert sql("SELECT count(*) FROM document_labels") == [(2,)]
+        for table in (
+            "dataset_versions",
+            "dataset_items",
+            "dataset_item_labels",
+            "model_version_labels",
+        ):
+            assert sql(f"SELECT label_set_id FROM {table}") == [(2,)]
+        alembic("downgrade", "0004")
+        assert sql("SELECT name_snapshot FROM dataset_item_labels") == [("Drama",)]
+        alembic("upgrade", "head")
+        factory = sessionmaker(engine)
+        with factory() as db:
+            assert recover_expired(db) == 1
+        barrier = Barrier(2)
+
+        def attempt():
+            with factory() as db:
+                barrier.wait(timeout=10)
+                return claim_extraction(db, 1)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            attempts = [pool.submit(attempt) for _ in range(2)]
+            tokens = [f.result(timeout=15) for f in attempts]
+        assert sum(t is not None for t in tokens) == 1
+
+        sql(
+            "UPDATE documents SET status='extracted',extraction_token=NULL,extraction_started_at=NULL WHERE id=1"
+        )
+        with factory() as db:
+            user = db.get(User, 1)
+            doc = get_accessible_document(db, user, 1, for_update=True)
+            transition(db, doc, 1, user, "submit", 1)
+
+        def decide(uid, action):
+            with factory() as db:
+                user = db.get(User, uid)
+                barrier.wait(timeout=10)
+                doc = get_accessible_document(db, user, 1, for_update=True)
+                try:
+                    transition(db, doc, 1, user, action, 2, note="review")
+                    return 200
+                except HTTPException as exc:
+                    return exc.status_code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            votes = [pool.submit(decide, 2, "approve"), pool.submit(decide, 3, "reject")]
+            assert sorted(t.result(timeout=15) for t in votes) == [200, 409]
+        assert sql("SELECT count(*) FROM annotation_events WHERE label_set_id=1") == [(3,)]
+        assert sql("SELECT revision FROM document_annotations WHERE label_set_id=2") == [(1,)]
+
+
+pytest_plugins = ["tests.test_annotations", "tests.test_training", "tests.test_deployment"]
+
+
+def test_concurrent_activation(client, case, pair):
+    assert os.environ["TEST_POSTGRES_URL"]
+    sync = Barrier(2)
+    url = "/api/label-sets/1/deployment"
+
+    def activate(mid):
+        sync.wait(timeout=10)
+        return client.post(
+            url + "/activate",
+            headers=case.admin,
+            json=dict(expected_revision=0, model_id=mid, note="race"),
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(activate, pair))
+    assert sorted(r.status_code for r in responses) == [200, 409]
+    winner = next(r.json()["active_id"] for r in responses if r.status_code == 200)
+    assert client.get(url, headers=case.admin).json() == dict(
+        label_set_id=1, revision=1, active_id=winner
+    )
+    assert len(client.get(url + "/history", headers=case.admin).json()) == 1
+    assert client.get(url + "/readiness", headers=case.admin).json()["model_id"] == winner

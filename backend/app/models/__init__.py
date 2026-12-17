@@ -1,0 +1,31 @@
+from app.models.annotation import AnnotationEvent, DocumentAnnotation
+
+# Import mọi model ở đây để Base.metadata (và Alembic) nhìn thấy chúng.
+from app.models.dataset import Dataset, DatasetItem, DatasetItemLabel, DatasetVersion
+from app.models.deployment import DeploymentEvent
+from app.models.document import Document, DocumentContent  # noqa: F401
+from app.models.document_label import DocumentLabel  # noqa: F401
+from app.models.label import Label  # noqa: F401
+from app.models.label_set import LabelSet
+from app.models.model_version import ModelVersion, ModelVersionLabel
+from app.models.prediction import Prediction
+from app.models.user import User  # noqa: F401
+
+__all__ = [
+    "DocumentAnnotation",
+    "AnnotationEvent",
+    "Prediction",
+    "DeploymentEvent",
+    "Document",
+    "DocumentContent",
+    "DocumentLabel",
+    "Label",
+    "User",
+    "LabelSet",
+    "Dataset",
+    "DatasetVersion",
+    "DatasetItem",
+    "DatasetItemLabel",
+    "ModelVersion",
+    "ModelVersionLabel",
+]

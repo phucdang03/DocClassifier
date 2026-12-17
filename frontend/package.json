@@ -1,0 +1,23 @@
+{
+  "name": "docclassify",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.554.0",
+    "@fontsource/be-vietnam-pro": "latest"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0",
+    "@playwright/test": "^1.56.0",
+    "prettier": "^3.6.0"
+  }
+}

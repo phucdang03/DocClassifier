@@ -1,0 +1,157 @@
+from datetime import datetime, timedelta, timezone
+from typing import Annotated
+
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Header,
+    HTTPException,
+    Query,
+    Response,
+    UploadFile,
+    status,
+)
+from sqlalchemy import case, func, select
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.api.deps import CurrentUser, DbSession
+from app.core.config import settings
+from app.core.database import get_session_factory
+from app.models.document import Document, DocumentContent
+from app.models.document_label import DocumentLabel
+from app.schemas.document import DocumentContentOut, DocumentList, DocumentOut
+from app.services import documents as service
+
+router = APIRouter(prefix="/documents", tags=["documents"])
+
+SessionFactory = Annotated[sessionmaker[Session], Depends(get_session_factory)]
+MULTIPART_OVERHEAD = 1024 * 1024  # phần header của multipart ngoài nội dung file
+
+
+@router.post("", response_model=DocumentOut, status_code=status.HTTP_201_CREATED)
+def upload_document(
+    file: Annotated[UploadFile, File()],
+    db: DbSession,
+    user: CurrentUser,
+    background: BackgroundTasks,
+    session_factory: SessionFactory,
+    content_length: Annotated[int | None, Header()] = None,
+):
+    # Từ chối sớm nếu client khai báo dung lượng quá lớn. Header có thể bị giả,
+    # nên save_upload vẫn đếm byte thực tế. Với production, đặt thêm giới hạn ở
+    # reverse proxy (vd nginx client_max_body_size).
+    if content_length and content_length > settings.max_upload_bytes + MULTIPART_OVERHEAD:
+        raise HTTPException(413, "File quá lớn")
+
+    document = service.save_upload(db, user, file)
+    background.add_task(service.process_document, document.id, session_factory)
+    return document  # status "uploaded"; client theo dõi qua GET /documents/{id}
+
+
+@router.get("", response_model=DocumentList)
+def list_documents(
+    db: DbSession,
+    user: CurrentUser,
+    status_filter: Annotated[str | None, Query(alias="status")] = None,
+    search: Annotated[str | None, Query(max_length=255)] = None,
+    label_id: Annotated[int | None, Query(description="Chỉ tài liệu có label này")] = None,
+    labeled: Annotated[
+        bool | None, Query(description="true: đã có nhãn, false: chưa có nhãn nào")
+    ] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    conditions = []
+    if user.role != "admin":
+        conditions.append(Document.owner_id == user.id)
+    if status_filter:
+        conditions.append(Document.status == status_filter)
+    if search:
+        conditions.append(Document.filename.icontains(search, autoescape=True))
+    if label_id is not None:
+        conditions.append(
+            Document.id.in_(
+                select(DocumentLabel.document_id).where(DocumentLabel.label_id == label_id)
+            )
+        )
+    if labeled is not None:
+        has_label = Document.id.in_(select(DocumentLabel.document_id))
+        conditions.append(has_label if labeled else ~has_label)
+
+    total = db.scalar(select(func.count()).select_from(Document).where(*conditions))
+    items = db.scalars(
+        select(Document)
+        .where(*conditions)
+        .order_by(Document.created_at.desc(), Document.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    return DocumentList(items=items, total=total)
+
+
+@router.get("/activity")
+def activity(db: DbSession, user: CurrentUser):
+    """Daily uploads of visible documents, using Vietnam local dates."""
+    zone = timezone(timedelta(hours=7))
+    today = datetime.now(zone).replace(hour=0, minute=0, second=0, microsecond=0)
+    days = [today - timedelta(days=i) for i in range(6, -1, -1)]
+    starts = [day.astimezone(timezone.utc) for day in days]
+    stmt = select(
+        *[
+            func.count(case((Document.created_at < start + timedelta(days=1), 1)))
+            for start in starts
+        ]
+    ).where(Document.created_at >= starts[0])
+    if user.role != "admin":
+        stmt = stmt.where(Document.owner_id == user.id)
+    counts = db.execute(stmt).one()
+    return [
+        {"day": day.date(), "count": counts[i] - (counts[i - 1] if i else 0)}
+        for i, day in enumerate(days)
+    ]
+
+
+@router.get("/{document_id}", response_model=DocumentOut)
+def get_document(document_id: int, db: DbSession, user: CurrentUser):
+    return service.get_accessible_document(db, user, document_id)
+
+
+@router.get("/{document_id}/content", response_model=DocumentContentOut)
+def get_document_content(document_id: int, db: DbSession, user: CurrentUser):
+    document = service.get_accessible_document(db, user, document_id)
+    content = db.get(DocumentContent, document.id)
+    if document.status != "extracted" or content is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"Nội dung chưa sẵn sàng (trạng thái: {document.status})",
+        )
+    return content
+
+
+@router.post("/{document_id}/reextract", response_model=DocumentOut)
+def reextract_document(
+    document_id: int,
+    db: DbSession,
+    user: CurrentUser,
+    background: BackgroundTasks,
+    session_factory: SessionFactory,
+):
+    """Nhận lại tài liệu lỗi, chưa xử lý hoặc đang trích xuất quá hạn."""
+    document = service.get_managed_document(db, user, document_id)
+    token = service.claim_extraction(db, document_id)
+    if token is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Tài liệu đã xử lý xong hoặc đang được trích xuất",
+        )
+    db.refresh(document)
+    background.add_task(service.process_document, document.id, session_factory, token)
+    return document
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_document(document_id: int, db: DbSession, user: CurrentUser):
+    service.delete_document(db, service.get_managed_document(db, user, document_id))
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

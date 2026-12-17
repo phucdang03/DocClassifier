@@ -1,0 +1,85 @@
+import hashlib
+from uuid import uuid4
+
+import joblib
+from fastapi import HTTPException
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.ml.training import fit
+from app.models import DatasetVersion, LabelSet, ModelVersion, ModelVersionLabel
+from app.schemas.training import TrainConfig
+from app.services.datasets import iter_samples
+
+
+def train(
+    db: Session, version: DatasetVersion, config: TrainConfig, *, retraining: dict | None = None
+):
+    if version.status != "frozen":
+        raise HTTPException(409, "Chỉ huấn luyện trên phiên bản frozen")
+    sid, vid = version.label_set_id, version.id
+    splits = {"train": [], "validation": [], "test": []}
+    for sample in iter_samples(db, vid):
+        splits[sample["split"]].append(sample)
+    # A retraining snapshot and its candidate must commit together.
+    if retraining is None:
+        db.commit()
+    try:
+        bundle, metrics = fit(splits, config)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+    uri = f"models/{uuid4().hex}.joblib"
+    path = settings.storage_dir / uri
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(bundle, path, compress=3)
+        with path.open("rb") as file:
+            digest = hashlib.file_digest(file, "sha256").hexdigest()
+        # Serialize version allocation per label set on PostgreSQL.
+        db.scalar(select(LabelSet.id).where(LabelSet.id == sid).with_for_update())
+        last = db.scalar(
+            select(func.max(ModelVersion.version)).where(ModelVersion.label_set_id == sid)
+        )
+        model = ModelVersion(
+            label_set_id=sid,
+            dataset_version_id=vid,
+            version=(last or 0) + 1,
+            algorithm="tfidf-logistic-ovr",
+            preprocessing_version="word-tfidf-v1",
+            artifact_uri=uri,
+            config={
+                **config.model_dump(),
+                **({"retraining": retraining} if retraining is not None else {}),
+                "sklearn_version": bundle["sklearn_version"],
+                "sha256": digest,
+                "labels": [dict(label_id=i, name=bundle["names"][i]) for i in bundle["label_ids"]],
+            },
+            metrics=metrics,
+        )
+        db.add(model)
+        db.flush()
+        db.add_all(
+            [
+                ModelVersionLabel(
+                    model_version_id=model.id,
+                    label_set_id=sid,
+                    label_id=key,
+                    class_index=index,
+                    threshold=config.threshold,
+                )
+                for index, key in enumerate(bundle["label_ids"])
+            ]
+        )
+        db.commit()
+        return model
+    except Exception as exc:
+        db.rollback()
+        path.unlink(missing_ok=True)
+        if isinstance(exc, IntegrityError):
+            raise HTTPException(409, "Không lưu được phiên bản, hãy kiểm tra lại dữ liệu") from exc
+        if isinstance(exc, OSError):
+            raise HTTPException(500, "Không ghi được tệp mô hình") from exc
+        raise

@@ -1,0 +1,20 @@
+.env
+.venv/
+__pycache__/
+node_modules/
+backend/storage/*
+!backend/storage/.gitkeep
+backend/data/*
+!backend/data/.gitkeep
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+.tools/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+# Local project archives and build output
+/*.zip
+*.tar.gz
+/.vscode/

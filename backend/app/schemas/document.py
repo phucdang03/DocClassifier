@@ -1,0 +1,39 @@
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class LabelBrief(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    label_set_id: int
+
+
+class DocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    owner_id: int
+    filename: str
+    file_type: str
+    file_size: int
+    status: str
+    error_message: str | None
+    created_at: datetime
+    labels: list[LabelBrief] = []
+
+
+class DocumentList(BaseModel):
+    items: list[DocumentOut]
+    total: int
+
+
+class DocumentContentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+    document_id: int
+    title: str | None
+    text: str
+    metadata: dict = Field(validation_alias="meta")

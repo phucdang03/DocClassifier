@@ -1,0 +1,148 @@
+"""Isolated loopback-only backend for Playwright. Never use the configured database."""
+
+import os
+import secrets
+import subprocess
+import sys
+from contextlib import ExitStack
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+
+
+def main():
+    with TemporaryDirectory() as tmp, ExitStack() as stack:
+        os.environ.update(
+            DATABASE_URL="sqlite:///" + (Path(tmp) / "test.db").as_posix(),
+            SECRET_KEY=secrets.token_hex(32),
+            STORAGE_DIR=tmp,
+        )
+        import uvicorn
+        from fastapi.testclient import TestClient
+        from sqlalchemy import event
+
+        from app.core.database import Base, SessionLocal, engine
+        from app.core.security import hash_password
+        from app.main import app
+        from app.models import Document, Label, User
+        from tests.conftest import postgres_schema
+        from tests.test_document_labels import upload
+
+        if url := os.getenv("TEST_POSTGRES_URL"):
+            pg = stack.enter_context(postgres_schema(url))
+            env = dict(os.environ, DATABASE_URL=pg.url.render_as_string(hide_password=False))
+            subprocess.run(
+                [sys.executable, "-m", "alembic", "upgrade", "head"], env=env, check=True
+            )
+            SessionLocal.configure(bind=pg)
+        else:
+
+            @event.listens_for(engine, "connect")
+            def enable_fk(conn, _):
+                conn.execute("PRAGMA foreign_keys=ON")
+
+            Base.metadata.create_all(engine)
+        with SessionLocal() as db:
+            for role in ["admin", "user"]:
+                db.add(
+                    User(
+                        email=role + "@example.org",
+                        role=role,
+                        password_hash=hash_password("test-password"),
+                    )
+                )
+            db.add_all([Label(name="Kinh tế"), Label(name="Giáo dục")])
+            db.commit()
+        with TestClient(app) as client:
+
+            def login(role):
+                token = client.post(
+                    "/api/auth/login",
+                    data=dict(username=role + "@example.org", password="test-password"),
+                ).json()["access_token"]
+                return {"Authorization": "Bearer " + token}
+
+            owner, admin = map(login, ["user", "admin"])
+            for i, text in enumerate(
+                ["thị trường kinh tế đầu tư", "giáo dục học sinh trường học"], 1
+            ):
+                doc = upload(client, owner, text)
+                with SessionLocal() as db:
+                    db.get(Document, doc).filename = text.capitalize() + ".txt"
+                    db.commit()
+                base = f"/api/documents/{doc}"
+                client.put(
+                    base + "/labels?label_set_id=1", headers=owner, json={"label_ids": [i]}
+                ).raise_for_status()
+                client.post(
+                    base + "/annotations/1/submit", headers=owner, json={"expected_revision": 1}
+                ).raise_for_status()
+                client.post(
+                    base + "/annotations/1/review",
+                    headers=admin,
+                    json={"expected_revision": 2, "decision": "approve"},
+                ).raise_for_status()
+
+            def post(path, data):
+                client.post("/api/" + path, headers=admin, json=data).raise_for_status()
+
+            post("datasets", dict(name="Tài liệu mẫu", label_set_id=1))
+            post("datasets/1/versions", {})
+            post("datasets/1/versions/1/freeze", {})
+            post("datasets/1/versions/1/train", {})
+            post(
+                "label-sets/1/deployment/activate",
+                dict(model_id=1, expected_revision=0, note="Kiểm thử"),
+            )
+            # Extra documents exercise the queue and daily activity without changing the frozen set.
+            for i, (name, age) in enumerate(
+                [
+                    ("Báo cáo thị trường", 1),
+                    ("Kế hoạch học kỳ", 1),
+                    ("Tổng hợp đầu tư", 1),
+                    ("Khảo sát giáo dục", 1),
+                    ("Hồ sơ đào tạo", 2),
+                    ("Biên bản họp", 2),
+                    ("Đề án học bổng", 3),
+                    ("Ngân sách quý", 3),
+                    ("Báo cáo tài chính", 3),
+                    ("Nghiên cứu thị trường", 4),
+                    ("Thống kê tuyển sinh", 5),
+                    ("Đánh giá dự án", 5),
+                    ("Chương trình học", 6),
+                ]
+            ):
+                doc = upload(client, owner, name)
+                with SessionLocal() as db:
+                    row = db.get(Document, doc)
+                    row.filename = name + ".txt"
+                    row.created_at = datetime.now(timezone.utc) - timedelta(days=age)
+                    db.commit()
+                if i < 9:
+                    client.put(
+                        f"/api/documents/{doc}/labels?label_set_id=1",
+                        headers=owner,
+                        json={"label_ids": [i % 2 + 1]},
+                    ).raise_for_status()
+                if i < 5:
+                    post(f"documents/{doc}/annotations/1/submit", {"expected_revision": 1})
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app, host="127.0.0.1", port=int(os.environ["TEST_API_PORT"]), access_log=False
+            )
+        )
+
+        def shutdown_on_eof():
+            sys.stdin.buffer.read()
+            server.should_exit = True
+
+        Thread(target=shutdown_on_eof, daemon=True).start()
+        try:
+            server.run()
+        finally:
+            engine.dispose()
+
+
+if __name__ == "__main__":
+    main()

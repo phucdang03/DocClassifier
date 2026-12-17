@@ -1,0 +1,455 @@
+import { useState } from "react";
+import {
+  Files,
+  Upload,
+  Clock3,
+  CheckCheck,
+  FileCheck2,
+  ArrowRight,
+  Plus,
+  Search,
+  ChevronRight,
+  Trash2,
+  Pencil,
+} from "lucide-react";
+import {
+  api,
+  post,
+  useApp,
+  useData,
+  names,
+  Title,
+  Badge,
+  Pager,
+  Modal,
+  Empty,
+  Field,
+  Form,
+  Check,
+  date,
+  pct,
+} from "./ui";
+export function UploadButton() {
+  const [open, set] = useState(false),
+    { run } = useApp();
+  return (
+    <>
+      <button className="primary" onClick={() => set(true)}>
+        <Upload />
+        Tải tài liệu
+      </button>
+      {open && (
+        <Modal title="Tải tài liệu" close={() => set(false)}>
+          <Form
+            label="Tải lên"
+            submit={({ file }) =>
+              run(async () => {
+                const form = new FormData();
+                form.append("file", file);
+                const d = await post("/documents", form);
+                return "doc/" + d.id;
+              }, "Đã tải tài liệu")
+            }
+          >
+            <Field
+              label="Chọn tệp PDF, DOCX hoặc TXT"
+              type="file"
+              name="file"
+              accept=".pdf,.docx,.txt"
+            />
+          </Form>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+const stages = ["approved", "completed", "in_progress", "rejected", "pending"];
+const colors = ["#6554e9", "#f8b956", "#51c7bb", "#fa818a", "#dfe3ed"];
+function DocsTable({ items }) {
+  const { sid } = useApp();
+  if (!items.length) return <Empty>Chưa có tài liệu phù hợp</Empty>;
+  return (
+    <div className="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Tên tài liệu</th>
+            <th>Trạng thái</th>
+            <th>Nhãn</th>
+            <th>Ngày tải lên</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((d) => (
+            <tr key={d.id}>
+              <td>
+                <a className="filename" href={"#doc/" + d.id}>
+                  <span className={"file " + d.file_type}>{d.file_type}</span>
+                  {d.filename}
+                </a>
+              </td>
+              <td>
+                <Badge value={d.status} />
+              </td>
+              <td>
+                {d.labels
+                  .filter((l) => l.label_set_id === sid)
+                  .map((l) => (
+                    <span key={l.id} className="tag">
+                      {l.name}
+                    </span>
+                  ))}
+                {!d.labels.some((l) => l.label_set_id === sid) && "—"}
+              </td>
+              <td>{date(d.created_at)}</td>
+              <td>
+                <a href={"#doc/" + d.id} aria-label="Xem chi tiết">
+                  <ChevronRight />
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+export function Home() {
+  const { sid } = useApp(),
+    [data, loading] = useData(
+      "/documents?limit=5",
+      "/annotations/stats?label_set_id=" + sid,
+      "/documents/activity",
+    );
+  if (!data) return loading;
+  const [docs, s, days] = data,
+    max = Math.max(4, ...days.map((d) => d.count)),
+    step = Math.ceil(max / 4);
+  let pos = 0;
+  const gradient = stages
+    .map((k, i) => {
+      let start = pos;
+      pos += (s[k] / (s.total || 1)) * 100;
+      return colors[i] + " " + start + "% " + pos + "%";
+    })
+    .join(",");
+  return (
+    <>
+      <Title title="Tổng quan" sub="Theo dõi tài liệu và tiến độ gán nhãn.">
+        <UploadButton />
+      </Title>
+      <div className="stats">
+        {[
+          [Files, "Tổng tài liệu", docs.total, "docs"],
+          [FileCheck2, "Đã trích xuất", s.total, "docs/extracted"],
+          [Clock3, "Chờ duyệt", s.completed, "queue/completed"],
+          [CheckCheck, "Đã duyệt", s.approved, "queue/approved"],
+        ].map(([I, t, n, path]) => (
+          <a key={t} className="card stat" href={"#" + path}>
+            <i>
+              <I />
+            </i>
+            <div>
+              {t}
+              <strong>{n.toLocaleString("vi-VN")}</strong>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div className="charts">
+        <section className="card">
+          <div className="row">
+            <h2>Tài liệu tải lên</h2>
+            <span className="muted">7 ngày qua</span>
+          </div>
+          <div className="chart">
+            {[4, 3, 2, 1, 0].map((i) => (
+              <div
+                className="gridline"
+                key={i}
+                style={{ bottom: i * 25 + "%" }}
+              >
+                <span>{i * step}</span>
+              </div>
+            ))}
+            {days.map((d) => (
+              <div className="column" key={d.day}>
+                <div
+                  className="bar"
+                  style={{ height: (d.count / (4 * step)) * 100 + "%" }}
+                >
+                  <b>{d.count || ""}</b>
+                </div>
+                <span>{d.day.slice(8) + "/" + d.day.slice(5, 7)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="card">
+          <h2>Tiến độ gán nhãn</h2>
+          <div className="progress">
+            <div
+              className="ring"
+              style={{
+                background: s.total
+                  ? "conic-gradient(" + gradient + ")"
+                  : "#edf0f6",
+              }}
+            >
+              <div>
+                <strong>{s.total ? pct(s.approved / s.total) : "0%"}</strong>Đã
+                duyệt
+              </div>
+            </div>
+            <div>
+              {stages.map((k, i) => (
+                <a key={k} href={"#queue/" + k}>
+                  <i style={{ background: colors[i] }} />
+                  {names[k]}
+                  <b>{s[k]}</b>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+      <section className="card">
+        <div className="row">
+          <h2>Tài liệu gần đây</h2>
+          <a className="link" href="#docs">
+            Xem tất cả <ArrowRight />
+          </a>
+        </div>
+        <DocsTable items={docs.items} />
+      </section>
+    </>
+  );
+}
+export function Documents() {
+  const [term, setTerm] = useState(""),
+    [q, search] = useState(""),
+    [status, filter] = useState(location.hash.split("/")[1] || ""),
+    [page, set] = useState(0);
+  const [data, loading] = useData(
+    "/documents?limit=12&offset=" +
+      page * 12 +
+      "&search=" +
+      encodeURIComponent(q) +
+      "&status=" +
+      encodeURIComponent(status),
+  );
+  return (
+    <>
+      <Title title="Tài liệu">
+        <UploadButton />
+      </Title>
+      <section className="card">
+        <div className="row">
+          <form
+            className="inline"
+            onSubmit={(e) => {
+              e.preventDefault();
+              search(term.trim());
+              set(0);
+            }}
+          >
+            <input
+              type="search"
+              placeholder="Tìm theo tên tài liệu"
+              aria-label="Tên tài liệu"
+              maxLength={255}
+              value={term}
+              onChange={(e) => {
+                setTerm(e.target.value);
+                if (!e.target.value) {
+                  search("");
+                  set(0);
+                }
+              }}
+            />
+            <button aria-label="Tìm">
+              <Search />
+            </button>
+          </form>
+          <select
+            aria-label="Trạng thái"
+            value={status}
+            onChange={(e) => {
+              filter(e.target.value);
+              set(0);
+            }}
+          >
+            <option value="">Mọi trạng thái</option>
+            {["uploaded", "extracting", "extracted", "failed"].map((k) => (
+              <option key={k} value={k}>
+                {names[k]}
+              </option>
+            ))}
+          </select>
+        </div>
+        {data ? (
+          <>
+            <DocsTable items={data[0].items} />
+            <Pager page={page} set={set} total={data[0].total} />
+          </>
+        ) : (
+          loading
+        )}
+      </section>
+    </>
+  );
+}
+export function Queue() {
+  const { sid } = useApp(),
+    [status, filter] = useState(location.hash.split("/")[1] || ""),
+    [page, set] = useState(0);
+  const [data, loading] = useData(
+    "/annotations?limit=12&offset=" +
+      page * 12 +
+      "&label_set_id=" +
+      sid +
+      (status ? "&status=" + encodeURIComponent(status) : ""),
+  );
+  return (
+    <>
+      <Title
+        title="Gán nhãn & duyệt"
+        sub="Chọn một tài liệu đã trích xuất để xử lý trong bộ nhãn hiện tại."
+      />
+      <section className="card">
+        <div className="tabs">
+          {["", ...stages.slice().reverse()].map((k) => (
+            <button
+              key={k}
+              className={k === status ? "active" : ""}
+              onClick={() => {
+                filter(k);
+                set(0);
+              }}
+            >
+              {names[k] || "Tất cả"}
+            </button>
+          ))}
+        </div>
+        {data ? (
+          <>
+            {data[0].items.map((d) => (
+              <a
+                className="line"
+                key={d.document_id}
+                href={"#doc/" + d.document_id}
+              >
+                <strong>{d.filename}</strong>
+                <Badge value={d.status} />
+                <ChevronRight />
+              </a>
+            ))}
+            {!data[0].total && <Empty />}
+            <Pager page={page} set={set} total={data[0].total} />
+          </>
+        ) : (
+          loading
+        )}
+      </section>
+    </>
+  );
+}
+export function Labels() {
+  const { sid, admin, run } = useApp(),
+    [edit, open] = useState(null),
+    [data, loading] = useData("/labels?label_set_id=" + sid);
+  return (
+    <>
+      <Title title="Bộ nhãn" sub="Chuyển bộ nhãn bằng danh sách ở đầu trang.">
+        {admin && (
+          <div className="actions">
+            <button onClick={() => open({ set: true })}>Tạo bộ nhãn</button>
+            <button className="primary" onClick={() => open({})}>
+              <Plus />
+              Thêm nhãn
+            </button>
+          </div>
+        )}
+      </Title>
+      <section className="card">
+        {!data ? (
+          loading
+        ) : !data[0].length ? (
+          <Empty>Chưa có nhãn trong bộ này</Empty>
+        ) : (
+          data[0].map((l) => (
+            <div className="line" key={l.id}>
+              <div className="grow">
+                <strong>{l.name}</strong>
+                <p>{l.description}</p>
+              </div>
+              <Badge value={l.is_active ? "active" : "archived"} />
+              {admin && (
+                <>
+                  <button aria-label="Sửa" onClick={() => open(l)}>
+                    <Pencil />
+                  </button>
+                  <button
+                    aria-label="Xóa"
+                    onClick={() =>
+                      confirm("Xóa nhãn " + l.name + "?") &&
+                      run(() => api("/labels/" + l.id, "DELETE"), "Đã xóa nhãn")
+                    }
+                  >
+                    <Trash2 />
+                  </button>
+                </>
+              )}
+            </div>
+          ))
+        )}
+      </section>
+      {edit && (
+        <Modal
+          close={() => open(null)}
+          title={edit.set ? "Tạo bộ nhãn" : edit.id ? "Sửa nhãn" : "Thêm nhãn"}
+        >
+          <Form
+            submit={(v) =>
+              run(async () => {
+                const values = {
+                  name: v.name.trim(),
+                  description: v.description,
+                };
+                if (edit.set) {
+                  const s = await post("/label-sets", values);
+                  sessionStorage.setItem("sid", s.id);
+                  location.reload();
+                } else {
+                  values.is_active = !!v.enabled;
+                  if (edit.id) await api("/labels/" + edit.id, "PATCH", values);
+                  else await post("/labels", { ...values, label_set_id: sid });
+                }
+              })
+            }
+          >
+            <Field
+              label="Tên"
+              name="name"
+              maxLength={100}
+              defaultValue={edit.name}
+            />
+            <Field
+              label="Mô tả"
+              name="description"
+              required={false}
+              defaultValue={edit.description}
+            />
+            {!edit.set && (
+              <Check name="enabled" defaultChecked={edit.is_active ?? true}>
+                Cho phép gán nhãn
+              </Check>
+            )}
+          </Form>
+        </Modal>
+      )}
+    </>
+  );
+}

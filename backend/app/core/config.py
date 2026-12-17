@@ -1,0 +1,25 @@
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str
+    secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60
+    cors_origins: list[str] = ["http://localhost:5173"]
+
+    extraction_timeout_seconds: int = Field(default=1800, ge=1)
+
+    # Upload & trích xuất
+    storage_dir: Path = Path("storage")  # file lưu tại <storage_dir>/uploads/
+    max_upload_bytes: int = 10 * 1024 * 1024  # 10 MB
+    max_pdf_pages: int = 300  # chỉ đọc tối đa số trang này
+    max_text_chars: int = 2_000_000  # cắt bớt text vượt ngưỡng này
+
+
+settings = Settings()

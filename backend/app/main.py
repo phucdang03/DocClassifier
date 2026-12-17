@@ -1,0 +1,99 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+
+from app import models  # noqa: F401  (đăng ký model vào metadata)
+from app.api.deps import DbSession
+from app.api.routes import (
+    annotations,
+    auth,
+    datasets,
+    deployment,
+    document_labels,
+    documents,
+    feedback,
+    label_sets,
+    labels,
+    predictions,
+    training,
+)
+from app.core.config import settings
+from app.core.database import get_session_factory
+from app.services.documents import recover_expired
+
+
+def _recover(factory):
+    with factory() as db:
+        count = recover_expired(db)
+        if count:
+            logging.getLogger(__name__).warning("Đã thu hồi %d tác vụ quá hạn", count)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    provider = app.dependency_overrides.get(get_session_factory, get_session_factory)
+    factory = provider()
+    stop = asyncio.Event()
+
+    async def monitor():
+        while True:
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=60)
+                return
+            except TimeoutError:
+                pass
+            try:
+                await asyncio.to_thread(_recover, factory)
+            except Exception:
+                logging.getLogger(__name__).exception("Không thể kiểm tra tác vụ quá hạn")
+
+    await asyncio.to_thread(_recover, factory)
+    task = asyncio.create_task(monitor())
+    try:
+        yield
+    finally:
+        stop.set()
+        await task
+
+
+app = FastAPI(title="DocClassify API", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(annotations.router, prefix="/api")
+app.include_router(datasets.router, prefix="/api")
+app.include_router(deployment.router, prefix="/api")
+app.include_router(predictions.router, prefix="/api")
+app.include_router(feedback.router, prefix="/api")
+app.include_router(training.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")
+app.include_router(label_sets.router, prefix="/api")
+app.include_router(labels.router, prefix="/api")
+app.include_router(documents.router, prefix="/api")
+app.include_router(document_labels.router, prefix="/api")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready(db: DbSession):
+    """Check database connectivity and the schema used by feedback."""
+    try:
+        db.execute(select(models.AnnotationEvent.prediction_id).limit(0))
+    except SQLAlchemyError as exc:
+        raise HTTPException(503, "Cơ sở dữ liệu chưa sẵn sàng") from exc
+    return {"status": "ready"}
