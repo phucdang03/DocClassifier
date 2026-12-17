@@ -1,0 +1,80 @@
+{"split": "train", "text": "Đối chiếu công nợ nhà cung cấp và số dư cuối tháng", "labels": ["Tài chính"]}
+{"split": "train", "text": "Thông báo tuyển dụng nhân viên chăm sóc khách hàng", "labels": ["Nhân sự"]}
+{"split": "train", "text": "Nâng cấp máy chủ và sao lưu cơ sở dữ liệu", "labels": ["Công nghệ"]}
+{"split": "train", "text": "Rà soát điều khoản giải quyết tranh chấp hợp đồng", "labels": ["Pháp lý"]}
+{"split": "train", "text": "Kế toán lập bảng lương và trích bảo hiểm cho nhân viên", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "train", "text": "Thỏa thuận cấp phép phần mềm và quyền sở hữu trí tuệ", "labels": ["Công nghệ", "Pháp lý"]}
+{"split": "train", "text": "Dự toán chi phí mua máy chủ lưu trữ", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "train", "text": "Quy định chấm dứt hợp đồng lao động và thời hạn báo trước", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "train", "text": "Báo cáo doanh thu chi phí và lợi nhuận quý ba", "labels": ["Tài chính"]}
+{"split": "train", "text": "Kế hoạch đào tạo nhân viên mới và đánh giá thử việc", "labels": ["Nhân sự"]}
+{"split": "train", "text": "Quy trình cập nhật phần mềm quản lý kho", "labels": ["Công nghệ"]}
+{"split": "train", "text": "Xác định trách nhiệm bồi thường khi vi phạm nghĩa vụ", "labels": ["Pháp lý"]}
+{"split": "train", "text": "Phê duyệt ngân sách tuyển dụng và đào tạo nhân sự", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "train", "text": "Kiểm tra nghĩa vụ bảo vệ dữ liệu cá nhân theo quy định pháp luật", "labels": ["Công nghệ", "Pháp lý"]}
+{"split": "train", "text": "Đề nghị thanh toán phí dịch vụ điện toán đám mây", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "train", "text": "Tư vấn pháp luật về tranh chấp tiền công của người lao động", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "train", "text": "Kiểm kê tiền mặt và xác nhận số dư tài khoản ngân hàng", "labels": ["Tài chính"]}
+{"split": "train", "text": "Danh sách nhân sự nghỉ phép và phân công trực lễ", "labels": ["Nhân sự"]}
+{"split": "train", "text": "Khắc phục sự cố mạng nội bộ và phục hồi dữ liệu", "labels": ["Công nghệ"]}
+{"split": "train", "text": "Phụ lục sửa đổi thời hạn hiệu lực hợp đồng", "labels": ["Pháp lý"]}
+{"split": "train", "text": "Dự toán quỹ thưởng cuối năm cho người lao động", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "train", "text": "Cam kết bảo mật mã nguồn và trách nhiệm khi vi phạm", "labels": ["Công nghệ", "Pháp lý"]}
+{"split": "train", "text": "Tổng hợp chi phí vận hành phần mềm quản trị", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "train", "text": "Xử lý kỷ luật nhân viên theo quy định lao động", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "train", "text": "Kế toán hạch toán khoản thanh toán hóa đơn đầu vào", "labels": ["Tài chính"]}
+{"split": "train", "text": "Lịch phỏng vấn ứng viên cho phòng kinh doanh", "labels": ["Nhân sự"]}
+{"split": "train", "text": "Kiểm thử ứng dụng và triển khai phiên bản mới", "labels": ["Công nghệ"]}
+{"split": "train", "text": "Ý kiến pháp lý về thẩm quyền ký kết thỏa thuận", "labels": ["Pháp lý"]}
+{"split": "train", "text": "Đối chiếu thuế thu nhập và tiền lương của nhân sự", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "train", "text": "Điều khoản sử dụng ứng dụng và quyền riêng tư", "labels": ["Công nghệ", "Pháp lý"]}
+{"split": "train", "text": "Ngân sách nâng cấp mạng nội bộ năm sau", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "train", "text": "Hướng dẫn ký hợp đồng thử việc đúng pháp luật", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "train", "text": "Phân tích dòng tiền và dự báo doanh thu năm tới", "labels": ["Tài chính"]}
+{"split": "train", "text": "Đánh giá hiệu suất làm việc và đề xuất thăng chức", "labels": ["Nhân sự"]}
+{"split": "train", "text": "Cấu hình máy chủ dự phòng để phục hồi khi sự cố", "labels": ["Công nghệ"]}
+{"split": "train", "text": "Thủ tục khởi kiện yêu cầu bồi thường thiệt hại", "labels": ["Pháp lý"]}
+{"split": "train", "text": "Chi phí bảo hiểm và phụ cấp cho lao động thời vụ", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "train", "text": "Hợp đồng chuyển giao bản quyền phần mềm quản lý", "labels": ["Công nghệ", "Pháp lý"]}
+{"split": "train", "text": "Kế hoạch tài chính cho dự án nâng cấp cơ sở dữ liệu", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "train", "text": "Rà soát quy định nghỉ phép trong hợp đồng nhân viên", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "validation", "text": "Chi nhánh đề nghị đối soát giao dịch chuyển tiền còn treo trước khi lập báo cáo tháng.", "labels": ["Tài chính"]}
+{"split": "validation", "text": "Bảng cân đối cho thấy hàng tồn kho tăng trong khi dòng tiền thuần giảm.", "labels": ["Tài chính"]}
+{"split": "validation", "text": "Phòng tổ chức mở đợt tuyển chuyên viên mới và sắp lịch phỏng vấn.", "labels": ["Nhân sự"]}
+{"split": "validation", "text": "Trưởng nhóm gửi phiếu nhận xét năng lực của từng nhân viên trong kỳ.", "labels": ["Nhân sự"]}
+{"split": "validation", "text": "Kỹ sư kiểm tra bản sao lưu sau khi cơ sở dữ liệu gặp sự cố.", "labels": ["Công nghệ"]}
+{"split": "validation", "text": "Đội vận hành đề xuất cập nhật ứng dụng cho các máy trạm nội bộ.", "labels": ["Công nghệ"]}
+{"split": "validation", "text": "Hai bên thống nhất thay đổi điều khoản phạt vi phạm trong phụ lục.", "labels": ["Pháp lý"]}
+{"split": "validation", "text": "Đề nghị xác minh tư cách đại diện khi ký văn bản ủy quyền.", "labels": ["Pháp lý"]}
+{"split": "validation", "text": "Lập bảng kê tiền thưởng cho nhân viên theo kết quả đánh giá quý.", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "validation", "text": "Điều chỉnh chi phí tuyển dụng trong kế hoạch ngân sách năm.", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "validation", "text": "Đối chiếu hóa đơn mua thiết bị mạng với dự toán đầu tư.", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "validation", "text": "Tính chi phí lưu trữ dữ liệu trên máy chủ thuê ngoài.", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "validation", "text": "Bên mua yêu cầu tư vấn về nghĩa vụ thanh toán theo hợp đồng.", "labels": ["Tài chính", "Pháp lý"]}
+{"split": "validation", "text": "Phân tích rủi ro pháp lý của khoản vay có tài sản bảo đảm.", "labels": ["Tài chính", "Pháp lý"]}
+{"split": "validation", "text": "Tổ chức lớp đào tạo nội bộ về bảo mật ứng dụng cho nhân viên.", "labels": ["Nhân sự", "Công nghệ"]}
+{"split": "validation", "text": "Cấp quyền truy cập phần mềm cho nhân sự vừa nhận việc.", "labels": ["Nhân sự", "Công nghệ"]}
+{"split": "validation", "text": "Xin ý kiến về thời hạn báo trước khi người lao động nghỉ việc.", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "validation", "text": "Rà soát thỏa thuận thử việc theo quy định pháp luật.", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "validation", "text": "Kiểm tra bản quyền ứng dụng trước khi triển khai cho khách hàng.", "labels": ["Công nghệ", "Pháp lý"]}
+{"split": "validation", "text": "Nhà cung cấp phải tuân thủ điều khoản bảo vệ dữ liệu cá nhân.", "labels": ["Công nghệ", "Pháp lý"]}
+{"split": "test", "text": "Cuối kỳ, kế toán phát hiện khoản thu bị ghi hai lần. Đề nghị điều chỉnh sổ công nợ và xác nhận số dư.", "labels": ["Tài chính"]}
+{"split": "test", "text": "Dự báo lợi nhuận thấp hơn kế hoạch do giá nguyên liệu tăng. Cần kiểm soát chi phí vận chuyển.", "labels": ["Tài chính"]}
+{"split": "test", "text": "Ba ứng viên đạt vòng sơ tuyển sẽ tham gia phỏng vấn trực tiếp với trưởng bộ phận.", "labels": ["Nhân sự"]}
+{"split": "test", "text": "Nhân viên trực ngày lễ có thể đăng ký nghỉ bù. Trưởng nhóm chịu trách nhiệm bố trí người thay thế.", "labels": ["Nhân sự"]}
+{"split": "test", "text": "Máy chủ dự phòng không nhận bản sao mới. Hãy kiểm tra kết nối mạng và phục hồi đồng bộ.", "labels": ["Công nghệ"]}
+{"split": "test", "text": "Bản cập nhật phần mềm đã sửa lỗi hiển thị trên thiết bị di động. Nhóm kiểm thử cần xác nhận lại.", "labels": ["Công nghệ"]}
+{"split": "test", "text": "Bên bán từ chối bồi thường. Hồ sơ giải quyết tranh chấp sẽ chuyển tới trọng tài.", "labels": ["Pháp lý"]}
+{"split": "test", "text": "Văn bản ủy quyền đã hết hiệu lực. Người đại diện cần ký lại trước khi nộp đơn.", "labels": ["Pháp lý"]}
+{"split": "test", "text": "Đề xuất trích quỹ lương để chi trả phụ cấp làm đêm cho công nhân.", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "test", "text": "Kế toán đề nghị nhân sự xác nhận mức đóng bảo hiểm từng tháng trước khi quyết toán.", "labels": ["Tài chính", "Nhân sự"]}
+{"split": "test", "text": "Phòng tài chính chưa duyệt khoản chi mua bản nâng cấp hệ thống sao lưu dữ liệu.", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "test", "text": "So sánh giá thuê máy chủ và chi phí vận hành hạ tầng mạng tại chỗ.", "labels": ["Tài chính", "Công nghệ"]}
+{"split": "test", "text": "Ngân hàng yêu cầu sửa điều khoản tính lãi trong hợp đồng tín dụng.", "labels": ["Tài chính", "Pháp lý"]}
+{"split": "test", "text": "Đánh giá nghĩa vụ hoàn trả tiền đặt cọc nếu một bên vi phạm thỏa thuận.", "labels": ["Tài chính", "Pháp lý"]}
+{"split": "test", "text": "Đào tạo kỹ thuật viên mới về cách cấu hình mạng và phân quyền truy cập.", "labels": ["Nhân sự", "Công nghệ"]}
+{"split": "test", "text": "Bộ phận nhân sự yêu cầu khóa tài khoản phần mềm của nhân viên đã nghỉ.", "labels": ["Nhân sự", "Công nghệ"]}
+{"split": "test", "text": "Người lao động yêu cầu giải quyết tranh chấp về quyết định sa thải.", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "test", "text": "Đối chiếu nội quy làm thêm giờ với quy định của luật lao động.", "labels": ["Nhân sự", "Pháp lý"]}
+{"split": "test", "text": "Hợp đồng thuê dịch vụ điện toán đám mây phải nêu trách nhiệm khi rò rỉ dữ liệu.", "labels": ["Công nghệ", "Pháp lý"]}
+{"split": "test", "text": "Tư vấn quyền tác giả đối với mã nguồn do nhóm kỹ thuật phát triển.", "labels": ["Công nghệ", "Pháp lý"]}

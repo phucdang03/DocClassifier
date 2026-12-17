@@ -1,16 +1,16 @@
 # Tích hợp, kiểm thử và tối ưu
 
-Bản này giữ schema 0009. Không thay đổi mô hình đang phục vụ hoặc tự phê duyệt nhãn nhập từ corpus.
+[Ứng viên Sprint 09.5](release-09.5.md) dùng schema 0010. Không thay đổi mô hình đang phục vụ hoặc tự phê duyệt nhãn nhập từ corpus.
 
 ## Kết quả trên máy phát triển
 
 | Hạng mục | Kết quả |
 |---|---|
-| Python 3.12.16, SQLite | 160/160 ca đạt |
-| PostgreSQL 16.16 độc lập trên Windows | 160/160 ca đạt |
-| PostgreSQL, kiểm tra riêng | 3/3 ca đạt gồm migration và tranh chấp khi duyệt, kích hoạt đồng thời, nhập CMU |
-| Chrome, React, Vite, FastAPI và PostgreSQL nâng cấp bằng Alembic | 3/3 luồng đạt |
-| Ruff | 92 tệp đạt |
+| Python 3.12.16, SQLite | 164/164 ca đạt |
+| PostgreSQL 16.16 độc lập trên Windows | 164/164 ca đạt |
+| PostgreSQL, kiểm tra riêng | 2/2 ca đạt gồm migration, kiểm duyệt và kích hoạt đồng thời. Nhập CMU là kết quả lịch sử, chưa chạy lại trong 09.5 |
+| Chrome, React, Vite, FastAPI và PostgreSQL nâng cấp bằng Alembic | 4/4 luồng đạt với Vite dev và 4/4 với bản build, gồm thử lại sau gián đoạn |
+| Ruff | 94 tệp đạt |
 | Docker Compose CLI 2.39.4 | Cả hai cấu hình hợp lệ. Chưa build hoặc chạy container vì máy thiếu Docker Engine |
 
 Các ca trình duyệt dùng dữ liệu thử, đăng ký và điều hướng ở chiều rộng 375 px, gửi phản hồi, duyệt bằng tài khoản khác, huấn luyện lại, kích hoạt, phân loại, tạo và khóa dataset, huấn luyện mới và tìm tài liệu. Kiểm tra đồng thời dùng hai yêu cầu cùng revision, một thành công và một nhận 409. Các ca PostgreSQL dùng schema riêng, dọn sau khi hoàn tất. Không dùng database thật cho kiểm thử.
@@ -34,7 +34,7 @@ Chi tiết từng nhãn và từng ngưỡng nằm trong [báo cáo 5.000 phim](
 ## Hiệu năng
 
 - Phiên bản trước giải tuần tự joblib ở mỗi lượt dự đoán. Phiên bản này lưu tối đa hai mô hình trong mỗi tiến trình, chỉ áp dụng với tệp nén không quá 16 MiB. Vẫn đọc và kiểm tra SHA-256, phiên bản, ánh xạ nhãn, ngưỡng và chạy thử khi nạp qua dịch vụ. Khóa cache là nội dung tệp. Dung lượng RAM sau giải nén có thể cao hơn kích thước tệp.
-- Đo 30 văn bản test đầu tiên với mô hình từ 34.584 phim, sau một lần làm nóng mỗi chế độ. Trung vị giảm từ 118,85 ms xuống 6,17 ms, p95 từ 129,73 ms xuống 7,24 ms. Xác suất từng nhãn giống hệt giữa hai chế độ. Phép đo gồm đọc tệp, băm, nạp và suy luận cục bộ. Không bao gồm HTTP, database, kiểm tra metadata và dự đoán thử của dịch vụ. Chưa đo tải nhiều người dùng đồng thời.
+- Đo 30 văn bản test đầu tiên với mô hình từ 34.584 phim, sau một lần làm nóng mỗi chế độ. Trung vị giảm từ 118,85 ms xuống 6,17 ms, p95 từ 129,73 ms xuống 7,24 ms. Xác suất từng nhãn giống hệt giữa hai chế độ. Phép đo gồm đọc tệp, băm, nạp và suy luận cục bộ. Không bao gồm HTTP, database, kiểm tra metadata và dự đoán thử của dịch vụ. Sprint 09.3 đã đo riêng trên localhost với một tài khoản, 1, 4 và 12 kết nối. Chưa đo tải production nhiều tài khoản.
 - Huấn luyện và xuất JSONL duyệt theo ID cuối của lô trước để tránh bỏ qua ngày càng nhiều hàng bằng OFFSET. API xem từng trang giữ nguyên. Huấn luyện vẫn đồng bộ và cần RAM cho toàn bộ tập.
 - GET /health cho biết tiến trình chạy. GET /ready kiểm tra kết nối và khả năng truy vấn cột prediction_id của bước 7. Nếu thất bại trả 503. Compose chờ backend sẵn sàng rồi mới chạy frontend. Trạng thái mô hình kiểm tra riêng tại GET /api/label-sets/{id}/deployment/readiness.
 
@@ -61,3 +61,15 @@ python -m app.scripts.benchmark_cmu --limit 0 --seed 42
 ```
 
 Tùy chọn --limit 0 dùng mọi phim đủ điều kiện. Kết quả benchmark được in dưới dạng JSON. Script không lưu mô hình vào registry.
+
+## Kiểm thử bản frontend đã build
+
+Trong frontend, cài dependencies theo dashboard.md, dùng môi trường Python của backend và Chrome. Giữ TEST_POSTGRES_URL trong phiên nếu kiểm tra trên PostgreSQL thử nghiệm. Mặc định dùng SQLite. Đặt UI_TEST_BUILD thành 1 để chạy Vite Preview với dist thay cho máy chủ phát triển.
+
+~~~powershell
+npm run build
+if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+$env:BROWSER_CHANNEL = "chrome"
+$env:UI_TEST_BUILD = "1"
+try { npm test } finally { Remove-Item Env:UI_TEST_BUILD }
+~~~

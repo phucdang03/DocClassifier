@@ -114,3 +114,13 @@ test("Tạo, khóa và huấn luyện từ tập dữ liệu mới", async ({ pa
   await click("Tìm");
   await expect(page.locator("tbody tr")).toHaveCount(1);
 });
+
+test("Khôi phục tệp bị gián đoạn trước khi nhận việc", async ({ page }) => {
+  await login(page, "user");
+  await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
+  await page.getByPlaceholder("Tìm theo tên tài liệu").fill("retry092");
+  await page.getByRole("button", { name: "Tìm", exact: true }).click();
+  await page.locator("tbody a.filename").filter({ hasText: "retry092.txt" }).click();
+  await page.getByRole("button", { name: "Trích xuất lại" }).click();
+  await expect(page.getByText("Nội dung trích xuất")).toBeVisible({ timeout: 12000 });
+});

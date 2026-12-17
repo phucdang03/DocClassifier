@@ -173,18 +173,23 @@ def _duplicate(existing_id: int | None) -> HTTPException:
 # ---------------------------------------------------------------- trích xuất nền
 
 
-def _expired():
-    cutoff = datetime.now(timezone.utc) - timedelta(seconds=settings.extraction_timeout_seconds)
+def _cutoff() -> datetime:
+    return datetime.now(timezone.utc) - timedelta(seconds=settings.extraction_timeout_seconds)
+
+
+def _expired_extraction(cutoff: datetime):
     return (Document.status == "extracting") & or_(
         Document.extraction_started_at.is_(None), Document.extraction_started_at <= cutoff
     )
 
 
 def recover_expired(db: Session) -> int:
-    """Thu hồi lượt chạy quá hạn, kể cả dữ liệu cũ chưa có thời điểm bắt đầu."""
+    """Thu hồi cả tệp đã lưu nhưng tác vụ nền chưa kịp nhận trước khi dịch vụ dừng."""
+    cutoff = _cutoff()
+    abandoned = (Document.status == "uploaded") & (Document.created_at <= cutoff)
     result = db.execute(
         update(Document)
-        .where(_expired())
+        .where(or_(abandoned, _expired_extraction(cutoff)))
         .values(
             status="failed",
             extraction_token=None,
@@ -204,7 +209,7 @@ def claim_extraction(db: Session, document_id: int) -> str | None:
         update(Document)
         .where(
             Document.id == document_id,
-            or_(Document.status.in_(["failed", "uploaded"]), _expired()),
+            or_(Document.status.in_(["failed", "uploaded"]), _expired_extraction(_cutoff())),
         )
         .values(
             status="extracting",

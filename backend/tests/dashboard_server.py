@@ -127,6 +127,20 @@ def main():
                     ).raise_for_status()
                 if i < 5:
                     post(f"documents/{doc}/annotations/1/submit", {"expected_revision": 1})
+        # Simulate shutdown after commit, before the background task claims the file.
+        from io import BytesIO
+
+        from fastapi import UploadFile
+        from sqlalchemy import select
+
+        from app.services.documents import save_upload
+
+        with SessionLocal() as db:
+            user = db.scalar(select(User).where(User.email == "user@example.org"))
+            source = UploadFile(filename="retry092.txt", file=BytesIO(b"Recovery sample 092"))
+            interrupted = save_upload(db, user, source)
+            interrupted.created_at = datetime.now(timezone.utc) - timedelta(days=1)
+            db.commit()
         server = uvicorn.Server(
             uvicorn.Config(
                 app, host="127.0.0.1", port=int(os.environ["TEST_API_PORT"]), access_log=False
