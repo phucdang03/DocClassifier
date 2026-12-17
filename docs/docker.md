@@ -43,3 +43,18 @@ docker compose -p docclassify-it101 -f compose.integration.yml down
 Ghi nhận mã thoát bước up trước khi dừng cụm kiểm thử. Cơ sở dữ liệu thử dùng tmpfs riêng. Trong ứng dụng chính, đăng ký tài khoản thử, tải tệp, chờ extracted, sau đó chạy docker compose restart và kiểm tra lại tài liệu sau khi các dịch vụ sẵn sàng. Dừng bằng docker compose stop. Không xóa volume dữ liệu.
 
 Nếu Docker Engine chưa trả lời, mở Docker Desktop và đợi docker version hiển thị Server. Nếu một dịch vụ không healthy, xem docker compose ps và docker compose logs --tail 80 db backend frontend. Che thông tin cá nhân trước khi chia sẻ log. Nếu cổng bận, xác định tiến trình đang sử dụng trước khi đổi cấu hình. Xem hướng dẫn nâng cấp và quản trị tài khoản trong README.
+
+## Khi kết nối PyPI không ổn định
+
+Hai image backend dùng chung lớp phụ thuộc runtime. BuildKit mặc định cài các gói đã khóa từ PyPI. Có thể chỉ định nguồn bổ sung tên wheelhouse trỏ tới thư mục chứa các tệp .whl đã kiểm tra mã băm, phù hợp Python 3.12 và nền tảng Linux của image. Giữ thư mục này bên ngoài kho Git. Khi thư mục có dữ liệu, pip chỉ dùng các tệp trong đó. Nếu thiếu gói, bước build sẽ dừng. Không dùng gói chưa xác minh.
+
+Ví dụ với PowerShell, đặt WHEEL_DIR thành đường dẫn tuyệt đối của bộ gói. Chỉ chạy sau khi đã tạo .env và kiểm tra docker compose config --quiet.
+
+~~~powershell
+docker buildx build --load --build-context "wheelhouse=$env:WHEEL_DIR" --target runtime -t docclassify-backend:latest ./backend
+docker compose build frontend
+docker compose up --no-build -d --wait --wait-timeout 300
+python scripts/check_docker.py --running
+~~~
+
+Ví dụ dùng tên dự án mặc định docclassify và tag tương ứng. Nếu đổi tên dự án, kiểm tra tên image bằng docker compose config --images trước khi build. Tệp .whl được gắn tạm lúc build, không sao chép vào image cuối.
