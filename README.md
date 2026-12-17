@@ -14,6 +14,8 @@ Cấu hình dùng chung nằm ở thư mục gốc. Tệp docker-compose.yml ch�
 
 ## Tài liệu
 
+- [Docker và môi trường phát triển](docs/docker.md)
+
 - [Dashboard](docs/dashboard.md) · [Tài liệu](docs/documents.md) · [Gán nhãn và kiểm duyệt](docs/annotations.md)
 - [Tập dữ liệu](docs/datasets.md) · [Huấn luyện](docs/training.md) · [Triển khai](docs/deployment.md)
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)

@@ -7,3 +7,7 @@ __pycache__
 storage
 data
 *.log
+.env.*
+*.pem
+*.key
+.npmrc
