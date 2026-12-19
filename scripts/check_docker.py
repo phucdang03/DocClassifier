@@ -1,4 +1,4 @@
-"""Validate DocClassify development Compose without printing secrets."""
+"""Validate DocClassifier development Compose without printing secrets."""
 
 import argparse
 import json

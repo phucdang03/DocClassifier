@@ -1,4 +1,4 @@
-# DocClassify
+# DocClassifier
 
 Ứng dụng phân loại tài liệu đa nhãn. Người dùng tải tài liệu, gán nhãn và phản hồi dự đoán. Admin kiểm duyệt, tạo tập dữ liệu, huấn luyện và triển khai mô hình.
 

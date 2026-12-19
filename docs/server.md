@@ -1,4 +1,4 @@
-# DocClassify • Triển khai HTTPS trên một máy chủ
+# DocClassifier • Triển khai HTTPS trên một máy chủ
 
 Dùng một bản checkout riêng cho máy chủ Linux, Docker Compose hiện đại hỗ trợ !reset và Python 3.10 trở lên. Cụm docclassify-server có volume riêng. Không sao chép .env.production của máy phát triển. Dùng cùng tài khoản vận hành trong suốt vòng đời cụm.
 
@@ -44,11 +44,11 @@ Tạo trước thư mục riêng ngoài repo, quyền 0700. Lệnh backup dừng
 python3 scripts/server.py backup --directory /srv/backups/docclassify
 ~~~
 
-Ví dụ crontab trên Linux khi repo nằm ở /srv/DocClassify. Điều chỉnh đường dẫn, PATH và cấu hình nhận cảnh báo khi lệnh thất bại. Dòng thứ hai nên chạy từ máy giám sát bên ngoài có bản sao mã nguồn.
+Ví dụ crontab trên Linux khi repo nằm ở /srv/DocClassifier. Điều chỉnh đường dẫn, PATH và cấu hình nhận cảnh báo khi lệnh thất bại. Dòng thứ hai nên chạy từ máy giám sát bên ngoài có bản sao mã nguồn.
 
 ~~~cron
-15 2 * * * cd /srv/DocClassify && flock -n /srv/backups/docclassify/job.lock python3 scripts/server.py backup --directory /srv/backups/docclassify
-*/5 * * * * cd /srv/DocClassify && python3 scripts/check_https.py docs.example.org
+15 2 * * * cd /srv/DocClassifier && flock -n /srv/backups/docclassify/job.lock python3 scripts/server.py backup --directory /srv/backups/docclassify
+*/5 * * * * cd /srv/DocClassifier && python3 scripts/check_https.py docs.example.org
 ~~~
 
 Sao lưu riêng .env.production và dữ liệu TLS vào nơi quản lý bí mật. Mã hóa bản sao trước khi chuyển ra ngoài máy chủ, giới hạn thời gian lưu và theo dõi dung lượng. Diễn tập trên cụm cô lập với volume mới, tạo database rỗng có pgvector rồi dùng pg_restore --exit-on-error cho database.dump. Giải nén storage.tar từ nguồn tin cậy vào volume storage trống với quyền ghi của UID 10001. Đối chiếu phiên bản Alembic, đăng nhập và đọc lại tài liệu mẫu trước khi chuyển lưu lượng.

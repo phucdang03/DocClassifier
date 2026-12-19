@@ -61,7 +61,7 @@ async def lifespan(app: FastAPI):
         await task
 
 
-app = FastAPI(title="DocClassify API", lifespan=lifespan)
+app = FastAPI(title="DocClassifier API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

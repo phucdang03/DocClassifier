@@ -1,4 +1,4 @@
-# Docker cho môi trường phát triển DocClassify
+# Docker cho môi trường phát triển DocClassifier
 
 Cấu hình này dùng PostgreSQL 16, FastAPI, React và Vite trên máy cục bộ. Backend tự nâng schema khi khởi động. Frontend chạy Vite dev và backend bật reload. Không dùng bộ cấu hình này để mở dịch vụ ra Internet.
 

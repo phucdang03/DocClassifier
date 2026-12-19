@@ -32,7 +32,7 @@ function Brand() {
   return (
     <div className="brand">
       <img src="/mark.svg" width="36" alt="" />
-      DocClassify
+      DocClassifier
     </div>
   );
 }
@@ -104,7 +104,7 @@ function Login({ done }) {
             <h1>{register ? "Tạo tài khoản" : "Đăng nhập"}</h1>
             <p>
               {register
-                ? "Bắt đầu quản lý tài liệu với DocClassify."
+                ? "Bắt đầu quản lý tài liệu với DocClassifier."
                 : "Truy cập không gian làm việc của bạn."}
             </p>
           </div>
@@ -319,7 +319,7 @@ function Shell() {
             >
               <Menu />
             </button>
-            <span>DocClassify</span>
+            <span>DocClassifier</span>
             <ChevronRight />
             <strong>{title}</strong>
             <label className="scope">

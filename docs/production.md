@@ -1,4 +1,4 @@
-# DocClassify • Cấu hình production trên một máy
+# DocClassifier • Cấu hình production trên một máy
 
 Bản này dành cho một máy chủ Docker. Nginx phục vụ tệp React đã build và chuyển tiếp /api, /health và /ready. Chỉ 127.0.0.1:8080 được công bố. Backend dùng một tiến trình Uvicorn, không reload. Cả Nginx và FastAPI chạy bằng tài khoản không phải root, với hệ thống tệp gốc chỉ đọc. PostgreSQL và kho tài liệu dùng volume riêng của docclassify-production.
 

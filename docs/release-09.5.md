@@ -1,4 +1,4 @@
-# DocClassify • Ứng viên Sprint 09.5
+# DocClassifier • Ứng viên Sprint 09.5
 
 Ngày 17/12/2026. Nhánh release/sprint-09.5 dựa trên 06be780. Giữ Alembic 0010 và hai vai trò user, admin. Không có migration mới, không kích hoạt mô hình mới.
 
