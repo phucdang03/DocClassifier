@@ -201,3 +201,7 @@ See [database refactor notes](docs/database-refactor.md) for migration 0004 and 
 ## Sprint 10.3
 
 [Triển khai máy chủ, HTTPS, sao lưu và giám sát](docs/server.md)
+
+## Sprint 10.4
+
+[Mô hình DEMO tiếng Việt và cách thử phân loại](docs/demo-vi.md)

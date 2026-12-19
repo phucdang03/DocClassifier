@@ -359,6 +359,12 @@ function Shell() {
                 {error}
               </div>
             )}
+            {set.name.startsWith("DEMO ·") && (
+              <p role="note" className="card">
+                <strong>DEMO</strong> · Dữ liệu tự soạn, chưa duyệt nghiệp vụ.
+                Không dùng kết quả để ra quyết định thật.
+              </p>
+            )}
             <Page id={+id} />
           </main>
         </div>
