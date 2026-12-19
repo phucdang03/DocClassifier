@@ -197,3 +197,7 @@ Test mặc định dùng SQLite trong bộ nhớ. Xem [cách kiểm thử với 
 - `docs/schema.legacy.sql` — thiết kế cũ, không chạy; Alembic là nguồn schema chính thức.
 
 See [database refactor notes](docs/database-refactor.md) for migration 0004 and API compatibility.
+
+## Sprint 10.3
+
+[Triển khai máy chủ, HTTPS, sao lưu và giám sát](docs/server.md)
