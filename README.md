@@ -205,3 +205,7 @@ See [database refactor notes](docs/database-refactor.md) for migration 0004 and 
 ## Sprint 10.4
 
 [Mô hình DEMO tiếng Việt và cách thử phân loại](docs/demo-vi.md)
+
+## Sprint 10.5
+
+[Sao lưu, khôi phục, giám sát và đo tải cục bộ](docs/operations.md)
