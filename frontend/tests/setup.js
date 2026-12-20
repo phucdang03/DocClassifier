@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { setTimeout as pause } from "node:timers/promises";
-import { createServer } from "vite";
+import { createServer, preview } from "vite";
 
 export default async function setup() {
   const port = Number(process.env.UI_TEST_PORT);
@@ -14,10 +14,15 @@ export default async function setup() {
     child.on("exit", resolve);
     child.on("error", resolve);
   });
+  const built = process.env.UI_TEST_BUILD === "1";
   let vite;
   async function stop() {
     child.stdin.end();
-    await vite?.close();
+    if (built && vite) {
+      await new Promise((resolve) => vite.httpServer.close(resolve));
+    } else {
+      await vite?.close();
+    }
     await closed;
   }
   try {
@@ -25,17 +30,20 @@ export default async function setup() {
       if (child.exitCode != null || !child.pid)
         throw Error("Không khởi động được backend kiểm thử");
       if (
-        (await fetch(process.env.DOC_API_PROXY + "/health").catch(() => null))
+        (await fetch(process.env.DOC_API_PROXY + "/ready").catch(() => null))
           ?.ok
       )
         break;
       if (i === 119) throw Error("Backend chưa sẵn sàng");
       await pause(500);
     }
-    vite = await createServer({
-      server: { port: port + 8000, strictPort: true, host: "127.0.0.1" },
-    });
-    await vite.listen();
+    const options = { port: port + 8000, strictPort: true, host: "127.0.0.1" };
+    if (built) {
+      vite = await preview({ preview: options });
+    } else {
+      vite = await createServer({ server: options });
+      await vite.listen();
+    }
     return stop;
   } catch (e) {
     await stop();

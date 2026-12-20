@@ -1,3 +1,8 @@
 node_modules
 dist
 test-results
+.env
+.env.*
+*.pem
+*.key
+.npmrc

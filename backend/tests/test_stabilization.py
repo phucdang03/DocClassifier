@@ -264,3 +264,33 @@ def test_stats_for_empty_label_set(client, make_user):
     result = client.get(f"/api/labels/stats?label_set_id={sid}", headers=admin)
     assert result.status_code == 200
     assert result.json() == {"labels": [], "unlabeled_documents": 1, "total_extracted_documents": 1}
+
+
+def test_interrupted_upload_recovery(client, session_factory, make_user):
+    owner = make_user()
+    with session_factory() as db:
+        doc = service.save_upload(db, db.scalar(select(User)), file())
+        path = f"/api/documents/{doc.id}"
+        assert service.recover_expired(db) == 0
+        doc.created_at = datetime.now(timezone.utc) - timedelta(
+            seconds=settings.extraction_timeout_seconds + 5
+        )
+        db.commit()
+
+    with session_factory() as db:
+        assert service.recover_expired(db) == 1
+        assert service.recover_expired(db) == 0
+    assert client.get(path, headers=owner).json()["status"] == "failed"
+    assert client.post(path + "/reextract", headers=owner).status_code == 200
+    assert client.get(path + "/content", headers=owner).json()["text"] == "Tiếng Việt"
+    assert client.post(path + "/reextract", headers=owner).status_code == 409
+
+
+def test_old_upload_with_fresh_claim_is_not_expired(session_factory):
+    with session_factory() as db:
+        doc = service.save_upload(db, seed(db), file())
+        doc.created_at = datetime.now(timezone.utc) - timedelta(days=1)
+        db.commit()
+        assert service.claim_extraction(db, doc.id)
+        assert service.recover_expired(db) == 0
+        assert service.claim_extraction(db, doc.id) is None

@@ -3,7 +3,10 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -61,7 +64,18 @@ async def lifespan(app: FastAPI):
         await task
 
 
-app = FastAPI(title="DocClassify API", lifespan=lifespan)
+app = FastAPI(title="DocClassifier API", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    if request.url.path.startswith("/api/auth/"):
+        return JSONResponse(
+            status_code=422,
+            content={"detail": "Kiểm tra email, mã và mật khẩu (8 ký tự trở lên, tối đa 72 byte)."},
+        )
+    return await request_validation_exception_handler(request, exc)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -93,7 +107,7 @@ def health():
 def ready(db: DbSession):
     """Check database connectivity and the schema used by feedback."""
     try:
-        db.execute(select(models.AnnotationEvent.prediction_id).limit(0))
+        db.execute(select(models.User.auth_version).limit(0))
     except SQLAlchemyError as exc:
         raise HTTPException(503, "Cơ sở dữ liệu chưa sẵn sàng") from exc
     return {"status": "ready"}

@@ -1,4 +1,4 @@
-# Dashboard DocClassify
+# Dashboard DocClassifier
 
 Giao diện React và Vite tích hợp với FastAPI. Dùng schema 0010 với hai vai trò user và admin. Xem [hướng dẫn nâng cấp](../README.md) trước khi chạy với dữ liệu cũ.
 
