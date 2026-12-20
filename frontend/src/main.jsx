@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef } from "react";
 import {
+  Users,
+  KeyRound,
   LayoutDashboard,
   FolderOpen,
   Tags,
@@ -22,6 +24,7 @@ import {
 import { api, post, AppContext, useData, names, Field } from "./ui";
 import { Home, Documents, Queue, Labels } from "./workspace";
 import { DocumentView, Preview } from "./classify";
+import { Accounts, Password, Recovery, clearSession } from "./accounts";
 import { Datasets, Models } from "./models";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
@@ -37,6 +40,7 @@ function Brand() {
   );
 }
 function Login({ done }) {
+  const [forgot, setForgot] = useState(false);
   const [register, toggle] = useState(false),
     [show, reveal] = useState(false),
     [error, setError] = useState(""),
@@ -54,6 +58,7 @@ function Login({ done }) {
         "/auth/login",
         new URLSearchParams({ username: email, password }),
       );
+      sessionStorage.setItem("session", data.session_id);
       sessionStorage.setItem("token", data.access_token);
       done(true);
     } catch (e) {
@@ -98,64 +103,82 @@ function Login({ done }) {
         </div>
       </section>
       <main>
-        <form onSubmit={login} className="stack">
-          <Brand />
-          <div>
-            <h1>{register ? "Tạo tài khoản" : "Đăng nhập"}</h1>
-            <p>
-              {register
-                ? "Bắt đầu quản lý tài liệu với DocClassifier."
-                : "Truy cập không gian làm việc của bạn."}
-            </p>
-          </div>
-          <Field
-            label="Email"
-            name="email"
-            type="email"
-            placeholder="ban@congty.vn"
-            autoComplete="email"
+        {forgot ? (
+          <Recovery
+            back={(message) => {
+              setForgot(false);
+              setError(message);
+            }}
           />
-          <div className="password">
-            <Field
-              label="Mật khẩu"
-              type={show ? "text" : "password"}
-              name="password"
-              minLength={8}
-              maxLength={72}
-              placeholder="Tối thiểu 8 ký tự"
-              autoComplete={register ? "new-password" : "current-password"}
-            />
-            <button
-              className="icon"
-              type="button"
-              aria-label="Hiện hoặc ẩn mật khẩu"
-              onClick={() => reveal(!show)}
-            >
-              {show ? <EyeOff /> : <Eye />}
-            </button>
-          </div>
-          {error && (
-            <div role="alert" className="error">
-              {error}
+        ) : (
+          <form onSubmit={login} className="stack">
+            <Brand />
+            <div>
+              <h1>{register ? "Tạo tài khoản" : "Đăng nhập"}</h1>
+              <p>
+                {register
+                  ? "Bắt đầu quản lý tài liệu với DocClassifier."
+                  : "Truy cập không gian làm việc của bạn."}
+              </p>
             </div>
-          )}
-          <button className="primary" disabled={busy}>
-            {register ? "Đăng ký" : "Đăng nhập"} <ArrowRight />
-          </button>
-          <div className="center">
-            {register ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
-            <button
-              type="button"
-              className="link"
-              onClick={() => {
-                toggle(!register);
-                setError("");
-              }}
-            >
-              {register ? "Đăng nhập" : "Đăng ký"}
+            <Field
+              label="Email"
+              name="email"
+              type="email"
+              placeholder="ban@congty.vn"
+              autoComplete="email"
+            />
+            <div className="password">
+              <Field
+                label="Mật khẩu"
+                type={show ? "text" : "password"}
+                name="password"
+                minLength={8}
+                maxLength={72}
+                placeholder="Tối thiểu 8 ký tự"
+                autoComplete={register ? "new-password" : "current-password"}
+              />
+              <button
+                className="icon"
+                type="button"
+                aria-label="Hiện hoặc ẩn mật khẩu"
+                onClick={() => reveal(!show)}
+              >
+                {show ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+            {error && (
+              <div role="alert" className="error">
+                {error}
+              </div>
+            )}
+            <button className="primary" disabled={busy}>
+              {register ? "Đăng ký" : "Đăng nhập"} <ArrowRight />
             </button>
-          </div>
-        </form>
+            <div className="center">
+              {register ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  toggle(!register);
+                  setError("");
+                }}
+              >
+                {register ? "Đăng nhập" : "Đăng ký"}
+              </button>
+            </div>
+            {!register && (
+              <button
+                className="link"
+                type="button"
+                onClick={() => setForgot(true)}
+              >
+                Quên mật khẩu?
+              </button>
+            )}
+          </form>
+        )}
       </main>
     </div>
   );
@@ -168,6 +191,8 @@ const pages = {
   preview: ["Phân loại AI", Sparkles, Preview],
   datasets: ["Tập dữ liệu", Database, Datasets],
   models: ["Mô hình", Boxes, Models],
+  users: ["Người dùng", Users, Accounts],
+  password: ["Đổi mật khẩu", KeyRound, Password],
   doc: ["Chi tiết tài liệu", FolderOpen, DocumentView],
 };
 function Shell() {
@@ -202,7 +227,7 @@ function Shell() {
     admin = me.role === "admin",
     set = sets.find((s) => s.id === sid) || sets[0];
   const allowed = Object.keys(pages).filter(
-    (k) => admin || !["datasets", "models"].includes(k),
+    (k) => admin || !["datasets", "models", "users"].includes(k),
   );
   const [key, id] = route.split("/"),
     active =
@@ -233,11 +258,14 @@ function Shell() {
       lock.current = false;
     }
   }
-  function logout() {
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("sid");
-    location.hash = "";
-    location.reload();
+  async function logout() {
+    try {
+      await post("/auth/logout");
+    } catch (e) {
+      fail(e.message);
+      return;
+    }
+    clearSession();
   }
   return (
     <AppContext.Provider

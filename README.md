@@ -14,6 +14,8 @@ Cấu hình dùng chung nằm ở thư mục gốc. Tệp docker-compose.yml ch�
 
 ## Tài liệu
 
+- [Bảo mật và quản lý tài khoản](docs/account-security.md)
+
 - [Docker và môi trường phát triển](docs/docker.md) · [Cấu hình production](docs/production.md)
 
 - [Dashboard](docs/dashboard.md) · [Tài liệu](docs/documents.md) · [Gán nhãn và kiểm duyệt](docs/annotations.md)
@@ -39,7 +41,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0010 (head). Tải lại trang để cập nhật menu.
+Kết quả mong đợi là 0011 (head). Tải lại trang để cập nhật menu.
 
 ## Chạy dự án
 

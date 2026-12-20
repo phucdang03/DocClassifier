@@ -6,10 +6,10 @@ Docker: docker compose exec backend python -m app.scripts.make_admin email@examp
 
 import sys
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.database import SessionLocal
-from app.models.user import User
+from app.models.user import LoginSession, SecurityEvent, User
 
 
 def main() -> int:
@@ -22,6 +22,14 @@ def main() -> int:
         if user is None:
             print(f"Không tìm thấy người dùng: {email} (hãy đăng ký trước)")
             return 1
+        if user.locked or user.password_hash == "!":
+            print("Không thể nâng quyền tài khoản bị khóa hoặc kỹ thuật")
+            return 1
+        user.auth_version += 1
+        user.reset_digest = None
+        user.recovery_requested = False
+        db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
+        db.add(SecurityEvent(action="admin_granted_cli", target_id=user.id))
         user.role = "admin"
         db.commit()
         print(f"Đã nâng {email} lên admin")

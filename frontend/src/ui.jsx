@@ -8,7 +8,31 @@ import {
 } from "lucide-react";
 export const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
-export async function api(path, method = "GET", body, download = false) {
+let refreshing;
+async function renew() {
+  const sid = sessionStorage.getItem("session");
+  if (!sid) return false;
+  const response = await fetch(
+    (import.meta.env.VITE_API_URL || "/api") + "/auth/refresh",
+    {
+      method: "POST",
+      credentials: "include",
+      headers: { "X-Doc-Session": sid },
+    },
+  );
+  if (!response.ok || sid !== sessionStorage.getItem("session")) return false;
+  const data = await response.json();
+  sessionStorage.setItem("token", data.access_token);
+  return true;
+}
+export async function api(
+  path,
+  method = "GET",
+  body,
+  download = false,
+  retried = false,
+) {
+  const original = body;
   const token = sessionStorage.getItem("token");
   const headers = token ? { Authorization: "Bearer " + token } : {};
   if (body && !(body instanceof FormData || body instanceof URLSearchParams)) {
@@ -18,6 +42,7 @@ export async function api(path, method = "GET", body, download = false) {
   let res;
   try {
     res = await fetch((import.meta.env.VITE_API_URL || "/api") + path, {
+      credentials: "include",
       method,
       headers,
       body,
@@ -25,11 +50,22 @@ export async function api(path, method = "GET", body, download = false) {
   } catch {
     throw Error("Không kết nối được máy chủ. Kiểm tra backend và thử lại.");
   }
+  if (res.status === 401 && token && !retried && path !== "/auth/login") {
+    if (
+      token !== sessionStorage.getItem("token") ||
+      (await (refreshing ??= renew().finally(() => {
+        refreshing = null;
+      })))
+    ) {
+      return api(path, method, original, download, true);
+    }
+  }
   if (
     res.status === 401 &&
     token &&
     token === sessionStorage.getItem("token")
   ) {
+    sessionStorage.removeItem("session");
     sessionStorage.removeItem("token");
     location.reload();
   }
