@@ -1,0 +1,119 @@
+name: DocClassifier CI
+on:
+  push:
+    branches: [main, 'sprint/**', 'release/**']
+  pull_request:
+    branches: [main, 'release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend and PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check Python and operations
+        run: |
+          python -m pip install "$(grep '^ruff==' backend/requirements-dev.txt)"
+          (cd backend && python -m ruff check . && python -m ruff format --check .)
+          python -m ruff check --config backend/pyproject.toml scripts
+          python -m ruff format --check --config backend/pyproject.toml scripts
+          python -m unittest discover -s scripts
+      - name: Run PostgreSQL tests and migrations
+        run: docker compose -f compose.integration.yml up --build --abort-on-container-exit --exit-code-from tests
+      - name: Remove test services
+        if: always()
+        run: docker compose -f compose.integration.yml down -v
+
+  dashboard:
+    name: Dashboard and Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -r backend/requirements-dev.txt
+      - name: Build and test compiled UI
+        working-directory: frontend
+        env:
+          UI_TEST_BUILD: '1'
+        run: |
+          npm ci
+          npx --no-install prettier --check src tests vite.config.js playwright.config.js
+          npm run build
+          npx --no-install playwright install --with-deps chromium
+          npm test
+
+  staging:
+    name: Docker staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: docclassifier-ci
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Validate deployment configuration
+        run: |
+          python scripts/init_env.py
+          python scripts/check_docker.py
+          python scripts/init_production.py
+          python scripts/check_production.py
+          docker compose --env-file .env.production -f compose.production.yml -f compose.https.yml config --quiet
+      - name: Deploy to disposable staging and verify
+        run: |
+          docker compose --env-file .env.production -f compose.production.yml up -d --build --wait --wait-timeout 180
+          python scripts/check_production.py --running
+      - name: Remove staging
+        if: always()
+        run: |
+          if test -f .env.production; then
+            docker compose --env-file .env.production -f compose.production.yml down -v
+          fi
+
+  candidate:
+    name: Release candidate
+    needs: [backend, dashboard, staging]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Package the tested commit
+        run: python3 scripts/release_candidate.py "$RUNNER_TEMP/candidate"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: DocClassifier-rc-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+          retention-days: 14

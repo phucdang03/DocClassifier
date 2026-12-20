@@ -2,10 +2,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from sqlalchemy import select
+
 from app.models import DatasetItem, Document, LabelSet, ModelVersion, User
 from app.scripts.init_demo import NAME, initialize, read_fixture
 from app.services.deployment import state
-from sqlalchemy import select
 
 FIXTURE = Path(__file__).parent / "fixtures" / "vi94.jsonl"
 

@@ -2,6 +2,10 @@
 
 Ứng dụng phân loại tài liệu đa nhãn. Người dùng tải tài liệu, gán nhãn và phản hồi dự đoán. Admin kiểm duyệt, tạo tập dữ liệu, huấn luyện và triển khai mô hình.
 
+## Chuẩn bị v1.0.0
+
+Phiên bản ứng viên sử dụng Alembic 0011, Python 3.12, Node.js 22 và PostgreSQL 16. Xem [quy trình CI/CD và phát hành](docs/release.md), [lịch sử thay đổi](CHANGELOG.md) và [các lần chạy GitHub Actions](https://github.com/phucdang03/DocClassifier/actions).
+
 ## Cấu trúc dự án
 
 | Thư mục | Nội dung |
@@ -26,7 +30,7 @@ Cấu hình dùng chung nằm ở thư mục gốc. Tệp docker-compose.yml ch�
 
 Tên Compose mặc định là docclassify. Nếu đã chạy phiên bản cũ bằng Docker, dùng cùng tên dự án Compose trước đây để giữ liên kết với volume PostgreSQL. Ví dụ, thêm COMPOSE_PROJECT_NAME=doc-classifier vào .env nếu đó là tên dự án cũ. Kiểm tra bằng docker compose ls -a trước khi khởi động. Giữ nguyên thông tin kết nối và backend/storage.
 
-## Nâng cấp quyền lên 0010
+## Nâng cấp lên schema 0011
 
 Hệ thống chỉ có `user` và `admin`. Migration 0010 chuyển tài khoản `reviewer` cũ về `user`, giữ ID, mật khẩu, tài liệu và lịch sử duyệt. Không tự cấp quyền admin. Hạ về 0009 chỉ gỡ ràng buộc, không khôi phục vai trò cũ.
 
@@ -46,7 +50,7 @@ Kết quả mong đợi là 0011 (head). Tải lại trang để cập nhật me
 ## Chạy dự án
 
 ```bash
-cp .env.example .env     # sửa mật khẩu DB; đặt SECRET_KEY: openssl rand -hex 32
+python scripts/init_env.py
 docker compose up -d --build db backend frontend
 ```
 
@@ -195,10 +199,10 @@ Test mặc định dùng SQLite trong bộ nhớ. Xem [cách kiểm thử với 
 - `backend/app/api/routes/` — endpoint (auth, labels)
 - `backend/app/models/` — SQLAlchemy models
 - `backend/app/schemas/` — Pydantic (validation, response)
-- `backend/app/ml/` — phần AI (sẽ làm ở giai đoạn sau)
+- `backend/app/ml/` — TF-IDF, huấn luyện và đánh giá mô hình đa nhãn
 - `docs/schema.legacy.sql` — thiết kế cũ, không chạy; Alembic là nguồn schema chính thức.
 
-See [database refactor notes](docs/database-refactor.md) for migration 0004 and API compatibility.
+Xem [ghi chú thay đổi cơ sở dữ liệu](docs/database-refactor.md) để đối chiếu migration 0004.
 
 ## Sprint 10.3
 
