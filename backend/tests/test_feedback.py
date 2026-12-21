@@ -85,8 +85,8 @@ def test_rejection_and_resubmit(client, flow):
 
 def test_guardrails(client, flow, session_factory):
     c = flow
-    private = {key: value for key, value in c.correct.items() if key != "share_for_training"}
-    assert client.post(c.url, headers=c.owner, json=private).status_code == 422
+    invalid = {**c.correct, "share_for_training": "true"}
+    assert client.post(c.url, headers=c.owner, json=invalid).status_code == 422
     assert client.post(c.url, headers=c.admin, json=c.correct).status_code == 404
     assert client.get(c.url, headers=c.admin).status_code == 404
     assert client.post(c.url, headers=c.other, json=c.correct).status_code == 404
@@ -171,3 +171,61 @@ def test_inherited_splits():
         for i, text in [(1, "giữ lại"), (3, "giữ   lại"), (4, "mới"), (5, "xác thực")]
     ]
     assert inherited_splits(db, 1, rows) == {1: "test", 3: "test", 4: "train", 5: "validation"}
+
+
+def test_private_ai_feedback_is_editable_and_scoped(client, flow):
+    c = flow
+    other = c.new_root + f"/labels?label_set_id={c.sid}"
+    assert (
+        client.put(
+            other, headers=c.owner, json=dict(label_ids=[c.c], expected_revision=0)
+        ).status_code
+        == 200
+    )
+    first = client.post(c.url, headers=c.owner, json=dict(decision="accept", expected_revision=0))
+    assert first.status_code == 200 and first.json()["revision"] == 1
+    assert not first.json()["contribution"] and not first.json()["can_withdraw"]
+    private = dict(c.correct, share_for_training=False, expected_revision=1)
+    assert client.post(c.url, headers=c.owner, json=private).status_code == 200
+    assert client.post(c.url, headers=c.owner, json=private).status_code == 409
+    assert client.get("/api/reviews?label_set_id=1", headers=c.admin).json() == []
+    assert client.post(c.retrain, headers=c.admin, json={}).status_code == 409
+    current = client.get(c.ann, headers=c.owner).json()
+    assert [x["label_id"] for x in current["labels"]] == [c.b]
+    assert [x["label_id"] for x in client.get(other, headers=c.owner).json()] == [c.c]
+    assert [x["status"] for x in client.get(c.url, headers=c.owner).json()] == ["saved", "saved"]
+    assert (
+        client.post(
+            c.ann + "/submit",
+            headers=c.owner,
+            json=dict(share_for_training=True, expected_revision=2),
+        ).status_code
+        == 200
+    )
+    assert (
+        client.put(
+            c.new_root + "/labels?label_set_id=1",
+            headers=c.owner,
+            json=dict(label_ids=[c.a], expected_revision=3),
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            c.ann + "/review", headers=c.staff, json=dict(expected_revision=3, decision="approve")
+        ).status_code
+        == 200
+    )
+    assert client.post(c.retrain, headers=c.admin, json={}).status_code == 201
+    assert [x["status"] for x in client.get(c.url, headers=c.owner).json()] == [
+        "approved",
+        "saved",
+        "saved",
+    ]
+    assert (
+        client.post(
+            c.ann + "/withdraw", headers=c.owner, json=dict(expected_revision=5)
+        ).status_code
+        == 200
+    )
+    assert client.get(c.url, headers=c.owner).json()[0]["status"] == "withdrawn"

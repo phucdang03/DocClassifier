@@ -2,6 +2,8 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
@@ -30,6 +32,7 @@ class DatasetVersion(Base):
     label_set_id: Mapped[int] = inherited_scope(Dataset, "dataset_id")
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     dataset_id: Mapped[int] = mapped_column(BigInteger)
+    withdrawal_affected: Mapped[bool] = mapped_column(server_default=false())
     source_verified: Mapped[bool] = mapped_column(server_default=false())
     version: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(20), default="draft", server_default="draft")
@@ -48,10 +51,22 @@ class DatasetItem(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     dataset_version_id: Mapped[int] = mapped_column(BigInteger)
     document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="RESTRICT"))
+    submission_revision: Mapped[int | None]
     text_snapshot: Mapped[str] = mapped_column(Text)
     split: Mapped[str] = mapped_column(String(20))
     __table_args__ = (
         scoped_key("dataset_items"),
+        Index("ix_dataset_item_contribution", "document_id", "label_set_id", "submission_revision"),
+        ForeignKeyConstraint(
+            ["document_id", "label_set_id", "submission_revision"],
+            [
+                "training_contributions.document_id",
+                "training_contributions.label_set_id",
+                "training_contributions.revision",
+            ],
+            name="fk_item_contribution",
+            ondelete="RESTRICT",
+        ),
         scoped_fk("dataset_items", "dataset_version_id", "dataset_versions"),
         UniqueConstraint("dataset_version_id", "document_id"),
         CheckConstraint("split IN ('train','validation','test')"),

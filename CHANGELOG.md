@@ -4,6 +4,11 @@
 
 Chưa gắn tag hay công bố bản phát hành. Phiên bản trong package.json là phiên bản gói frontend.
 
+### Sprint 12 • Nhãn cá nhân và đồng ý huấn luyện
+
+- R12.1 lưu nhãn AI riêng theo bộ. R12.2 bảo toàn lịch sử, kiểm tra revision và cho sửa trong khi Admin duyệt bản gửi độc lập.
+- R12.3 hỗ trợ rút quyền theo tài liệu và bộ nhãn. Cách ly các phiên bản dữ liệu và mô hình liên quan, lưu dấu lần gửi cho mẫu mới. Xem [các giới hạn](docs/privacy.md).
+
 ### Sprint 11 • Quyền riêng tư
 
 - R11.1 và R11.2 giới hạn tài liệu, thống kê và lịch sử theo chủ kho. Admin duyệt các bản gửi được xác nhận qua hàng chờ riêng. Chủ kho tự mở lại để sửa.
@@ -19,6 +24,6 @@ Chưa gắn tag hay công bố bản phát hành. Phiên bản trong package.jso
 
 ### Nâng cấp và giới hạn
 
-- Dùng Alembic 0012. Sao lưu đồng bộ PostgreSQL và storage trước khi nâng. Các phiên trước 0011 phải đăng nhập lại.
+- Dùng Alembic 0013. Sao lưu đồng bộ PostgreSQL và storage trước khi nâng. Các phiên trước 0011 phải đăng nhập lại.
 - Từ 0010 chỉ còn user và admin. Tài khoản reviewer cũ chuyển về user.
 - Cần nghiệm thu HTTPS và tải trên máy chủ đích, kiểm tra phục hồi và đánh giá dữ liệu nghiệp vụ trước khi công bố cho người dùng thật.

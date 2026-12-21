@@ -1,10 +1,17 @@
 from hashlib import sha256
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import case, select
 from sqlalchemy.orm import Session, aliased
 
-from app.models import AnnotationEvent, DocumentAnnotation, DocumentContent, Prediction, User
+from app.models import (
+    AnnotationEvent,
+    DocumentAnnotation,
+    DocumentContent,
+    Prediction,
+    TrainingContribution,
+    User,
+)
 from app.schemas.feedback import Feedback
 from app.services import annotations
 from app.services.document_labels import set_document_labels
@@ -26,8 +33,6 @@ def submit(db: Session, user: User, document_id: int, prediction_id: int, data: 
     sid = pred.label_set_id
     row = db.get(DocumentAnnotation, (doc.id, sid))
     annotations.check_revision(row, data.expected_revision)
-    if row and row.status in annotations.LOCKED:
-        raise HTTPException(409, "Cần mở lại bản gán nhãn trước khi gửi phản hồi")
     suggested = {s["label_id"] for s in pred.scores if s["selected"]}
     if data.decision == "accept":
         if pred.no_features:
@@ -39,8 +44,22 @@ def submit(db: Session, user: User, document_id: int, prediction_id: int, data: 
             raise HTTPException(422, "Nhãn không thay đổi, hãy dùng accept")
     if data.confirm_empty != (not wanted):
         raise HTTPException(422, "Chỉ đặt confirm_empty=true khi đã xác nhận danh sách trống")
-    set_document_labels(db, doc, sorted(wanted), user, sid, data.expected_revision, commit=False)
+    set_document_labels(
+        db,
+        doc,
+        sorted(wanted),
+        user,
+        sid,
+        data.expected_revision,
+        commit=False,
+        prediction_id=None if data.share_for_training else pred.id,
+        note=None if data.share_for_training else data.note,
+    )
     current = db.get(DocumentAnnotation, (doc.id, sid))
+    if not data.share_for_training:
+        result = annotations.view(db, doc.id, sid, current, annotations.snapshot(db, doc.id, sid))
+        db.commit()
+        return result
     return annotations.transition(
         db,
         doc,
@@ -61,14 +80,26 @@ def history(db: Session, user: User, document_id: int, prediction_id: int, limit
     if not pred or pred.document_id != document_id:
         raise HTTPException(404, "Không tìm thấy dự đoán")
     e = AnnotationEvent
+    grant = TrainingContribution
     review = aliased(e)
     stmt = (
-        select(e, review)
+        select(e, grant, review)
+        .outerjoin(
+            grant,
+            (grant.document_id == e.document_id)
+            & (grant.label_set_id == e.label_set_id)
+            & (grant.revision == e.revision),
+        )
         .outerjoin(
             review,
             (review.document_id == e.document_id)
             & (review.label_set_id == e.label_set_id)
-            & (review.revision == e.revision + 1),
+            & (
+                review.revision
+                == case((grant.revision.is_(None), e.revision + 1), else_=grant.decision_revision)
+            )
+            & (e.action == "submitted")
+            & (review.action.in_(["approved", "rejected", "reopened"])),
         )
         .where(
             e.prediction_id == pred.id,
@@ -81,7 +112,13 @@ def history(db: Session, user: User, document_id: int, prediction_id: int, limit
     )
     suggested = {s["label_id"] for s in pred.scores if s["selected"]}
     result = []
-    for event, decision in db.execute(stmt):
+    for event, grant, decision in db.execute(stmt):
+        if event.action == "feedback_saved":
+            status = "saved"
+        elif grant:
+            status = "withdrawn" if grant.withdrawn_at else grant.status
+        else:
+            status = decision.action if decision else "completed"
         ids = {s["label_id"] for s in event.labels}
         result.append(
             dict(
@@ -94,7 +131,7 @@ def history(db: Session, user: User, document_id: int, prediction_id: int, limit
                 label_ids=sorted(ids),
                 added=sorted(ids - suggested),
                 removed=sorted(suggested - ids),
-                status=decision.action if decision else "completed",
+                status=status,
                 review_note=decision.note if decision else None,
             )
         )

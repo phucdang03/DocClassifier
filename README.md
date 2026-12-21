@@ -5,16 +5,16 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Admin quản lý danh mục nhãn, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 11 · Alembic 0012 · Đang chuẩn bị v1.0.0**
+**Sprint 12 · Alembic 0013 · Đang chuẩn bị v1.0.0**
 
 > [!IMPORTANT]
-> Mỗi tài khoản có kho riêng. **Lưu nhãn** giữ kết quả trong kho của bạn. **Gửi duyệt** chia sẻ toàn bộ văn bản trích xuất và nhãn của bộ đang chọn với Admin. Sau khi duyệt, mẫu có thể được lưu trong tập dữ liệu, xuất và dùng để huấn luyện.
+> **Lưu nhãn** và **Lưu nhãn vào kho riêng** đều có hiệu lực ngay. Bạn có thể sửa nhãn mà không cần Admin duyệt. Chỉ chọn **Chia sẻ để huấn luyện** nếu bạn đồng ý cho Admin đọc văn bản và nhãn của bản gửi.
 
 ![Dashboard DocClassifier](docs/dashboard.png)
 
 ## Chạy lần đầu với Docker
 
-Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0012) trước khi khởi động.
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0013) trước khi khởi động.
 
 Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
@@ -55,10 +55,12 @@ Khi gặp lỗi, chạy `docker compose logs --tail=100 backend frontend db` và
 
 2. Đăng nhập lại bằng Admin vì lệnh cấp quyền thu hồi phiên cũ. Trong **Bộ nhãn**, tạo bộ “Công việc” với hai nhãn “Hợp đồng” và “Nhân sự”.
 3. Đăng nhập bằng User, chọn đúng bộ nhãn, tải lên một tệp TXT mẫu và đợi trạng thái `extracted`. Mở tài liệu, chọn cả hai nhãn rồi nhấn **Lưu nhãn**. Tìm lại tệp theo tên để kiểm tra.
-4. Nếu có quyền chia sẻ nội dung, chọn **Gửi duyệt** và đọc thông báo trước khi xác nhận. Bản gửi sẽ khóa chỉnh sửa đến khi bị trả lại hoặc chủ kho mở lại.
+4. Nếu có quyền chia sẻ, chọn **Chia sẻ để huấn luyện** rồi **Đồng ý và gửi duyệt**. Bạn có thể sửa nhãn cá nhân trong lúc chờ. Bản gửi vẫn giữ các nhãn đã xác nhận.
 5. Đăng nhập bằng Admin, chọn cùng bộ nhãn rồi mở **Gán nhãn & duyệt → Bản gửi huấn luyện → Xem để duyệt**. Chọn **Phê duyệt** hoặc ghi lý do và chọn **Trả lại**. Chủ kho có thể xem quyết định trong lịch sử tài liệu.
 
-**Thử AI.** Bộ nhãn mới chưa có mô hình hoạt động. Bạn có thể tiếp tục gán thủ công, dùng [mô hình DEMO tiếng Việt](docs/demo-vi.md) trong môi trường demo riêng hoặc [huấn luyện](docs/training.md) và [kích hoạt](docs/deployment.md) mô hình cho bộ đã chọn. Mô hình dự đoán trong danh mục đã học. Khi xác nhận hoặc sửa dự đoán và gửi phản hồi, hệ thống chuyển kết quả sang chờ duyệt.
+**Thử AI.** Bộ nhãn mới chưa có mô hình hoạt động. Bạn có thể tiếp tục gán thủ công, dùng [mô hình DEMO tiếng Việt](docs/demo-vi.md) trong môi trường demo riêng hoặc [huấn luyện](docs/training.md) và [kích hoạt](docs/deployment.md) mô hình cho bộ đã chọn. Mô hình dự đoán trong danh mục đã học. Trong **Dự đoán AI**, chọn **Dự đoán và lưu**, kiểm tra các nhãn rồi chọn **Lưu nhãn vào kho riêng**. Chỉ nhãn trong bộ hiện tại được thay thế.
+
+**Rút quyền huấn luyện** áp dụng cho mọi lần gửi của tài liệu trong bộ đang chọn. Các phiên bản dataset liên quan bị đánh dấu và ngừng sử dụng cùng mô hình đã học từ chúng. Lịch sử và nhãn cá nhân vẫn còn. Tệp xuất ra ngoài không thể được thu hồi tự động.
 
 ## Phân quyền
 
@@ -68,7 +70,7 @@ Khi gặp lỗi, chạy `docker compose logs --tail=100 backend frontend db` và
 | Xem, gán nhãn, gửi duyệt, dự đoán và phản hồi | Tài liệu của mình | Tài liệu của mình |
 | Xóa hoặc trích xuất lại tài liệu | Tài liệu của mình | Tài liệu của mình |
 | Quản lý nhãn, bộ nhãn và xem thống kê nhãn | Không | Có |
-| Mở lại để sửa kèm lý do | Tài liệu của mình | Tài liệu của mình |
+| Sửa nhãn cá nhân và rút quyền huấn luyện | Tài liệu của mình | Tài liệu của mình |
 | Duyệt hoặc trả lại | Không | Bản được chia sẻ, do người khác gửi |
 | Quản lý tập dữ liệu, huấn luyện và triển khai | Không | Có |
 
@@ -83,8 +85,10 @@ flowchart LR
     API --> Storage[Tệp và mô hình]
     API --> ML[TF-IDF và Logistic Regression]
     ML --> UI2[Gợi ý theo bộ nhãn]
-    UI2 --> Feedback[Phản hồi]
-    Feedback --> Review[Admin duyệt]
+    UI2 --> Private[Lưu nhãn cá nhân]
+    Private -->|Tùy chọn| Consent[Xác nhận chia sẻ]
+    Consent --> Review[Admin duyệt]
+    Consent -->|Rút quyền| Block[Cách ly dữ liệu và mô hình liên quan]
     Review --> Dataset[Phiên bản tập dữ liệu]
     Dataset --> Train[Huấn luyện và kích hoạt]
     Train --> ML
@@ -112,11 +116,10 @@ git log -3 --oneline
 
 Nếu đang ở `main` và thư mục làm việc sạch, chạy `git pull --ff-only origin main`. Nếu công việc chưa hợp nhất, chuyển sang đúng nhánh đã đẩy lên GitHub. Trước khi đổi máy, ghi lại kết quả kiểm thử và việc còn dở trong [docs/memory](docs/memory/), commit và push cùng thay đổi. Lịch sử chat, cơ sở dữ liệu và tệp tải lên cần được quản lý riêng.
 
-## Kế hoạch sau Sprint 11
+## Kế hoạch sau Sprint 12
 
 | Sprint đề xuất | Kết quả mong đợi |
 |---|---|
-| 12 | Lưu và sửa nhãn AI riêng, quản lý việc đồng ý và rút quyền huấn luyện |
 | 13–14 | Tạo bộ nhãn riêng và khám phá nhãn khi chưa có mô hình |
 | 15–16 | Tìm kiếm toàn văn, thư mục, xem bản gốc và thùng rác |
 | 17–18 | Xử lý theo lô, OCR, thử tải và nghiệm thu máy chủ đích |
@@ -157,14 +160,14 @@ Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
 - [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
 
-## Nâng cấp lên schema 0012
+## Nâng cấp lên schema 0013
 
 > [!WARNING]
 > Kiểm tra nguồn database trước khi chạy lệnh. Migration GitHub `0007` tạo bảng `deployment_events`. Bản ZIP Cloud cũ có migration cùng số nhưng cấu trúc khác. Nếu đã chạy bản ZIP đó, hãy đối chiếu schema trên bản sao và lập phương án chuyển đổi riêng trước khi nâng cấp. Không dùng `alembic stamp` để bỏ qua khác biệt.
 
 Tên Compose mặc định là docclassify. Nếu đã chạy phiên bản cũ bằng Docker, dùng cùng tên dự án Compose trước đây để giữ liên kết với volume PostgreSQL. Ví dụ, thêm COMPOSE_PROJECT_NAME=doc-classifier vào .env nếu đó là tên dự án cũ. Kiểm tra bằng docker compose ls -a trước khi khởi động. Giữ nguyên thông tin kết nối và backend/storage.
 
-**Trước khi nâng cấp lên 0012**, đọc [hướng dẫn quyền riêng tư](docs/privacy.md). Các bản gửi và dataset cũ thiếu xác nhận chia sẻ. Dữ liệu được giữ nguyên, nhưng các mô hình dựa trên nguồn này sẽ ngừng phục vụ dự đoán. Hãy chuẩn bị tập mẫu hợp lệ và mô hình thay thế. Cập nhật cả giao diện lẫn API vì yêu cầu gửi duyệt và phản hồi cần `share_for_training: true`.
+**Khi nâng lên 0013**, sao lưu cả database và storage rồi thử trên bản sao. Hệ thống giữ lịch sử, bản gửi có phép và trạng thái duyệt từ 0012. Dataset trước 0012 chưa xác minh vẫn bị cách ly. Đọc [quy trình nâng cấp và rút quyền](docs/privacy.md) trước khi triển khai.
 
 Hệ thống chỉ có `user` và `admin`. Migration 0010 chuyển tài khoản `reviewer` cũ về `user`, giữ ID, mật khẩu, tài liệu và lịch sử duyệt. Không tự cấp quyền admin. Hạ về 0009 chỉ gỡ ràng buộc, không khôi phục vai trò cũ.
 
@@ -179,7 +182,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0012 (head). Các phiên trước 0011 cần đăng nhập lại.
+Kết quả mong đợi là 0013 (head). Các phiên trước 0011 cần đăng nhập lại.
 
 ## Tra cứu kỹ thuật
 
@@ -224,12 +227,13 @@ Bảng `document_labels` chứa nhãn hiện hành. Dataset mới chỉ dùng b�
 | `PUT /api/documents/{id}/labels?label_set_id=2` | Thay thế riêng bộ 2, không ảnh hưởng bộ khác |
 | `GET /api/labels/stats` | Đếm tài liệu theo nhãn, gồm cả bản chưa duyệt (chỉ admin) |
 | `GET /api/annotations?label_set_id=1&status=completed` | Bản của tôi đang chờ duyệt trong bộ 1 |
+| `POST /api/documents/{id}/annotations/{set}/withdraw` | Rút quyền với `expected_revision` hiện tại của chủ kho |
 | `GET /api/reviews?label_set_id=1` | Danh sách bản gửi huấn luyện cho Admin độc lập |
 | `GET /api/reviews/{id}?label_set_id=1` | Văn bản, nhãn và lần sửa của bản đang chờ duyệt |
 | `GET /api/annotations/stats?label_set_id=1` | Thống kê trạng thái theo bộ và quyền truy cập |
 
 Quy tắc:
-- Khi trạng thái là `completed` hoặc `approved`, cần mở lại trước khi thay đổi nhãn.
+- Nhãn cá nhân sửa được ở mọi trạng thái. Mỗi bản gửi giữ nguyên nội dung của lần chia sẻ. Xem [cách quản lý đóng góp](docs/privacy.md).
 - `PUT` là thay thế toàn bộ, idempotent và nguyên tử: một label sai thì không có thay đổi nào được ghi.
 - Nhãn giữ nguyên qua lần `PUT` mới thì giữ người gán và thời điểm gán ban đầu.
 - Label đã tắt (`is_active=false`) không gán mới được, nhưng nhãn đã gán từ trước vẫn được giữ.

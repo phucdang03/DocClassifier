@@ -2,11 +2,13 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.schemas.annotation import Submission
+from app.schemas.annotation import Versioned
 from app.schemas.training import TrainConfig
 
 
-class Feedback(Submission):
+class Feedback(Versioned):
+    share_for_training: bool = Field(default=False, strict=True)
+    confirm_empty: bool = Field(default=False, strict=True)
     decision: Literal["accept", "correct"]
     label_ids: list[Annotated[int, Field(strict=True, gt=0)]] | None = None
     note: str | None = Field(None, min_length=1, max_length=2000)

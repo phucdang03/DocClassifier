@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 
 from app.api.deps import DbSession, require_role
-from app.models import DeploymentEvent, ModelVersion, User
-from app.schemas.deployment import Change, Deploy, Event, State
+from app.models import DatasetVersion, DeploymentEvent, ModelVersion, User
+from app.schemas.deployment import Change, Deploy, DeploymentStatus, Event
 from app.services.deployment import change, state
 from app.services.model_loader import load_active, load_verified
 
@@ -15,9 +15,15 @@ Admin = Annotated[User, Depends(require_role("admin"))]
 read = [Depends(require_role("admin"))]
 
 
-@router.get(base, dependencies=read)
-def current(label_set_id: int, db: DbSession) -> State:
-    return state(db, label_set_id)
+@router.get(base, dependencies=read, response_model_exclude_defaults=True)
+def current(label_set_id: int, db: DbSession) -> DeploymentStatus:
+    info = state(db, label_set_id)
+    affected = info.active_id is not None and db.scalar(
+        select(DatasetVersion.withdrawal_affected)
+        .join(ModelVersion, ModelVersion.dataset_version_id == DatasetVersion.id)
+        .where(ModelVersion.id == info.active_id)
+    )
+    return DeploymentStatus(**info.model_dump(), withdrawal_affected=bool(affected))
 
 
 @router.get(base + "/history", dependencies=read)

@@ -1,4 +1,4 @@
-from app.models.annotation import AnnotationEvent, DocumentAnnotation
+from app.models.annotation import AnnotationEvent, DocumentAnnotation, TrainingContribution
 
 # Import mọi model ở đây để Base.metadata (và Alembic) nhìn thấy chúng.
 from app.models.dataset import Dataset, DatasetItem, DatasetItemLabel, DatasetVersion
@@ -14,6 +14,7 @@ from app.models.user import User  # noqa: F401
 __all__ = [
     "DocumentAnnotation",
     "AnnotationEvent",
+    "TrainingContribution",
     "Prediction",
     "DeploymentEvent",
     "Document",

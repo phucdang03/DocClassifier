@@ -16,11 +16,13 @@ from app.models import (
     DocumentLabel,
     Label,
     LabelSet,
+    TrainingContribution,
     User,
 )
-from app.schemas.annotation import AnnotationOut, Status
+from app.schemas.annotation import AnnotationOut, ReviewResult, Status
+from app.services import contributions
 
-LOCKED = {"completed", "approved"}
+REOPENABLE = {"completed", "approved"}
 
 
 def require_set(db: Session, sid: int):
@@ -45,13 +47,15 @@ def snapshot(db: Session, doc_id: int, sid: int, *, lock=False) -> list[dict]:
     return [dict(row) for row in db.execute(stmt).mappings()]
 
 
-def view(doc_id: int, sid: int, row: DocumentAnnotation | None, labels: list[dict]):
+def view(db: Session, doc_id: int, sid: int, row: DocumentAnnotation | None, labels: list[dict]):
     if row is None:
         return AnnotationOut(
             document_id=doc_id, label_set_id=sid, status="pending", revision=0, labels=labels
         )
     return AnnotationOut(
-        **{k: getattr(row, k) for k in AnnotationOut.model_fields if k != "labels"}, labels=labels
+        **{k: getattr(row, k) for k in AnnotationOut.model_fields if hasattr(row, k)},
+        labels=labels,
+        **contributions.owner_state(db, doc_id, sid),
     )
 
 
@@ -64,6 +68,7 @@ def record(
     note: str | None = None,
     prediction_id: int | None = None,
     shared_text_sha256: str | None = None,
+    reviewed: AnnotationEvent | None = None,
 ):
     row.revision += 1
     row.updated_at = datetime.now(timezone.utc)
@@ -71,7 +76,7 @@ def record(
         AnnotationEvent(
             annotation=row,
             revision=row.revision,
-            status=row.status,
+            status=action if reviewed else row.status,
             actor_id=actor,
             action=action,
             shared_text_sha256=shared_text_sha256,
@@ -79,7 +84,7 @@ def record(
             occurred_at=row.updated_at,
             note=note,
             labels=labels,
-            confirmed_empty=row.confirmed_empty,
+            confirmed_empty=reviewed.confirmed_empty if reviewed else row.confirmed_empty,
         )
     )
 
@@ -94,26 +99,27 @@ def draft(
     *,
     note: str | None = None,
     new_import=False,
+    prediction_id: int | None = None,
 ):
     # New CMU documents cannot already have an annotation. Avoid one SELECT per movie.
     row = None if new_import else db.get(DocumentAnnotation, (doc_id, sid))
     if row is None:
         row = DocumentAnnotation(document_id=doc_id, label_set_id=sid, revision=0)
         db.add(row)
-    if row.status in LOCKED and action != "reopened":
-        raise HTTPException(409, "Nhãn đang chờ duyệt hoặc đã duyệt. Cần mở lại trước khi sửa.")
+    if action in {"label_removed", "label_renamed"} and contributions.active(db, doc_id, sid):
+        raise HTTPException(409, "Nhãn thuộc bản đã chia sẻ. Hãy tắt nhãn để giữ dữ liệu.")
     row.status = "in_progress"
-    if action in {"labels_changed", "label_removed"}:
+    if action in {"labels_changed", "label_removed", "feedback_saved"}:
         row.annotated_by = actor
     row.completed_by = row.completed_at = row.reviewed_by = row.reviewed_at = row.review_note = None
     row.confirmed_empty = False
-    record(db, row, action, actor, labels, note)
+    record(db, row, action, actor, labels, note, prediction_id)
     return row
 
 
 def shared_submissions(sid: int, admin: User):
-    """Only the current, explicitly submitted event, never the owner's other sets."""
-    a, e = DocumentAnnotation, AnnotationEvent
+    """Only the shared revision, even if the owner has subsequently edited private labels."""
+    a, e = TrainingContribution, AnnotationEvent
     return (
         select(e.document_id, e.revision)
         .join(
@@ -128,6 +134,7 @@ def shared_submissions(sid: int, admin: User):
         .where(
             a.label_set_id == sid,
             a.status == "completed",
+            a.withdrawn_at.is_(None),
             e.action == "submitted",
             e.shared_text_sha256.is_not(None),
             e.actor_id == Document.owner_id,
@@ -179,21 +186,46 @@ def transition(
     prediction_id: int | None = None,
 ):
     require_set(db, sid)
-    if doc.status != "extracted":
+    if action != "withdraw" and doc.status != "extracted":
         raise HTTPException(409, "Chỉ xử lý gán nhãn khi đã trích xuất xong")
     row = db.get(DocumentAnnotation, (doc.id, sid))
-    check_revision(row, expected)
     before = row.status if row else "pending"
-    labels = snapshot(db, doc.id, sid, lock=True)
     now = datetime.now(timezone.utc)
     if action in {"approve", "reject"}:
         if user.role != "admin" or user.id == doc.owner_id:
             raise HTTPException(403, "Cần Admin độc lập")
-    elif user.id != doc.owner_id:
+        grant = contributions.pending(db, doc.id, sid)
+        if grant.revision != expected:
+            raise HTTPException(409, "Bản gửi đã thay đổi, hãy tải lại.")
+        submission, _ = shared_content(db, doc, sid, grant.revision)
+        if user.id in {submission.actor_id, *(x["labeled_by"] for x in submission.labels)}:
+            raise HTTPException(403, "Người gửi hoặc gán nhãn không thể tự duyệt")
+        grant.status = "approved" if action == "approve" else "rejected"
+        # Keep 0012 progress fields only while they still describe the personal revision.
+        if row.revision == grant.revision:
+            row.status = grant.status
+            row.reviewed_by = user.id
+            row.reviewed_at = now
+            row.review_note = note
+        record(db, row, grant.status, user.id, submission.labels, note, reviewed=submission)
+        grant.decision_revision = row.revision
+        result = ReviewResult(document_id=doc.id, revision=grant.revision, status=grant.status)
+        db.commit()
+        return result
+
+    if user.id != doc.owner_id:
         raise HTTPException(404, "Không tìm thấy tài liệu")
+    check_revision(row, expected)
+    labels = snapshot(db, doc.id, sid, lock=True)
     if action == "start" and before in {"pending", "rejected"}:
         row = draft(db, doc.id, sid, user.id, labels, "started")
-    elif action == "submit" and before in {"pending", "in_progress", "rejected"}:
+    elif action == "submit":
+        if contributions.active(db, doc.id, sid):
+            raise HTTPException(409, "Đã có bản chia sẻ. Hãy rút quyền trước khi gửi bản khác.")
+        if row and not prediction_id:
+            previous = db.get(AnnotationEvent, (doc.id, sid, row.revision))
+            if previous and previous.action == "feedback_saved":
+                prediction_id = previous.prediction_id
         if not share_for_training:
             raise HTTPException(422, "Cần đồng ý trước khi gửi duyệt")
         if confirm_empty != (not labels):
@@ -221,41 +253,60 @@ def transition(
             prediction_id,
             shared_text_sha256=sha256(content.text.encode()).hexdigest(),
         )
-    elif action in {"approve", "reject"} and before == "completed":
-        if user.id in {row.completed_by, row.annotated_by} or any(
-            x["labeled_by"] == user.id for x in labels
-        ):
-            raise HTTPException(403, "Người gửi hoặc gán nhãn không thể tự duyệt")
-        submission, _ = shared_content(db, doc, sid, row.revision)
-        if submission.labels != labels:
-            raise HTTPException(409, "Nhãn đã thay đổi. Chủ kho cần gửi lại.")
-        row.status = "approved" if action == "approve" else "rejected"
-        row.reviewed_by = user.id
-        row.reviewed_at = now
-        row.review_note = note
-        record(db, row, row.status, user.id, labels, note)
-    elif action == "reopen" and before in LOCKED:
+        db.flush()
+        db.add(
+            TrainingContribution(
+                document_id=doc.id, label_set_id=sid, revision=row.revision, status="completed"
+            )
+        )
+    elif action == "reopen" and before in REOPENABLE:
+        grant = contributions.active(db, doc.id, sid)
+        if grant:
+            grant.status = "reopened"
         row = draft(db, doc.id, sid, user.id, labels, "reopened", note=note)
+    elif action == "withdraw":
+        contributions.withdraw(db, doc.id, sid)
+        row = draft(db, doc.id, sid, user.id, labels, "withdrawn")
     else:
         raise HTTPException(409, f"Không thể thực hiện {action} khi trạng thái là {before}")
-    response = view(doc.id, sid, row, labels)
+    db.flush()
+    response = view(db, doc.id, sid, row, labels)
     db.commit()
     return response
 
 
 def scoped_documents(sid: int, user: User):
-    a = DocumentAnnotation
+    # Progress describes the shared copy while a grant is active. Personal edits
+    # advance the owner's revision, but must not make that copy disappear.
+    a, grant, event = DocumentAnnotation, TrainingContribution, AnnotationEvent
     stmt = (
         select(
             Document.id.label("document_id"),
             Document.filename,
-            func.coalesce(a.status, "pending").label("status"),
+            func.coalesce(grant.status, a.status, "pending").label("status"),
             func.coalesce(a.revision, 0).label("revision"),
-            func.coalesce(a.confirmed_empty, False).label("confirmed_empty"),
+            func.coalesce(event.confirmed_empty, a.confirmed_empty, False).label("confirmed_empty"),
             a.updated_at,
-            a.completed_by,
+            func.coalesce(event.actor_id, a.completed_by).label("completed_by"),
         )
         .outerjoin(a, and_(Document.id == a.document_id, a.label_set_id == sid))
+        .outerjoin(
+            grant,
+            and_(
+                grant.document_id == a.document_id,
+                grant.label_set_id == a.label_set_id,
+                grant.withdrawn_at.is_(None),
+                grant.status.in_(contributions.ACTIVE),
+            ),
+        )
+        .outerjoin(
+            event,
+            and_(
+                event.document_id == grant.document_id,
+                event.label_set_id == grant.label_set_id,
+                event.revision == grant.revision,
+            ),
+        )
         .where(Document.status == "extracted", Document.owner_id == user.id)
     )
     return stmt.subquery()

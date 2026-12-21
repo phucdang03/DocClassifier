@@ -70,13 +70,13 @@ def test_upgrade_rollback_and_claim(storage_dir):
             "SELECT * FROM document_contents",
             "SELECT * FROM document_annotations ORDER BY label_set_id",
             "SELECT document_id,label_set_id,revision,action,status,labels,occurred_at FROM annotation_events ORDER BY label_set_id",
-            "SELECT * FROM dataset_items",
+            "SELECT id,dataset_version_id,document_id,label_set_id,text_snapshot,split FROM dataset_items",
             "SELECT * FROM model_versions",
         ]
         before = [sql(query) for query in checks]
         alembic("upgrade", "head")
         alembic("check")
-        assert sql("SELECT version_num FROM alembic_version") == [("0012",)]
+        assert sql("SELECT version_num FROM alembic_version") == [("0013",)]
         assert source.read_bytes() == b"sample"
         assert [sql(query) for query in checks] == before
         assert sql("SELECT shared_text_sha256 FROM annotation_events") == [(None,), (None,)]
@@ -202,3 +202,83 @@ def test_incompatible_cloud_0007_is_blocked_before_migration():
         with engine.begin() as db:
             assert db.exec_driver_sql("SELECT * FROM alembic_version").all() == [("0007",)]
             assert db.exec_driver_sql("SELECT * FROM document_annotations").all() == [(10, "saved")]
+
+
+def test_0012_personal_edits_preserve_history_and_authorization():
+    """TC12.2: pending, draft, submitted, approved, rejected, reopened and legacy."""
+    from app.services.document_labels import set_document_labels
+
+    with postgres_schema(os.environ["TEST_POSTGRES_URL"]) as engine:
+        env = dict(os.environ, DATABASE_URL=engine.url.render_as_string(hide_password=False))
+
+        def upgrade(target):
+            subprocess.run(
+                [sys.executable, "-m", "alembic", "upgrade", target], env=env, check=True
+            )
+
+        upgrade("0012")
+        history = "SELECT * FROM annotation_events ORDER BY document_id,revision"
+        with engine.begin() as db:
+            db.exec_driver_sql("""
+            INSERT INTO users(email,password_hash,role) VALUES ('owner@example.org','!','user'),('staff@example.org','!','admin');
+            INSERT INTO labels(name,label_set_id) VALUES ('A',1),('B',1);
+            INSERT INTO documents(owner_id,filename,file_type,file_size,storage_path,content_hash,status)
+            SELECT 1,n||'.txt','txt',1,n||'.txt',n::text,'extracted' FROM generate_series(1,7) AS n;
+            INSERT INTO document_contents(document_id,text,metadata)
+            SELECT id,'abc','{}' FROM documents;
+            INSERT INTO document_annotations(document_id,label_set_id,status,revision,completed_by,completed_at,
+                    reviewed_by,reviewed_at,review_note,confirmed_empty,updated_at)
+            SELECT n,1,state,rev,CASE WHEN state!='in_progress' THEN 1 END,
+                CASE WHEN state!='in_progress' THEN now() END,
+                CASE WHEN rev=2 AND state!='in_progress' THEN 2 END,
+                CASE WHEN rev=2 AND state!='in_progress' THEN now() END,
+                CASE WHEN state='rejected' THEN 'again' END,true,now()
+            FROM (VALUES (2,'in_progress',1),(3,'completed',1),(4,'approved',2),(5,'rejected',2),
+                         (6,'in_progress',2),(7,'approved',2)) AS old(n,state,rev);
+            INSERT INTO annotation_events(document_id,label_set_id,revision,status,actor_id,action,
+                    shared_text_sha256,confirmed_empty,occurred_at,labels)
+            SELECT document_id,1,1,CASE WHEN document_id=2 THEN 'in_progress' ELSE 'completed' END,
+                1,CASE WHEN document_id=2 THEN 'started' ELSE 'submitted' END,
+                CASE WHEN document_id BETWEEN 3 AND 6 THEN
+                    'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad' END,
+                true,now(),'[]' FROM document_annotations;
+            INSERT INTO annotation_events(document_id,label_set_id,revision,status,actor_id,action,confirmed_empty,occurred_at,labels)
+            SELECT document_id,1,2,status,2,CASE WHEN document_id=6 THEN 'reopened' ELSE status END,true,now(),'[]'
+            FROM document_annotations WHERE revision=2;
+            """)
+            before = db.exec_driver_sql(history).all()
+        upgrade("head")
+        with engine.begin() as db:
+            assert db.exec_driver_sql(history).all() == before
+            assert db.exec_driver_sql(
+                "SELECT document_id,status FROM training_contributions ORDER BY document_id"
+            ).all() == [(3, "completed"), (4, "approved"), (5, "rejected"), (6, "reopened")]
+        factory = sessionmaker(engine)
+        for doc_id, rev in [(1, 0), (2, 1), (3, 1), (5, 2), (6, 2), (7, 2)]:
+            with factory() as db:
+                user = db.get(User, 1)
+                doc = get_accessible_document(db, user, doc_id, for_update=True)
+                set_document_labels(db, doc, [1], user, 1, rev)
+        tabs = Barrier(2)
+
+        def save(label):
+            with factory() as db:
+                user = db.get(User, 1)
+                tabs.wait(timeout=10)
+                doc = get_accessible_document(db, user, 4, for_update=True)
+                try:
+                    set_document_labels(db, doc, [label], user, 1, 2)
+                    return 200
+                except HTTPException as exc:
+                    return exc.status_code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert sorted(pool.map(save, [1, 2])) == [200, 409]
+        with engine.begin() as db:
+            assert (
+                db.exec_driver_sql(
+                    history.replace("ORDER BY", "WHERE action!='labels_changed' ORDER BY")
+                ).all()
+                == before
+            )
+            assert db.exec_driver_sql("SELECT count(*) FROM document_labels").scalar() == 7

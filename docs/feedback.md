@@ -14,7 +14,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend
 ```
 
-Kết quả cần thấy là 0012 (head). Migration 0009 thêm prediction_id cho sự kiện gán nhãn. Lịch sử cũ giữ nguyên với prediction_id rỗng. Hạ về 0008 làm mất liên kết giữa phản hồi và dự đoán.
+Kết quả cần thấy là 0013 (head). Migration 0009 thêm prediction_id cho sự kiện gán nhãn. Lịch sử cũ giữ nguyên với prediction_id rỗng. Hạ về 0008 làm mất liên kết giữa phản hồi và dự đoán.
 
 ## Thử bằng Swagger
 
@@ -24,18 +24,18 @@ Mở http://localhost:8000/docs. Ví dụ dùng tài liệu 15, bộ nhãn 1, d�
 
 Chủ tài liệu gọi POST /api/documents/15/predictions với `{"label_set_id":1}`. Lấy id của dự đoán đã lưu theo [bước 6](classification.md). Preview không tạo ID. Xem nhãn hiện hành và revision qua GET /api/documents/15/annotations/1.
 
-Chỉ khi đồng ý chia sẻ văn bản và nhãn để duyệt, xuất và huấn luyện, gọi POST /api/documents/15/predictions/42/feedback với một trong các lựa chọn sau. Ví dụ giả sử revision hiện tại là 0.
+Dùng POST `/api/documents/15/predictions/42/feedback`. Ví dụ dưới đây dùng revision cá nhân 0. Với thao tác lưu riêng, bỏ `share_for_training` hoặc đặt `false`.
 
-| Mục đích | Body |
+| Mục đích | JSON |
 |---|---|
-| Đồng ý với các nhãn AI chọn | `{"share_for_training":true,"decision":"accept","expected_revision":0}` |
-| Thay bằng danh sách nhãn đầy đủ đã sửa | `{"share_for_training":true,"decision":"correct","label_ids":[7,9],"expected_revision":0,"note":"Đã đối chiếu nội dung"}` |
-| Bỏ toàn bộ nhãn AI đã chọn | `{"share_for_training":true,"decision":"correct","label_ids":[],"confirm_empty":true,"expected_revision":0}` |
-| Xác nhận AI không chọn nhãn nào khi có đặc trưng | `{"share_for_training":true,"decision":"accept","confirm_empty":true,"expected_revision":0}` |
+| Giữ nhãn AI đề xuất | `{"decision":"accept","expected_revision":0}` |
+| Lưu danh sách đã sửa | `{"decision":"correct","label_ids":[7,9],"expected_revision":0,"note":"Đã đọc lại"}` |
+| Bỏ toàn bộ nhãn AI đã chọn | `{"decision":"correct","label_ids":[],"confirm_empty":true,"expected_revision":0}` |
+| Xác nhận khi AI không chọn nhãn nào | `{"decision":"accept","confirm_empty":true,"expected_revision":0}` |
 
-**Thao tác này thay thế nhãn hiện hành của đúng bộ và gửi duyệt trong một giao dịch.** Nhãn của bộ khác giữ nguyên. Bản dự đoán gốc không đổi. Với no_features=true, cần dùng correct để gán nhãn thủ công. Không dùng correct để gửi lại đúng tập nhãn AI đã chọn khi có đặc trưng.
+**Lưu riêng** thay thế nhãn của bộ đang chọn, ghi sự kiện `feedback_saved` và giữ nguyên bản gửi đã có. Lịch sử phản hồi trả trạng thái `saved`. Khi `no_features=true`, dùng `correct` để gán thủ công. Dùng revision trả về cho lần chỉnh sửa tiếp theo. Nếu hai tab cùng ghi dựa trên một revision, lần ghi sau nhận 409.
 
-Kết quả trả về trạng thái completed và revision mới. Thay đổi nhãn và gửi duyệt có thể tăng revision hai lần. Dùng số trả về thay vì tự cộng. Nếu đang completed hoặc approved, cần mở lại theo [bước 2](annotations.md). Khi nội dung đã thay đổi, cần tạo dự đoán mới.
+**Chia sẻ có xác nhận** là bước riêng trên giao diện. Khi chủ kho đồng ý, gửi POST `/api/documents/15/annotations/1/submit` với `{"expected_revision":1,"share_for_training":true}` nếu vừa lưu lần 1. Bản gửi kế thừa liên kết dự đoán khi sự kiện ngay trước là lưu phản hồi. API cũ vẫn hỗ trợ gửi kèm `"share_for_training":true` trong yêu cầu phản hồi khi đã có xác nhận. Không tự đặt cờ này mặc định. Khi gửi danh sách rỗng, thêm `"confirm_empty":true`.
 
 ### 2. Duyệt độc lập
 
@@ -47,7 +47,7 @@ Gọi POST /api/documents/15/annotations/1/review với revision thực tế.
 {"expected_revision":2,"decision":"approve","note":"Đã kiểm tra độc lập"}
 ```
 
-Để trả lại, dùng reject và ghi lý do. Người gửi hoặc gán nhãn không thể tự duyệt. Nếu văn bản thay đổi, chủ kho cần mở lại và tạo dự đoán mới.
+Để trả lại, dùng reject và ghi lý do. Người gửi hoặc gán nhãn không thể tự duyệt. Nếu văn bản thay đổi, chủ kho có thể rút quyền và tạo dự đoán mới.
 
 ### 3. Huấn luyện lại
 
@@ -57,7 +57,7 @@ Admin gọi POST /api/models/12/retrain với `{}` để kế thừa cấu hình
 {"include_empty":false,"training":{"max_features":30000,"ngram_max":2,"c":1.0,"threshold":0.5,"balanced":true}}
 ```
 
-- Hệ thống tạo phiên bản mới của dataset nguồn từ các bản approved được chủ kho chia sẻ, còn khớp nội dung, đúng bộ trên tài liệu extracted, kể cả nhãn thủ công. Phản hồi có văn bản không còn khớp bị loại. Mẫu đã mở lại hoặc bị trả lại không được dùng.
+- Hệ thống tạo phiên bản mới của dataset nguồn từ các bản approved được chủ kho chia sẻ, còn khớp nội dung, đúng bộ trên tài liệu extracted, kể cả nhãn thủ công. Phản hồi có văn bản không còn khớp bị loại. Mẫu đã rút quyền, mở lại hoặc bị trả lại không được dùng. Thay đổi nhãn cá nhân không sửa bản đã gửi.
 - Tài liệu cũ giữ tập của phiên bản nguồn. Nội dung trùng sau khi chuẩn hóa khoảng trắng đi cùng tập. Nội dung mới vào train. Cần ít nhất một phản hồi đã duyệt trong train và đủ dữ liệu để học. Nếu chỉ có phản hồi trong validation hoặc test, API trả 409. Dữ liệu đánh giá có thể thay đổi khi nhãn được sửa hoặc mẫu không còn đủ điều kiện.
 - Mô hình nguồn xác định dataset và cấu hình. Phản hồi có thể đến từ các phiên bản mô hình khác cùng bộ nhãn. Mỗi lần gọi thành công tạo dataset frozen và mô hình candidate mới, kể cả khi phản hồi đã dùng trước đó. Huấn luyện chạy đồng bộ và giữ giao dịch trong lúc học. Tránh gửi lặp.
 - HTTP 201 trả model mới. Xem config.retraining để biết ID mô hình nguồn, dataset, số phiên bản và số mẫu phản hồi trong train. Nếu huấn luyện lỗi, giao dịch bị hủy. Mô hình đang active không bị thay thế. Kiểm tra điểm đánh giá, dữ liệu và tệp trước khi kích hoạt theo [bước 5](deployment.md).

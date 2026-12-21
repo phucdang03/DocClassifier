@@ -19,6 +19,10 @@ class State(BaseModel):
     active_id: int | None
 
 
+class DeploymentStatus(State):
+    withdrawal_affected: bool = False
+
+
 class Event(State):
     model_config = ConfigDict(from_attributes=True)
     previous_id: int | None

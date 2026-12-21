@@ -7,7 +7,13 @@ docker compose up -d --build backend
 docker compose exec backend alembic current
 ```
 
-Kiểm tra kết quả là 0012. Mở http://localhost:8000/docs và dùng Authorize. Admin tạo dataset, tạo phiên bản, đóng băng và xóa nháp. Admin chỉ xem và xuất bản chụp từ nguồn đã xác minh. Tài khoản user không có quyền truy cập module này.
+Kiểm tra kết quả là 0013. Mở http://localhost:8000/docs và dùng Authorize. Admin tạo dataset, tạo phiên bản, đóng băng và xóa nháp. Admin chỉ xem và xuất bản chụp từ nguồn đã xác minh. Tài khoản user không có quyền truy cập module này.
+
+## Theo dõi nguồn và rút quyền
+
+Từ 0013, mẫu mới lấy nhãn của bản gửi đã duyệt và tham chiếu đúng `training_contributions` qua tài liệu, bộ nhãn và `submission_revision`. Việc sửa nhãn riêng không làm đổi mẫu. Mẫu cũ và dữ liệu DEMO không có liên kết chính xác sẽ để trống revision.
+
+Khi chủ kho rút quyền, các phiên bản có mẫu của tài liệu trong bộ đó được đánh dấu `withdrawal_affected=true`. Admin vẫn xem được danh sách phiên bản. Truy cập chi tiết, xuất và huấn luyện bị chặn, kể cả khi chủ kho chia sẻ lại. Tạo phiên bản mới từ các bản gửi hợp lệ. Xem [quy trình xử lý](privacy.md).
 
 ## Thử với dữ liệu đã duyệt
 

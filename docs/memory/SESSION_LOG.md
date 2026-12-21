@@ -1,5 +1,13 @@
 # Nhật ký bàn giao
 
+## Sprint 12 • Cloud • sprint/12-personal-labels
+Cơ sở main 5f8f49a sau PR #4. R12.1–3 cập nhật backend/app, Alembic 0013, backend/tests, frontend/src, frontend/tests, scripts, README, CHANGELOG và docs/privacy.md. Phản hồi AI lưu riêng, có thể sửa trong khi duyệt bản chia sẻ. Rút quyền theo tài liệu và bộ nhãn. Giữ lịch sử, chặn dữ liệu và mô hình chịu ảnh hưởng.
+
+- Backend Python 3.12 chạy `python -m pytest -q` trên SQLite và PostgreSQL 16, mỗi môi trường đạt 184 ca. `python -m pytest -q tests/verify_postgres.py` đạt 4 ca, gồm nâng bản sao 0012 chứa đủ trạng thái và thử hai giao dịch ghi cùng revision. Sau khi chỉnh bộ đếm, chạy lại 28 ca liên quan trên SQLite và 32 trên PostgreSQL gồm migration. Ruff, kiểm tra định dạng và 19 kiểm thử scripts đạt.
+- Frontend chạy npm ci, Prettier, npm run build và 6 kiểm thử Playwright trên bản build với Chromium hệ thống, Node 24 cục bộ. Đã thử chuyển tài khoản, duyệt, sửa nhãn riêng, tải lại trang và rút quyền với mẫu đã huấn luyện. Kiểm tra liên kết nội bộ và git diff --check.
+- Dữ liệu kiểm thử tách biệt. Không đưa cấu hình trình duyệt cục bộ, dữ liệu hay môi trường thử lên Git. Xem CI cho Node 22 và Docker staging. Chưa nâng DB thật, chưa diễn tập phục hồi trên máy đích. Cần thống nhất thời hạn lưu. Tiếp theo xem PR, đồng bộ sau khi gộp và thực hiện R13.1.
+
+
 ## Sprint 11 • Cloud • sprint/11-privacy
 Cơ sở main b3a191a sau PR #3. R11.1–3 thay đổi backend/app, backend/alembic, backend/tests, frontend/src, frontend/tests, scripts, README, CHANGELOG và docs/privacy.md. Cập nhật quyền chủ kho, hàng chờ duyệt riêng, xác nhận khi gửi và cách ly nguồn cũ. Xem CURRENT_STATUS và KNOWN_ISSUES trước khi nâng cấp.
 

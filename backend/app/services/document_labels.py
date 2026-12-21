@@ -41,6 +41,8 @@ def set_document_labels(
     expected_revision: int | None = None,
     *,
     commit: bool = True,
+    prediction_id: int | None = None,
+    note: str | None = None,
 ) -> list[dict]:
     """Đặt tập nhãn của tài liệu đúng bằng label_ids (thay thế toàn bộ).
 
@@ -109,6 +111,11 @@ def set_document_labels(
         for i in sorted(to_add)
     )
     db.flush()
+    if prediction_id is not None:
+        # An explicit AI save is auditable even when the selected set is unchanged.
+        if label_set_id is None:
+            raise HTTPException(422, "Cần bộ nhãn cho dự đoán")
+        changed_sets.add(label_set_id)
     for sid in sorted(changed_sets):
         annotations.draft(
             db,
@@ -116,7 +123,9 @@ def set_document_labels(
             sid,
             user.id,
             annotations.snapshot(db, document.id, sid),
-            "labels_changed",
+            "feedback_saved" if prediction_id is not None else "labels_changed",
+            prediction_id=prediction_id,
+            note=note,
         )
     if commit:
         db.commit()

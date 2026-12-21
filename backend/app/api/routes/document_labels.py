@@ -25,7 +25,7 @@ def set_document_labels(
     user: CurrentUser,
     label_set_id: int | None = None,
 ):
-    """Thay nhãn trong bộ được chọn hoặc trên toàn tài liệu nếu bỏ label_set_id. Bản đang chờ duyệt và đã duyệt được khóa."""
+    """Thay nhãn trong bộ được chọn hoặc trên toàn tài liệu nếu bỏ label_set_id. Các bản đã chia sẻ giữ nguyên nhãn của lần gửi."""
     document = documents_service.get_accessible_document(db, user, document_id, for_update=True)
     if label_set_id is not None and db.get(LabelSet, label_set_id) is None:
         raise HTTPException(404, "Label set not found")

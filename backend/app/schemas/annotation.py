@@ -49,7 +49,15 @@ class LabelSnapshot(BaseModel):
     labeled_by: int | None
 
 
+class ContributionOut(BaseModel):
+    revision: int
+    status: Literal["completed", "approved"]
+    labels: list[str]
+
+
 class AnnotationOut(BaseModel):
+    contribution: ContributionOut | None = None
+    can_withdraw: bool = False
     document_id: int
     label_set_id: int
     revision: int

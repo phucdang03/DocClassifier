@@ -1,6 +1,6 @@
 # Dashboard DocClassifier
 
-Giao diện React và Vite tích hợp với FastAPI. Dùng schema 0012 với hai vai trò user và admin. Xem [hướng dẫn nâng cấp](../README.md) trước khi chạy với dữ liệu cũ.
+Giao diện React và Vite tích hợp với FastAPI. Dùng schema 0013 với hai vai trò user và admin. Xem [hướng dẫn nâng cấp](../README.md) trước khi chạy với dữ liệu cũ.
 
 ![Dashboard với dữ liệu kiểm thử](dashboard.png)
 
@@ -32,12 +32,12 @@ docker compose exec backend python -m app.scripts.make_admin admin@example.org
 
 1. **Tổng quan** hiển thị số tài liệu đang có, hoạt động tải lên của 7 ngày theo giờ Việt Nam và tiến độ gán nhãn trên tài liệu đã trích xuất. Chọn bộ nhãn ở đầu trang. Bấm vào số liệu để mở danh sách tương ứng.
 2. **Bộ nhãn** cho phép tạo bộ, thêm và sửa nhãn, tắt nhãn hoặc xóa nhãn chưa dùng.
-3. **Tài liệu** hỗ trợ tìm theo tên, lọc trạng thái, tải từng tệp PDF, DOCX hoặc TXT và đọc nội dung đã trích xuất. Chọn nhãn rồi lưu riêng. Nếu đồng ý chia sẻ văn bản và nhãn để huấn luyện, hãy chọn Gửi duyệt. Trước khi gửi bộ rỗng cần xác nhận.
-4. **Gán nhãn & duyệt** cho phép lọc hàng chờ. Admin độc lập có thể duyệt hoặc trả lại trong mục Bản gửi huấn luyện. Chủ kho có thể mở lại kèm lý do. Tab Lịch sử hiển thị thay đổi của từng phiên bản.
+3. **Tài liệu** hỗ trợ tìm theo tên, lọc trạng thái và tải PDF, DOCX hoặc TXT. Mở một tài liệu, chọn nhãn rồi lưu riêng. Nếu muốn đóng góp, chọn **Chia sẻ để huấn luyện** và xác nhận sau khi kiểm tra nội dung.
+4. **Gán nhãn & duyệt** tách kho riêng và hàng chờ của Admin. Chủ kho xem bản gửi trong phần **Đóng góp huấn luyện** của tài liệu. **Rút quyền huấn luyện** ngừng sử dụng mẫu và cách ly các phiên bản liên quan.
 5. **Tập dữ liệu** cho phép tạo bản nháp từ dữ liệu đã duyệt, xem phân bố và các mẫu, khóa phiên bản, xuất JSONL hoặc huấn luyện. Cần ít nhất hai mẫu train với bộ nhãn khác nhau.
 6. **Mô hình** hiển thị chỉ số đánh giá, cấu hình, kiểm tra tệp và lịch sử triển khai gần đây. Chọn mô hình ứng viên để kích hoạt, hoặc chọn mô hình đã lưu trữ để khôi phục.
-7. **Phân loại AI** dùng để thử văn bản và không lưu kết quả. Muốn lưu dự đoán, mở tài liệu đã trích xuất, chọn Dự đoán AI rồi Dự đoán và lưu. Kiểm tra nhãn trước khi xác nhận hoặc sửa để gửi duyệt. Phản hồi thay thế nhãn của bộ hiện tại. Bản đang chờ duyệt hoặc đã duyệt cần được mở lại trước.
-8. Sau khi phản hồi được duyệt, admin chọn **Mô hình → Huấn luyện lại**. Cần có phản hồi đủ điều kiện trong tập train. Đợi thao tác đồng bộ hoàn tất trước khi rời trang. Mô hình mới cần được kích hoạt riêng.
+7. **Phân loại AI** thử văn bản mà không lưu kết quả. Với tài liệu trong kho, chọn **Dự đoán AI → Dự đoán và lưu**, chỉnh các đề xuất rồi chọn **Lưu nhãn vào kho riêng**. Có thể sửa nhãn bất kỳ lúc nào.
+8. Khi phản hồi đã được chia sẻ và duyệt, Admin có thể **Huấn luyện lại** từ một mô hình có nguồn hợp lệ. Phiên bản bị rút quyền được đánh dấu trong **Tập dữ liệu**. Hãy tạo phiên bản mới và huấn luyện lại từ dữ liệu còn được phép.
 
 ## Chạy frontend trực tiếp
 
