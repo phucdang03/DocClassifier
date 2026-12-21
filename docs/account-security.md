@@ -25,7 +25,7 @@ docker compose --env-file .env.production -f compose.production.yml exec backend
 
 ## Chính sách vận hành
 
-- Năm lần xác thực sai trên cùng tài khoản trong cửa sổ 5 phút sẽ tạm giới hạn đến hết cửa sổ. Nginx Production giới hạn nhóm đăng nhập, đăng ký, yêu cầu và đặt lại mật khẩu ở 5 yêu cầu/giây theo địa chỉ kết nối, cho phép 20 yêu cầu vượt ngưỡng tức thời. Nếu thêm Caddy, kiểm tra cách nhận diện địa chỉ tại proxy vì người dùng có thể dùng chung hạn mức.
+- Năm lần xác thực sai trên cùng tài khoản trong cửa sổ 5 phút sẽ tạm giới hạn đến hết cửa sổ. Nginx Production giới hạn nhóm đăng nhập, đăng ký, yêu cầu và đặt lại mật khẩu ở 5 yêu cầu/giây theo địa chỉ kết nối, cho phép 20 yêu cầu vượt ngưỡng tức thời. Với overlay HTTPS, Nginx chỉ nhận địa chỉ khách do Caddy ghi qua Unix socket. Các máy dùng chung địa chỉ NAT vẫn có thể dùng chung hạn mức.
 - Access token mặc định 60 phút. Cookie làm mới HttpOnly và SameSite Strict, giới hạn đường dẫn /api/auth/refresh, bật Secure với tên miền công khai. Mỗi lần làm mới sẽ thay giá trị cookie. Phiên tối đa 7 ngày. Phía máy chủ lưu mã băm của giá trị làm mới và mã đặt lại. Dùng HTTPS khi truy cập từ xa.
 - Sao lưu trước khi chạy alembic upgrade head. Schema 0011 bổ sung cột ở users, bảng login_sessions và security_events. Token cũ cần đăng nhập lại. Dùng scripts/check_docker.py --running và scripts/check_production.py --running sau khi cập nhật. Khi quay lui, dừng ghi và thử trên bản sao. Hạ schema sẽ mất thông tin khóa, phiên và nhật ký mới. Không hạ khi đang phục vụ người dùng.
 - Các phiên hết hạn được dọn khi tài khoản đăng nhập lại. Chưa có tác vụ tự xóa lịch sử. Hạn chế quyền đọc backup và xác định thời hạn lưu phù hợp trước khi dùng dữ liệu thật.

@@ -24,6 +24,11 @@ Chưa gắn tag hay công bố bản phát hành. Phiên bản trong package.jso
 - Cấu hình Docker Compose, Nginx, HTTPS qua Caddy, sao lưu và diễn tập khôi phục. Bộ mẫu tiếng Việt chỉ dùng cho DEMO.
 - GitHub Actions kiểm tra mã nguồn, PostgreSQL, giao diện và môi trường triển khai tạm. Tạo gói ứng viên khi các kiểm tra đạt.
 
+### Sửa lỗi Sprint 10.9
+
+- Tách hạn mức xác thực theo địa chỉ khách đến Caddy khi dùng HTTPS.
+- Giám sát đúng cổng loopback mà Docker công bố, kể cả khi đổi DC_PORT.
+
 ### Nâng cấp và giới hạn
 
 - Dùng Alembic 0013. Sao lưu đồng bộ PostgreSQL và storage trước khi nâng. Các phiên trước 0011 phải đăng nhập lại.

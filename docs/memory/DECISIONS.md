@@ -1,5 +1,6 @@
 # Quyết định
 
+- HTTPS dùng socket Unix riêng giữa Caddy và Nginx để xác định địa chỉ khách. Giám sát đọc cổng loopback thực tế của frontend từ Docker. Khi không xác định được cổng, báo lỗi thay vì thử cổng mặc định.
 - S13 dùng owner_id trống cho bộ chung. Bộ riêng chỉ chủ sở hữu quản lý, ẩn thay vì xóa. Tách tên theo chủ và bộ. Không hạ 0014 khi có bộ riêng.
 
 - Giữ tên DocClassifier theo GitHub. Sau 0010 chỉ có user và admin. Guest là trạng thái chưa đăng nhập.
