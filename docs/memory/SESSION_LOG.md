@@ -1,10 +1,19 @@
 # Nhật ký bàn giao
 
+## Sprint 14 • Desktop • Đồng bộ PR #7
+
+Tích hợp main 65317fa vào sprint/14-discovery bce1bc4. Giải quyết bốn xung đột trong docs/memory gồm CURRENT_STATUS, NEXT_TASKS, DECISIONS và SESSION_LOG. Giữ R14.1–3 và hai bản sửa của PR #8. Không đổi mã ứng dụng khi giải quyết xung đột. Kiểm tra bằng git diff --check và python -m unittest discover -s scripts. Đối chiếu [CI của PR #7](https://github.com/phucdang03/DocClassifier/pull/7/checks) cho PostgreSQL, Chromium và Docker staging trước khi gộp. Không nâng DB thật. Tiếp theo là TC15.1.
+
 ## Sprint 14 • Cloud • sprint/14-discovery
 
 Cơ sở main 9152cc8 sau PR #6. R14.1–3 cập nhật backend/app/api/routes, services/discovery.py, scripts/benchmark_discovery.py, backend/tests, frontend/src, frontend/tests, README, CHANGELOG và docs/discovery.md. Giữ schema 0014. TF-IDF và E5 đạt Hit@3 lần lượt 12 và 16 trên 16 câu tổng hợp. Chỉ TF-IDF chạy trong ứng dụng.
 
 python -m pytest -q đạt 190 ca trên SQLite và 190 trên PostgreSQL 16 thử nghiệm. python -m pytest -q tests/verify_postgres.py đạt 4 ca. Sau chỉnh thứ tự khóa và bổ sung kiểm tra danh mục thay đổi, chạy lại tests/test_discovery.py đạt 5 trên mỗi hệ. Ruff check, format, npm ci, npm run build, npm test trên bản build với Chromium hệ thống (8 ca), Prettier, git diff --check và liên kết tài liệu đều đạt. Không dùng dữ liệu thật. Chưa chạy Docker staging cục bộ. Kiểm tra CI và tiếp tục TC15.1 sau khi gộp.
+
+## Sprint 10.9 • Desktop • sprint/10.9-release-stabilization
+
+Cơ sở main 9152cc8, sau Sprint 13. Hỗ trợ một phần R18.1 và TC18.1. Sửa Caddyfile, compose HTTPS, frontend Nginx và scripts/operations.py. Thêm kiểm tra vào CI, cập nhật docs và CHANGELOG. Không đổi schema.
+Trên nền d3b6e5c, thử Docker tách biệt với scripts/check_production.py --running, check_https.py và check_edge.py đạt trên localhost, gồm cổng 8109 và hai IP qua TLS. Trên 9152cc8 kèm bản sửa, python -m unittest discover -s scripts đạt 22, Ruff check và format scripts đạt. Xem Actions để xác nhận lại staging, PostgreSQL và Chromium. Chưa triển khai lên máy đích hoặc chạy đo tải.
 
 ## Sprint 13 • Cloud • sprint/13-personal-sets
 

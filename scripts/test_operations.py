@@ -44,3 +44,37 @@ class OperationsTests(unittest.TestCase):
                 ops.backup(Path(directory))
             docker.assert_called_with("start", ops.API)
             self.assertFalse(list(Path(directory).glob("backup-*")))
+
+    @patch("operations.docker")
+    def test_effective_port(self, docker):
+        for expected in [8080, 8109]:
+            docker.return_value = json.dumps(
+                {"8080/tcp": [{"HostIp": "127.0.0.1", "HostPort": str(expected)}]}
+            ).encode()
+            self.assertEqual(ops.published_port(), expected)
+
+    @patch("operations.docker")
+    def test_no_fallback_to_unrelated_service(self, docker):
+        loop = {"HostIp": "127.0.0.1", "HostPort": "8109"}
+        for mapping in [
+            None,
+            [],
+            [loop, loop],
+            [dict(loop, HostIp="0.0.0.0")],
+            [dict(loop, HostPort="65536")],
+        ]:
+            docker.return_value = json.dumps({"8080/tcp": mapping}).encode()
+            with self.assertRaises(ValueError):
+                ops.published_port()
+
+    @patch("operations.HTTPConnection")
+    def test_probe_checks_response(self, http):
+        reply = http.return_value.getresponse.return_value
+        reply.status = 200
+        reply.read.return_value = b'{"status":"wrong"}'
+        self.assertFalse(ops.ready(8109))
+        http.assert_called_with("127.0.0.1", 8109, timeout=5)
+        reply.read.return_value = b'{"status":"ready"}'
+        self.assertTrue(ops.ready(8109))
+        reply.status = 503
+        self.assertFalse(ops.ready(8109))

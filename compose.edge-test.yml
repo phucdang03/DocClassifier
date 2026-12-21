@@ -1,0 +1,9 @@
+# CI only. No published ports or account operations.
+services:
+  gateway:
+    ports: !reset []
+    environment:
+      DC_DOMAIN: localhost
+  frontend:
+    volumes:
+      - ./scripts/edge-probe.conf:/etc/nginx/edge/probe.conf:ro

@@ -9,6 +9,10 @@ Dùng một bản checkout riêng cho máy chủ Linux, Docker Compose hiện đ
 - Xem [Docker và firewall](https://docs.docker.com/engine/network/packet-filtering-firewalls/) và [HTTPS tự động của Caddy](https://caddyserver.com/docs/automatic-https). Đảm bảo máy chủ truy cập được DNS và dịch vụ cấp chứng chỉ.
 - Xác nhận chính sách đăng ký tài khoản trước khi cho phép người ngoài truy cập. Cụm mới có dữ liệu trống. Chỉ cấp quyền admin cho tài khoản đã xác minh.
 
+## Địa chỉ khách và hạn mức
+
+Caddy ghi đè X-Real-IP bằng địa chỉ kết nối mà nó nhận được. Nginx chỉ tin giá trị này qua socket trong volume edge_socket dùng chung với gateway. Kết nối TCP trực tiếp giữ địa chỉ nguồn của nó. Khi nâng từ bản cũ phải dựng lại frontend và tạo lại gateway cùng cấu hình mới. Không gắn volume socket vào dịch vụ khác. Nếu có NAT hoặc proxy khác đứng trước Caddy, nhiều khách vẫn có thể xuất hiện dưới cùng một địa chỉ.
+
 ## Triển khai
 
 Thay docs.example.org bằng tên miền thật đã kiểm soát. Khi chỉ định tên miền khác localhost, lệnh up mở hai cổng trên mọi giao diện IPv4. Chạy từ thư mục gốc.
