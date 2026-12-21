@@ -1,6 +1,16 @@
 # Kho riêng và dữ liệu huấn luyện
 
-Sprint 12 · R12.1–R12.3 · Alembic 0013
+## Bộ cá nhân và bộ chung
+
+Từ 0014, các bộ cũ giữ phạm vi chung. GET /api/label-sets trả các bộ chung và bộ của tài khoản hiện tại. POST nhận `scope` bằng `personal` hoặc `shared`. Khi bỏ qua trường này, User tạo bộ riêng và Admin tạo bộ chung để tương thích ứng dụng cũ. Máy chủ xác định chủ sở hữu. Kể cả Admin cũng không được đọc danh mục riêng của tài khoản khác.
+
+Tên bộ duy nhất trong từng phạm vi chủ sở hữu, tên nhãn duy nhất trong từng bộ. Khi tạo hoặc đổi tên, hệ thống chuẩn hóa Unicode NFKC, gộp khoảng trắng và so sánh không phân biệt hoa thường. Nhãn đã ẩn vẫn giữ tên và liên kết. Khôi phục để dùng lại. Bộ riêng không gửi duyệt hoặc dùng cho huấn luyện chung.
+
+Dừng tất cả phiên bản ứng dụng cũ trước khi nâng cấp. Không hạ schema nếu có bộ riêng. Khi cần khôi phục, dùng bản sao đồng bộ đã xác minh và đối chiếu các thay đổi sau mốc sao lưu.
+
+TC13.1–3 nằm trong `backend/tests/test_personal_sets.py`, `backend/tests/verify_postgres.py` và `frontend/tests/dashboard.spec.js`.
+
+Sprint 11–13 · Quyền riêng tư · Alembic 0014
 
 ## Dành cho chủ kho
 
@@ -47,7 +57,7 @@ SELECT count(*) FROM model_versions;
 ~~~
 
 2. Nếu revision là `0007`, kiểm tra bảng `deployment_events` và các cột duyệt của `document_annotations`. Bản Cloud cùng số dùng trạng thái `saved` và thiếu cấu trúc này. Alembic trực tuyến dừng trước khi áp dụng migration. Giữ nguyên bản Cloud, lập kế hoạch chuyển đổi riêng trên bản sao. Không dùng `stamp`.
-3. Thực hiện [các lệnh nâng cấp](../README.md#nâng-cấp-lên-schema-0013). Kiểm tra `alembic current` trả `0013 (head)`, `alembic check` không phát hiện thay đổi và đối chiếu tệp trong storage. Nâng giao diện và API cùng đợt.
+3. Thực hiện [các lệnh nâng cấp](../README.md#nâng-cấp-lên-schema-0014). Kiểm tra `alembic current` trả `0014 (head)`, `alembic check` không phát hiện thay đổi và đối chiếu tệp trong storage. Nâng giao diện và API cùng đợt.
 4. Migration 0013 liên kết bản gửi với sự kiện có xác nhận từ 0012 và quyết định duyệt tương ứng. Bản đã mở lại hoặc bị trả lại không tự quay lại hàng chờ. Các sự kiện trước 0012 thiếu dấu xác nhận và dataset chưa xác minh vẫn bị cách ly. Không tự cấp quyền dựa trên trạng thái duyệt.
 5. Kiểm tra `GET /api/label-sets/1/deployment/readiness` cho từng bộ. Nếu mô hình dùng dữ liệu trước 0012 chưa xác minh, hãy tạo [dataset hợp lệ](datasets.md), [huấn luyện](training.md) và [kích hoạt](deployment.md) mô hình mới.
 6. Thử bằng hai chủ kho và một Admin. Xác minh sửa riêng, duyệt đúng bản gửi và rút quyền trên dữ liệu mẫu. Khi cần phục hồi, kiểm tra quyền đã rút kể từ lúc sao lưu trước khi mở lưu lượng. Hạ về 0012 sẽ mất lịch sử quyền trong bảng mới và bỏ liên kết giữa mẫu với lần gửi. Migration hạ cấp giữ các dataset bị ảnh hưởng ở trạng thái chưa xác minh.
@@ -55,6 +65,6 @@ SELECT count(*) FROM model_versions;
 ## Kiểm thử
 
 - TC11.1 và TC11.2 có trong `backend/tests/test_privacy.py`, các kiểm thử tài liệu, gán nhãn, dự đoán, phản hồi và `frontend/tests/dashboard.spec.js`.
-- TC11.3 dùng `backend/tests/verify_postgres.py` trên PostgreSQL thử nghiệm tách biệt. Một schema đi qua chuỗi GitHub đến 0011 rồi 0013. Schema khác mô phỏng dấu hiệu không tương thích của Cloud 0007 để kiểm tra việc dừng nâng cấp.
+- TC11.3 dùng `backend/tests/verify_postgres.py` trên PostgreSQL thử nghiệm tách biệt. Một schema đi qua chuỗi GitHub đến 0011 rồi 0014. Schema khác mô phỏng dấu hiệu không tương thích của Cloud 0007 để kiểm tra việc dừng nâng cấp.
 - TC12.1 và TC12.2 có trong `tests/test_feedback.py`, `tests/test_annotations.py` và `tests/verify_postgres.py` của backend. Ca nâng 0012 giữ lịch sử đủ trạng thái và kiểm tra hai giao dịch sửa cùng revision.
 - TC12.3 có trong `backend/tests/test_withdrawal.py` và `frontend/tests/dashboard.spec.js`, gồm rút quyền khi đang chờ, sau khi duyệt, khi huấn luyện và sau khi có mô hình.

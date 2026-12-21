@@ -15,19 +15,14 @@ from app.models import (
     DocumentContent,
     DocumentLabel,
     Label,
-    LabelSet,
     TrainingContribution,
     User,
 )
 from app.schemas.annotation import AnnotationOut, ReviewResult, Status
 from app.services import contributions
+from app.services.taxonomy import require_set
 
 REOPENABLE = {"completed", "approved"}
-
-
-def require_set(db: Session, sid: int):
-    if db.get(LabelSet, sid) is None:
-        raise HTTPException(404, "Không tìm thấy bộ nhãn")
 
 
 def check_revision(row: DocumentAnnotation | None, expected: int):
@@ -185,7 +180,9 @@ def transition(
     share_for_training: bool = False,
     prediction_id: int | None = None,
 ):
-    require_set(db, sid)
+    group = require_set(db, sid, user)
+    if group.owner_id is not None and action == "submit":
+        raise HTTPException(403, "Bộ nhãn riêng không dùng để huấn luyện chung")
     if action != "withdraw" and doc.status != "extracted":
         raise HTTPException(409, "Chỉ xử lý gán nhãn khi đã trích xuất xong")
     row = db.get(DocumentAnnotation, (doc.id, sid))

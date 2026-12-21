@@ -42,7 +42,9 @@ def editable(db: DbSession, dataset_id: int, version: int):
 
 @router.post("", dependencies=admin, status_code=201)
 def create_dataset(db: DbSession, data: DatasetCreate) -> DatasetOut:
-    if not db.get(LabelSet, data.label_set_id):
+    if not db.scalar(
+        select(LabelSet.id).where(LabelSet.id == data.label_set_id, LabelSet.owner_id.is_(None))
+    ):
         raise HTTPException(404, "Không tìm thấy bộ nhãn")
     row = Dataset(**data.model_dump())
     db.add(row)

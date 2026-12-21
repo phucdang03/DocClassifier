@@ -23,7 +23,10 @@ def test_create_label_set_permissions(client, make_user):
     user = make_user()
     admin = make_user(email="admin@example.com", role="admin")
     assert (
-        client.post("/api/label-sets", json={"name": "Business"}, headers=user).status_code == 403
+        client.post(
+            "/api/label-sets", json={"name": "Business", "scope": "shared"}, headers=user
+        ).status_code
+        == 403
     )
     r = client.post("/api/label-sets", json={"name": "Business"}, headers=admin)
     assert r.status_code == 201

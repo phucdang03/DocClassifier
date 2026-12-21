@@ -189,3 +189,22 @@ test("Sửa nhãn riêng và rút quyền của mẫu đã được duyệt", as
     page.getByRole("button", { name: "Huấn luyện", exact: true }),
   ).toHaveCount(0);
 });
+test("R13.1–2 Người dùng quản lý bộ cá nhân", async ({ page }) => {
+  await login(page, "user");
+  await page.getByRole("link", { name: "Bộ nhãn", exact: true }).click();
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  await expect(button("Thêm nhãn")).toHaveCount(0);
+  await button("Tạo bộ nhãn").click();
+  await page.getByLabel("Tên", { exact: true }).fill("Công việc");
+  await button("Lưu").click();
+  await expect(
+    page.locator('select[aria-label="Bộ nhãn hiện tại"] option:checked'),
+  ).toHaveText("Công việc · Cá nhân");
+  await button("Thêm nhãn").click();
+  await page.getByLabel("Tên", { exact: true }).fill("Hợp đồng");
+  await button("Lưu").click();
+  await expect(page.getByText("Hợp đồng", { exact: true })).toBeVisible();
+  await button("Ẩn nhãn").click();
+  await button("Khôi phục").click();
+  await expect(button("Ẩn nhãn")).toBeVisible();
+});

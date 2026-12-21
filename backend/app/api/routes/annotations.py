@@ -40,7 +40,7 @@ def queue(
     offset: Offset = 0,
 ):
     """Danh sách tài liệu đã trích xuất của chính người dùng."""
-    service.require_set(db, label_set_id)
+    service.require_set(db, label_set_id, user)
     src = service.scoped_documents(label_set_id, user)
     query = select(src)
     if status:
@@ -60,14 +60,14 @@ def queue(
 
 @router.get("/annotations/stats", response_model=Progress)
 def stats(label_set_id: int, db: DbSession, user: CurrentUser):
-    service.require_set(db, label_set_id)
+    service.require_set(db, label_set_id, user)
     return service.progress(db, label_set_id, user)
 
 
 @router.get(base, response_model=AnnotationOut)
 def detail(document_id: int, label_set_id: int, db: DbSession, user: CurrentUser):
     get_accessible_document(db, user, document_id, for_update=True)
-    service.require_set(db, label_set_id)
+    service.require_set(db, label_set_id, user)
     row = db.get(DocumentAnnotation, (document_id, label_set_id))
     return service.view(
         db, document_id, label_set_id, row, service.snapshot(db, document_id, label_set_id)
@@ -84,7 +84,7 @@ def history(
     offset: Offset = 0,
 ):
     get_accessible_document(db, user, document_id)
-    service.require_set(db, label_set_id)
+    service.require_set(db, label_set_id, user)
     stmt = select(AnnotationEvent).where(
         AnnotationEvent.document_id == document_id, AnnotationEvent.label_set_id == label_set_id
     )
@@ -120,7 +120,7 @@ def submit(document_id: int, label_set_id: int, data: Submission, db: DbSession,
 def reviews(
     label_set_id: int, db: DbSession, user: CurrentUser, limit: Limit = 20, offset: Offset = 0
 ):
-    service.require_set(db, label_set_id)
+    service.require_set(db, label_set_id, user)
     stmt = service.shared_submissions(label_set_id, user)
     return (
         db.execute(

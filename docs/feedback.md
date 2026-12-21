@@ -14,7 +14,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend
 ```
 
-Kết quả cần thấy là 0013 (head). Migration 0009 thêm prediction_id cho sự kiện gán nhãn. Lịch sử cũ giữ nguyên với prediction_id rỗng. Hạ về 0008 làm mất liên kết giữa phản hồi và dự đoán.
+Kết quả cần thấy là 0014 (head). Migration 0009 thêm prediction_id cho sự kiện gán nhãn. Lịch sử cũ giữ nguyên với prediction_id rỗng. Hạ về 0008 làm mất liên kết giữa phản hồi và dự đoán.
 
 ## Thử bằng Swagger
 

@@ -9,7 +9,7 @@ from app.services.model_loader import load_verified
 
 
 def state(db: Session, sid: int, *, lock=False):
-    stmt = select(LabelSet.id).where(LabelSet.id == sid)
+    stmt = select(LabelSet.id).where(LabelSet.id == sid, LabelSet.owner_id.is_(None))
     if db.scalar(stmt.with_for_update() if lock else stmt) is None:
         raise HTTPException(404, "Không tìm thấy bộ nhãn")
     revision = (

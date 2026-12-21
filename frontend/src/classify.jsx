@@ -237,7 +237,7 @@ function Predictions({ root, ann, labels }) {
   );
 }
 function Annotation({ ann, labels, root, path }) {
-  const { sid, run } = useApp(),
+  const { sid, personal, run } = useApp(),
     [ids, set] = useState(ann.labels.map((l) => l.label_id)),
     [dialog, show] = useState(null);
   const grant = ann.contribution;
@@ -279,57 +279,59 @@ function Annotation({ ann, labels, root, path }) {
           Lưu nhãn
         </button>
       </div>
-      <section className="sharing stack" aria-label="Đóng góp huấn luyện">
-        <div className="row">
-          <h3>Đóng góp huấn luyện</h3>
-          {grant ? <Badge value={grant.status} /> : <span>Tùy chọn</span>}
-        </div>
-        {grant ? (
-          <>
-            <strong>Bản gửi lần {grant.revision}</strong>
-            <div>
-              {grant.labels.length
-                ? grant.labels.map((name) => (
-                    <span className="tag" key={name}>
-                      {name}
-                    </span>
-                  ))
-                : "Không có nhãn phù hợp"}
-            </div>
-            <p>
-              Chỉnh sửa nhãn cá nhân sẽ giữ nguyên bản gửi này. Muốn gửi bản
-              khác, hãy rút quyền trước.
-            </p>
-          </>
-        ) : (
-          <>
-            {ann.review_note && <div className="note">{ann.review_note}</div>}
-            <p>
-              Chỉ chia sẻ khi bạn đồng ý cho Admin đọc văn bản và nhãn để duyệt,
-              xuất và huấn luyện.
-            </p>
-            {!unchanged && <p>Lưu thay đổi trước khi chia sẻ.</p>}
-            <button disabled={!unchanged} onClick={() => show("submit")}>
-              Chia sẻ để huấn luyện
-            </button>
-          </>
-        )}
-        {ann.can_withdraw && (
-          <>
-            {!grant && (
-              <p>Bản gửi cũ có thể vẫn nằm trong tập dữ liệu đã tạo.</p>
-            )}
-            <button
-              className="danger"
-              disabled={!unchanged}
-              onClick={() => show("withdraw")}
-            >
-              Rút quyền huấn luyện
-            </button>
-            {!unchanged && grant && <p>Lưu thay đổi trước khi rút quyền.</p>}
-          </>
-        )}
-      </section>
+      {!personal && (
+        <section className="sharing stack" aria-label="Đóng góp huấn luyện">
+          <div className="row">
+            <h3>Đóng góp huấn luyện</h3>
+            {grant ? <Badge value={grant.status} /> : <span>Tùy chọn</span>}
+          </div>
+          {grant ? (
+            <>
+              <strong>Bản gửi lần {grant.revision}</strong>
+              <div>
+                {grant.labels.length
+                  ? grant.labels.map((name) => (
+                      <span className="tag" key={name}>
+                        {name}
+                      </span>
+                    ))
+                  : "Không có nhãn phù hợp"}
+              </div>
+              <p>
+                Chỉnh sửa nhãn cá nhân sẽ giữ nguyên bản gửi này. Muốn gửi bản
+                khác, hãy rút quyền trước.
+              </p>
+            </>
+          ) : (
+            <>
+              {ann.review_note && <div className="note">{ann.review_note}</div>}
+              <p>
+                Chỉ chia sẻ khi bạn đồng ý cho Admin đọc văn bản và nhãn để
+                duyệt, xuất và huấn luyện.
+              </p>
+              {!unchanged && <p>Lưu thay đổi trước khi chia sẻ.</p>}
+              <button disabled={!unchanged} onClick={() => show("submit")}>
+                Chia sẻ để huấn luyện
+              </button>
+            </>
+          )}
+          {ann.can_withdraw && (
+            <>
+              {!grant && (
+                <p>Bản gửi cũ có thể vẫn nằm trong tập dữ liệu đã tạo.</p>
+              )}
+              <button
+                className="danger"
+                disabled={!unchanged}
+                onClick={() => show("withdraw")}
+              >
+                Rút quyền huấn luyện
+              </button>
+              {!unchanged && grant && <p>Lưu thay đổi trước khi rút quyền.</p>}
+            </>
+          )}
+        </section>
+      )}
       {dialog === "submit" && (
         <Modal title="Chia sẻ bản hiện tại" close={() => show(null)}>
           <Form
@@ -407,9 +409,11 @@ function History({ path }) {
   );
 }
 function Extracted({ root }) {
-  const { sid } = useApp(),
+  const { sid, personal } = useApp(),
     path = root + "/annotations/" + sid,
-    [tab, change] = useState(location.hash.endsWith("/ai") ? 1 : 0);
+    [tab, change] = useState(
+      !personal && location.hash.endsWith("/ai") ? 1 : 0,
+    );
   const [data, loading] = useData(
     root + "/content",
     path,
@@ -428,6 +432,12 @@ function Extracted({ root }) {
           {["Gán nhãn", "Dự đoán AI", "Lịch sử"].map((s, i) => (
             <button
               key={s}
+              disabled={personal && i === 1}
+              title={
+                personal && i === 1
+                  ? "Bộ cá nhân chỉ hỗ trợ gán thủ công"
+                  : undefined
+              }
               className={tab === i ? "active" : ""}
               onClick={() => change(i)}
             >
