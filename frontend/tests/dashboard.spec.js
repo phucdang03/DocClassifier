@@ -105,7 +105,9 @@ test("Đăng ký và điều hướng trên điện thoại", async ({ page }) =
   );
   await page.getByRole("button", { name: "Menu" }).click();
   await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
-  await expect(page.getByPlaceholder("Tìm theo tên tài liệu")).toBeVisible();
+  await expect(
+    page.getByPlaceholder("Tìm theo tên hoặc nội dung"),
+  ).toBeVisible();
 });
 
 test("Tạo, khóa và huấn luyện từ tập dữ liệu mới", async ({ page }) => {
@@ -129,7 +131,7 @@ test("Tạo, khóa và huấn luyện từ tập dữ liệu mới", async ({ pa
   await click("Bắt đầu huấn luyện");
   await expect(page.getByText("Kiểm tra tệp")).toBeVisible();
   await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
-  await page.getByPlaceholder("Tìm theo tên tài liệu").fill("học sinh");
+  await page.getByPlaceholder("Tìm theo tên hoặc nội dung").fill("học sinh");
   await click("Tìm");
   await expect(page.getByText("Chưa có tài liệu phù hợp")).toBeVisible();
   await expect(page.locator("tbody tr")).toHaveCount(0);
@@ -138,7 +140,7 @@ test("Tạo, khóa và huấn luyện từ tập dữ liệu mới", async ({ pa
 test("Khôi phục tệp bị gián đoạn trước khi nhận việc", async ({ page }) => {
   await login(page, "user");
   await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
-  await page.getByPlaceholder("Tìm theo tên tài liệu").fill("retry092");
+  await page.getByPlaceholder("Tìm theo tên hoặc nội dung").fill("retry092");
   await page.getByRole("button", { name: "Tìm", exact: true }).click();
   await page
     .locator("tbody a.filename")
@@ -237,4 +239,53 @@ test("TC14 Khám phá, bỏ qua và chỉ lưu cụm từ đã sửa", async ({ 
   await expect(page.locator(".choices input:checked")).toHaveCount(1);
   await expect(page.locator(".choices")).toContainText("Thuê căn hộ");
   await expect(page.locator(".choices input")).toHaveCount(1);
+});
+
+test("TC15 Tìm không dấu, đổi tên, chuyển thư mục và mở lại", async ({
+  page,
+}) => {
+  await login(page, "user");
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const library = () =>
+    page.locator("nav").getByText("Tài liệu", { exact: true }).click();
+  await click("Tải tài liệu");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "A15.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Hợp đồng thuê nhà số 1515"),
+  });
+  await click("Tải lên");
+  await expect(page.getByText("Nội dung trích xuất")).toBeVisible({
+    timeout: 15000,
+  });
+  await library();
+  await page.getByRole("searchbox").fill("hoc sinh");
+  await click("Tìm");
+  await page.getByText("Lọc theo nhãn", { exact: true }).click();
+  await page.getByRole("checkbox", { name: "Giáo dục", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Kinh tế", exact: true }).check();
+  await expect(page.locator("tbody")).toContainText("Giáo dục học sinh");
+  await page.getByLabel("Cách khớp nhãn").selectOption("all");
+  await expect(page.getByText("Chưa có tài liệu phù hợp")).toBeVisible();
+  await click("Xóa bộ lọc");
+  await page.getByRole("searchbox").fill("hop dong thue nha so 1515");
+  await click("Tìm");
+  await expect(page.locator(".excerpt")).toContainText("Hợp đồng thuê nhà");
+  await click("Sắp xếp A15.txt");
+  await page.getByLabel("Tên hiển thị").fill("Căn hộ 1515.txt");
+  await page.getByLabel("Thư mục cá nhân").fill("Nhà thuê");
+  await page.getByLabel("Đánh dấu yêu thích").check();
+  await click("Lưu");
+  await expect(page.locator("tbody")).toContainText("Căn hộ 1515.txt");
+  await click("Đăng xuất");
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await login(page, "user");
+  await library();
+  await page.getByLabel("Chỉ yêu thích").check();
+  await page.getByLabel("Lọc thư mục").selectOption({ label: "Nhà thuê" });
+  await page.getByRole("searchbox").fill("can ho 1515");
+  await click("Tìm");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator("tbody")).toContainText("Căn hộ 1515.txt");
 });

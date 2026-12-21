@@ -64,7 +64,7 @@ def test_upgrade_rollback_and_claim(storage_dir):
         source = storage_dir / "example.txt"
         source.write_bytes(b"sample")
         checks = [
-            "SELECT * FROM documents",
+            "SELECT to_jsonb(d) - 'folder' - 'favorite' FROM documents d",
             "SELECT * FROM document_contents",
             "SELECT * FROM document_annotations ORDER BY label_set_id",
             "SELECT document_id,label_set_id,revision,action,status,labels,occurred_at FROM annotation_events ORDER BY label_set_id",
@@ -74,7 +74,11 @@ def test_upgrade_rollback_and_claim(storage_dir):
         before = [sql(query) for query in checks]
         alembic("upgrade", "head")
         alembic("check")
-        assert sql("SELECT version_num FROM alembic_version") == [("0014",)]
+        assert sql("SELECT version_num FROM alembic_version") == [("0015",)]
+        assert sql("SELECT folder,favorite FROM documents") == [(None, False)]
+        sql("UPDATE documents SET favorite=true")
+        alembic("downgrade", "0014", fail="Library metadata exists")
+        sql("UPDATE documents SET favorite=false")
         assert source.read_bytes() == b"sample"
         assert [sql(query) for query in checks] == before
         assert sql("SELECT shared_text_sha256 FROM annotation_events") == [(None,), (None,)]

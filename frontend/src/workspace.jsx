@@ -1,5 +1,7 @@
 import { useState } from "react";
 import {
+  Star,
+  Folder,
   Files,
   Upload,
   Clock3,
@@ -66,7 +68,7 @@ export function UploadButton() {
 
 const stages = ["approved", "completed", "in_progress", "rejected", "pending"];
 const colors = ["#6554e9", "#f8b956", "#51c7bb", "#fa818a", "#dfe3ed"];
-function DocsTable({ items }) {
+function DocsTable({ items, edit }) {
   const { sid } = useApp();
   if (!items.length) return <Empty>Chưa có tài liệu phù hợp</Empty>;
   return (
@@ -89,6 +91,20 @@ function DocsTable({ items }) {
                   <span className={"file " + d.file_type}>{d.file_type}</span>
                   {d.filename}
                 </a>
+                {(d.folder || d.favorite) && (
+                  <div className="library-meta">
+                    {d.favorite && (
+                      <Star aria-label="Yêu thích" fill="currentColor" />
+                    )}
+                    {d.folder && (
+                      <>
+                        <Folder />
+                        {d.folder}
+                      </>
+                    )}
+                  </div>
+                )}
+                {d.snippet && <p className="excerpt">{d.snippet}</p>}
               </td>
               <td>
                 <Badge value={d.status} />
@@ -105,6 +121,16 @@ function DocsTable({ items }) {
               </td>
               <td>{date(d.created_at)}</td>
               <td>
+                {edit && (
+                  <button
+                    className="icon"
+                    title="Đổi tên, chuyển thư mục hoặc đánh dấu yêu thích"
+                    aria-label={"Sắp xếp " + d.filename}
+                    onClick={() => edit(d)}
+                  >
+                    <Pencil />
+                  </button>
+                )}
                 <a href={"#doc/" + d.id} aria-label="Xem chi tiết">
                   <ChevronRight />
                 </a>
@@ -232,14 +258,58 @@ export function Documents() {
     [q, search] = useState(""),
     [status, filter] = useState(location.hash.split("/")[1] || ""),
     [page, set] = useState(0);
-  const [data, loading] = useData(
-    "/documents?limit=12&offset=" +
-      page * 12 +
-      "&search=" +
-      encodeURIComponent(q) +
-      "&status=" +
-      encodeURIComponent(status),
+  const { sid, run } = useApp();
+  const [selected, choose] = useState([]),
+    [mode, match] = useState("any"),
+    [folder, move] = useState(""),
+    [favorite, star] = useState(false),
+    [editing, edit] = useState(null),
+    [revision, refresh] = useState(0);
+  const params = new URLSearchParams({
+    limit: 12,
+    offset: page * 12,
+    search: q,
+    status,
+    label_mode: mode,
+  });
+  for (const id of selected) params.append("label_id", id);
+  if (folder) params.set("folder", folder.slice(1));
+  if (favorite) params.set("favorite", "true");
+  const [data, loading] = useData("/documents?" + params + "&v=" + revision);
+  const [groups, groupLoading] = useData(
+    "/documents/folders?v=" + revision,
+    "/labels?label_set_id=" + sid,
   );
+  const folders = groups?.[0] || [];
+  function save(fields) {
+    run(
+      async () => {
+        const changes = {
+          filename: fields.filename.trim(),
+          folder: fields.folder.trim() || null,
+          favorite: !!fields.favorite,
+        };
+        for (const key of Object.keys(changes))
+          if (changes[key] === editing[key]) delete changes[key];
+        await api("/documents/" + editing.id, "PATCH", changes);
+        edit(null);
+        set(0);
+        refresh((n) => n + 1);
+      },
+      "Đã cập nhật thư viện",
+      false,
+    );
+  }
+  function clear() {
+    setTerm("");
+    search("");
+    filter("");
+    move("");
+    star(false);
+    choose([]);
+    match("any");
+    set(0);
+  }
   return (
     <>
       <Title title="Tài liệu">
@@ -248,7 +318,7 @@ export function Documents() {
       <section className="card">
         <div className="row">
           <form
-            className="inline"
+            className="inline library-search"
             onSubmit={(e) => {
               e.preventDefault();
               search(term.trim());
@@ -257,8 +327,8 @@ export function Documents() {
           >
             <input
               type="search"
-              placeholder="Tìm theo tên tài liệu"
-              aria-label="Tên tài liệu"
+              placeholder="Tìm theo tên hoặc nội dung"
+              aria-label="Tìm theo tên hoặc nội dung"
               maxLength={255}
               value={term}
               onChange={(e) => {
@@ -289,9 +359,122 @@ export function Documents() {
             ))}
           </select>
         </div>
+        <div className="library-filters">
+          <select
+            aria-label="Lọc thư mục"
+            value={folder}
+            onChange={(e) => {
+              move(e.target.value);
+              set(0);
+            }}
+          >
+            <option value="">Mọi thư mục</option>
+            <option value="/">Chưa xếp thư mục</option>
+            {[
+              ...new Set([
+                ...folders,
+                ...(folder.length > 1 ? [folder.slice(1)] : []),
+              ]),
+            ].map((f) => (
+              <option key={f} value={"/" + f}>
+                {f}
+              </option>
+            ))}
+          </select>
+          <Check
+            checked={favorite}
+            onChange={(e) => {
+              star(e.target.checked);
+              set(0);
+            }}
+          >
+            Chỉ yêu thích
+          </Check>
+          <button onClick={clear}>Xóa bộ lọc</button>
+        </div>
+        {groups ? (
+          <details className="library-labels">
+            <summary>
+              Lọc theo nhãn {selected.length > 0 && "(" + selected.length + ")"}
+            </summary>
+            {groups[1].length ? (
+              <>
+                <select
+                  aria-label="Cách khớp nhãn"
+                  value={mode}
+                  onChange={(e) => {
+                    match(e.target.value);
+                    set(0);
+                  }}
+                >
+                  <option value="any">Khớp bất kỳ</option>
+                  <option value="all">Khớp tất cả</option>
+                </select>
+                <div className="choices">
+                  {groups[1].map((l) => (
+                    <Check
+                      key={l.id}
+                      checked={selected.includes(l.id)}
+                      disabled={
+                        selected.length >= 100 && !selected.includes(l.id)
+                      }
+                      onChange={(e) => {
+                        choose(
+                          e.target.checked
+                            ? [...selected, l.id]
+                            : selected.filter((id) => id !== l.id),
+                        );
+                        set(0);
+                      }}
+                    >
+                      {l.name}
+                    </Check>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p>Bộ này chưa có nhãn.</p>
+            )}
+          </details>
+        ) : (
+          groupLoading
+        )}
+        {editing && (
+          <Modal title="Sắp xếp tài liệu" close={() => edit(null)}>
+            <Form submit={save}>
+              <Field
+                label="Tên hiển thị"
+                name="filename"
+                maxLength={255}
+                defaultValue={editing.filename}
+              />
+              <Field
+                label="Thư mục cá nhân"
+                name="folder"
+                list="folders"
+                maxLength={100}
+                placeholder="Chọn hoặc nhập tên thư mục mới"
+                required={false}
+                defaultValue={editing.folder || ""}
+              />
+              <datalist id="folders">
+                {folders.map((f) => (
+                  <option key={f} value={f} />
+                ))}
+              </datalist>
+              <small>Để trống để đưa tài liệu ra khỏi thư mục.</small>
+              <Check name="favorite" defaultChecked={editing.favorite}>
+                Đánh dấu yêu thích
+              </Check>
+            </Form>
+          </Modal>
+        )}
         {data ? (
           <>
-            <DocsTable items={data[0].items} />
+            <p className="muted" role="status">
+              {data[0].total} tài liệu{q && " · “" + q + "”"}
+            </p>
+            <DocsTable items={data[0].items} edit={edit} />
             <Pager page={page} set={set} total={data[0].total} />
           </>
         ) : (

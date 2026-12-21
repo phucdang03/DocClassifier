@@ -1,5 +1,6 @@
+import unicodedata
 from datetime import datetime, timedelta, timezone
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import (
     APIRouter,
@@ -13,6 +14,7 @@ from fastapi import (
     UploadFile,
     status,
 )
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -23,6 +25,7 @@ from app.models.document import Document, DocumentContent
 from app.models.document_label import DocumentLabel
 from app.schemas.document import DocumentContentOut, DocumentList, DocumentOut
 from app.services import documents as service
+from app.services.library import matching_documents, search_clause
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -56,7 +59,10 @@ def list_documents(
     user: CurrentUser,
     status_filter: Annotated[str | None, Query(alias="status")] = None,
     search: Annotated[str | None, Query(max_length=255)] = None,
-    label_id: Annotated[int | None, Query(description="Chỉ tài liệu có label này")] = None,
+    label_id: Annotated[list[int] | None, Query(max_length=100)] = None,
+    label_mode: Literal["any", "all"] = "any",
+    folder: Annotated[str | None, Query(max_length=100)] = None,
+    favorite: bool | None = None,
     labeled: Annotated[
         bool | None, Query(description="true: đã có nhãn, false: chưa có nhãn nào")
     ] = None,
@@ -66,27 +72,87 @@ def list_documents(
     conditions = [Document.owner_id == user.id]
     if status_filter:
         conditions.append(Document.status == status_filter)
-    if search:
-        conditions.append(Document.filename.icontains(search, autoescape=True))
-    if label_id is not None:
-        conditions.append(
-            Document.id.in_(
-                select(DocumentLabel.document_id).where(DocumentLabel.label_id == label_id)
-            )
-        )
+    statement = select(Document)
+    if folder is not None:
+        if "\x00" in folder:
+            raise HTTPException(422, "Thư mục không hợp lệ")
+        conditions.append(Document.folder == (folder or None))
+    if favorite is not None:
+        conditions.append(Document.favorite == favorite)
+    if search and search.strip():
+        if "\x00" in search:
+            raise HTTPException(422, "Từ khóa không hợp lệ")
+        match, snippet = search_clause(db, search)
+        statement = statement.outerjoin(
+            DocumentContent,
+            (DocumentContent.document_id == Document.id) & (Document.status == "extracted"),
+        ).add_columns(snippet)
+        conditions.append(match)
+    if label_id:
+        conditions.append(matching_documents(label_id, label_mode))
     if labeled is not None:
         has_label = Document.id.in_(select(DocumentLabel.document_id))
         conditions.append(has_label if labeled else ~has_label)
 
-    total = db.scalar(select(func.count()).select_from(Document).where(*conditions))
-    items = db.scalars(
-        select(Document)
-        .where(*conditions)
-        .order_by(Document.created_at.desc(), Document.id.desc())
+    statement = statement.where(*conditions)
+    total = db.scalar(statement.with_only_columns(func.count(), maintain_column_froms=True))
+    rows = db.execute(
+        statement.order_by(Document.created_at.desc(), Document.id.desc())
         .limit(limit)
         .offset(offset)
-    ).all()
+    )
+    items = []
+    for row in rows:
+        item = DocumentOut.model_validate(row[0])
+        if len(row) > 1:
+            item.snippet = row[1]
+        items.append(item)
     return DocumentList(items=items, total=total)
+
+
+@router.get("/folders")
+def folders(db: DbSession, user: CurrentUser):
+    return db.scalars(
+        select(Document.folder)
+        .where(Document.owner_id == user.id, Document.folder.is_not(None))
+        .distinct()
+        .order_by(Document.folder)
+    ).all()
+
+
+class LibraryEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    filename: str | None = Field(default=None, max_length=255)
+    folder: str | None = Field(default=None, max_length=100)
+    favorite: bool | None = None
+
+    @field_validator("filename", "folder")
+    @classmethod
+    def valid_name(cls, value):
+        if value is None:
+            return None
+        name = unicodedata.normalize("NFC", value.strip())
+        if not name or name in {".", ".."} or service.clean_filename(name) != name:
+            raise ValueError("Tên không hợp lệ")
+        return name
+
+
+@router.patch("/{document_id}", response_model=DocumentOut)
+def organize(document_id: int, body: LibraryEdit, db: DbSession, user: CurrentUser):
+    document = service.get_accessible_document(db, user, document_id, for_update=True)
+    if "filename" in body.model_fields_set:
+        if not body.filename:
+            raise HTTPException(422, "Cần tên tài liệu")
+        document.filename = body.filename
+    if "folder" in body.model_fields_set:
+        document.folder = body.folder
+    if "favorite" in body.model_fields_set:
+        if body.favorite is None:
+            raise HTTPException(422, "Cần trạng thái yêu thích")
+        document.favorite = body.favorite
+    db.commit()
+    db.refresh(document)
+    return document
 
 
 @router.get("/activity")

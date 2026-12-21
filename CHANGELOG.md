@@ -4,6 +4,8 @@
 
 Sprint 14 (R14.1–3) bổ sung [Khám phá](docs/discovery.md), gợi ý có trích đoạn, xếp hạng nhãn theo bộ và lưu lựa chọn sau khi kiểm tra phiên bản. Giữ schema 0014.
 
+Sprint 15 (R15.1–3) bổ sung [thư viện cá nhân](docs/library.md), tìm không dấu kèm đoạn trích, lọc nhiều nhãn và sắp xếp tài liệu. Yêu cầu Alembic 0015.
+
 Sprint 13 (R13.1–3) bổ sung bộ nhãn theo tài khoản, kiểm tra tên trùng, đổi tên, ẩn và khôi phục nhãn. Bộ cá nhân tách khỏi danh mục và huấn luyện chung. Nâng lên 0014 theo [hướng dẫn](docs/privacy.md).
 
 Chưa gắn tag hay công bố bản phát hành. Phiên bản trong package.json là phiên bản gói frontend.

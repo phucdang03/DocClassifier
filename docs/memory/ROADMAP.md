@@ -92,7 +92,7 @@ TC14.3 • Sửa một gợi ý, từ chối phần còn lại và đổi phiên
 
 ## S15 • Tìm kiếm và thư viện • P0
 
-Cần S13. Dự kiến dùng PostgreSQL, unaccent và pg_trgm.
+Đã triển khai trên sprint/15-search-library, Alembic 0015. Xem [thư viện](../library.md). Các khoảng trống dưới đây ghi nhận trạng thái trước S15.
 
 ### R15.1 • Tìm toàn văn
 

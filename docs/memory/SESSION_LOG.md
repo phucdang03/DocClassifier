@@ -1,5 +1,11 @@
 # Nhật ký bàn giao
 
+## Sprint 15 • Desktop • sprint/15-search-library
+
+Cơ sở main f0bf252 sau PR #7. R15.1–3 cập nhật routes/documents, services/library, model, schema, Alembic 0015, workspace.jsx, CSS, tests, scripts kiểm tra và đóng gói, README, CHANGELOG và docs. Bổ sung kiểm thử PDF có lớp chữ, lọc nhãn, quyền, phân trang và đăng nhập lại.
+
+SQLite tách biệt với python -m pytest -q đạt 195. python -m unittest discover -s scripts đạt 22. Đối chiếu GitHub Actions cho PostgreSQL, migration, Chromium và Docker staging. Chưa nâng dữ liệu thật hoặc đo tải kho lớn. Sau khi gộp, tiếp tục TC16.1.
+
 ## Sprint 14 • Desktop • Đồng bộ PR #7
 
 Tích hợp main 65317fa vào sprint/14-discovery bce1bc4. Giải quyết bốn xung đột trong docs/memory gồm CURRENT_STATUS, NEXT_TASKS, DECISIONS và SESSION_LOG. Giữ R14.1–3 và hai bản sửa của PR #8. Không đổi mã ứng dụng khi giải quyết xung đột. Kiểm tra bằng git diff --check và python -m unittest discover -s scripts. Đối chiếu [CI của PR #7](https://github.com/phucdang03/DocClassifier/pull/7/checks) cho PostgreSQL, Chromium và Docker staging trước khi gộp. Không nâng DB thật. Tiếp theo là TC15.1.

@@ -1,5 +1,6 @@
 # Quyết định
 
+- S15 lưu thư mục một cấp và yêu thích trên tài liệu. Dùng phép tìm cụm từ trong DB, không yêu cầu unaccent hoặc lưu thêm bản sao văn bản. Lọc nhãn bằng truy vấn con để mỗi mã tài liệu chỉ xuất hiện một lần.
 - S14 dùng TF-IDF cục bộ với nhãn đang bật và trích cụm từ theo quy tắc. E5 chỉ dùng trong [thử nghiệm](../discovery.md). Xác nhận kiểm tra toàn văn, danh mục và revision, chỉ thêm lựa chọn và giữ lịch sử. Không thay đổi dự đoán có mô hình.
 
 - HTTPS dùng socket Unix riêng giữa Caddy và Nginx để xác định địa chỉ khách. Giám sát đọc cổng loopback thực tế của frontend từ Docker. Khi không xác định được cổng, báo lỗi thay vì thử cổng mặc định.

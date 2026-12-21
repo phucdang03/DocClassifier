@@ -17,6 +17,9 @@ class DocumentOut(BaseModel):
     id: int
     owner_id: int
     filename: str
+    folder: str | None = None
+    favorite: bool = False
+    snippet: str | None = None
     file_type: str
     file_size: int
     status: str
