@@ -1,3 +1,4 @@
+import { Trash } from "./lifecycle";
 import { useState } from "react";
 import {
   Star,
@@ -254,6 +255,9 @@ export function Home() {
   );
 }
 export function Documents() {
+  return location.hash === "#docs/trash" ? <Trash /> : <Library />;
+}
+function Library() {
   const [term, setTerm] = useState(""),
     [q, search] = useState(""),
     [status, filter] = useState(location.hash.split("/")[1] || ""),
@@ -313,7 +317,12 @@ export function Documents() {
   return (
     <>
       <Title title="Tài liệu">
-        <UploadButton />
+        <div className="actions">
+          <a href="#docs/trash" className="link">
+            <Trash2 /> Thùng rác
+          </a>
+          <UploadButton />
+        </div>
       </Title>
       <section className="card">
         <div className="row">

@@ -1,5 +1,11 @@
 # Nhật ký bàn giao
 
+## Sprint 16 • Desktop • sprint/16-document-lifecycle
+
+Cơ sở main 7b7a060 sau PR #9. R16.1–3 cập nhật routes/documents, services/lifecycle, quyền, dataset và training, Alembic 0016, PDF.js, giao diện, Nginx, kiểm thử, scripts, README và CHANGELOG. Xóa mềm giữ tài liệu và liên kết. Xóa trực tuyến chặn khi còn tham chiếu, có thể thử lại nếu lỗi lưu trữ.
+
+python -m pytest -q trên SQLite tách biệt đạt 201 sau khi tách kiểm thử xóa mềm và xóa hẳn. Ruff đạt. python -m unittest discover -s scripts đạt 22. npm ci với ignore-scripts và Vite build đạt. Kiểm tra Actions cho PostgreSQL, migration, Chromium và Docker staging. Chưa nâng DB thật. Thử phục hồi trước triển khai và tiếp tục TC17.1.
+
 ## Sprint 15 • Desktop • sprint/15-search-library
 
 Cơ sở main f0bf252 sau PR #7. R15.1–3 cập nhật routes/documents, services/library, model, schema, Alembic 0015, workspace.jsx, CSS, tests, scripts kiểm tra và đóng gói, README, CHANGELOG và docs. Bổ sung kiểm thử PDF có lớp chữ, lọc nhãn, quyền, phân trang và đăng nhập lại.

@@ -1,3 +1,4 @@
+import { Original } from "./lifecycle";
 import { Discovery } from "./discovery";
 import { useState, useEffect } from "react";
 import { ArrowLeft, Sparkles, Trash2 } from "lucide-react";
@@ -483,16 +484,19 @@ export function DocumentView({ id }) {
         }
       >
         <div className="actions">
-          <Badge value={doc.status} />
+          <Original doc={doc} /> <Badge value={doc.status} />
           {manage && (
             <button
-              aria-label="Xóa tài liệu"
+              aria-label="Chuyển vào thùng rác"
+              title="Chuyển vào thùng rác"
               onClick={() =>
-                confirm("Xóa tài liệu và lịch sử của tài liệu?") &&
+                confirm(
+                  "Chuyển vào thùng rác? Bạn có thể khôi phục. Các bản đã chia sẻ vẫn được giữ. Thao tác này không rút quyền huấn luyện.",
+                ) &&
                 run(async () => {
                   await api(root, "DELETE");
                   location.hash = "docs";
-                }, "Đã xóa")
+                }, "Đã chuyển vào thùng rác")
               }
             >
               <Trash2 />

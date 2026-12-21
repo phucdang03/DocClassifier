@@ -114,7 +114,7 @@ TC15.3 • Đổi tên rồi chuyển tệp vào thư mục, đánh dấu yêu t
 
 ## S16 • Vòng đời tài liệu • P1
 
-Cần S15. Dự kiến dùng PDF.js và kho tệp riêng.
+Triển khai trên sprint/16-document-lifecycle với PDF.js và kho tệp riêng. Xem [chi tiết](../lifecycle.md). Các khoảng trống dưới đây ghi nhận trạng thái trước S16.
 
 ### R16.1 • Đọc và tải bản gốc
 

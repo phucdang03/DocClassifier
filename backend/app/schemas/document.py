@@ -17,6 +17,8 @@ class DocumentOut(BaseModel):
     id: int
     owner_id: int
     filename: str
+    trashed_at: datetime | None = None
+    purge_pending: bool = False
     folder: str | None = None
     favorite: bool = False
     snippet: str | None = None

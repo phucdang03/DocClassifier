@@ -9,9 +9,26 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.ml.training import fit
-from app.models import DatasetVersion, LabelSet, ModelVersion, ModelVersionLabel
+from app.models import (
+    DatasetItem,
+    DatasetVersion,
+    Document,
+    LabelSet,
+    ModelVersion,
+    ModelVersionLabel,
+)
 from app.schemas.training import TrainConfig
 from app.services.datasets import iter_samples
+
+
+def ensure_active_sources(db, vid):
+    if db.scalar(
+        select(Document.id)
+        .join(DatasetItem, DatasetItem.document_id == Document.id)
+        .where(DatasetItem.dataset_version_id == vid, Document.trashed_at.is_not(None))
+        .limit(1)
+    ):
+        raise HTTPException(409, "Phiên bản có tài liệu trong thùng rác, hãy tạo phiên bản mới")
 
 
 def train(
@@ -22,6 +39,7 @@ def train(
     if version.status != "frozen":
         raise HTTPException(409, "Chỉ huấn luyện trên phiên bản frozen")
     sid, vid = version.label_set_id, version.id
+    ensure_active_sources(db, vid)
     splits = {"train": [], "validation": [], "test": []}
     for sample in iter_samples(db, vid):
         splits[sample["split"]].append(sample)
@@ -45,6 +63,7 @@ def train(
         # Normal training releases its read transaction while fitting. Re-check on publish.
         if db.scalar(select(DatasetVersion.withdrawal_affected).where(DatasetVersion.id == vid)):
             raise HTTPException(409, "Đã rút quyền trong khi huấn luyện")
+        ensure_active_sources(db, vid)
         last = db.scalar(
             select(func.max(ModelVersion.version)).where(ModelVersion.label_set_id == sid)
         )

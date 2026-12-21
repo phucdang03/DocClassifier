@@ -1217,3 +1217,28 @@ nav {
 .library-labels ~ [role="status"] {
   overflow-wrap: anywhere;
 }
+
+dialog:has(.pdf-reader) {
+  width: min(920px, 96vw);
+  max-height: 94vh;
+  padding: 18px;
+}
+.pdf-reader .row {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 8px 0;
+}
+.pdf-reader canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  margin-top: 12px;
+}
+.trash-item strong,
+dialog strong {
+  overflow-wrap: anywhere;
+}
+.trash-item .actions {
+  flex-wrap: wrap;
+}

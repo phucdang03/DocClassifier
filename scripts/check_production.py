@@ -78,6 +78,11 @@ def verify_http(port):
     )
     body, static_headers = get(asset.group(1).decode())
     require(body and "immutable" in static_headers.get("Cache-Control", ""), "Missing asset cache")
+    assets = compose("exec", "-T", "frontend", "ls", "/srv/ui/assets").splitlines()
+    worker = next((n for n in assets if re.fullmatch(r"pdf\.worker[^/]*\.mjs", n)), None)
+    require(worker, "Missing bundled PDF.js worker")
+    code, headers = get("/assets/" + worker)
+    require(code and "javascript" in headers["Content-Type"], "Invalid worker MIME type")
     get("/api/auth/me", 401)
     for path in ("/docs", "/openapi.json", "/assets/missing.js", "/.env"):
         get(path, 404)
@@ -88,7 +93,7 @@ def main():
     print("PASS production settings, volumes and ports")
     if "--running" in sys.argv:
         require(
-            "0015 (head)" in compose("exec", "-T", "backend", "alembic", "current"),
+            "0016 (head)" in compose("exec", "-T", "backend", "alembic", "current"),
             "Check schema version",
         )
         for svc in ("backend", "frontend"):

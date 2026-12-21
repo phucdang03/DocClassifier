@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 async function login(page, role) {
   page.on("pageerror", (e) => console.log(e.message));
@@ -288,4 +289,54 @@ test("TC15 Tìm không dấu, đổi tên, chuyển thư mục và mở lại", 
   await click("Tìm");
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await expect(page.locator("tbody")).toContainText("Căn hộ 1515.txt");
+});
+
+test("TC16 PDF gốc, thùng rác, khôi phục và xóa có xác nhận", async ({
+  page,
+}) => {
+  const source = await page.context().newPage();
+  await source.setContent(
+    "<p>Document lifecycle 16</p><p style='break-before:page'>Second page</p>",
+  );
+  const buffer = await source.pdf();
+  await source.close();
+  await login(page, "user");
+  page.on("dialog", (dialog) => dialog.accept());
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Tải tài liệu");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({ name: "TC16.pdf", mimeType: "application/pdf", buffer });
+  await click("Tải lên");
+  await expect(page.getByText("Nội dung trích xuất")).toBeVisible({
+    timeout: 15000,
+  });
+  await click("Đọc PDF");
+  await expect(page.getByText("Trang 1 / 2", { exact: true })).toBeVisible({
+    timeout: 15000,
+  });
+  await click("Trang sau");
+  await expect(page.getByText("Trang 2 / 2", { exact: true })).toBeVisible();
+  await click("Đóng");
+  const result = page.waitForEvent("download");
+  await click("Tải bản gốc");
+  expect((await readFile(await (await result).path())).equals(buffer)).toBe(
+    true,
+  );
+  async function trash() {
+    await click("Chuyển vào thùng rác");
+    await page.getByRole("link", { name: "Thùng rác" }).click();
+    await expect(
+      page.locator(".trash-item").filter({ hasText: "TC16.pdf" }),
+    ).toBeVisible();
+  }
+  await trash();
+  await click("Khôi phục");
+  await expect(page.getByRole("heading", { name: "TC16.pdf" })).toBeVisible();
+  await trash();
+  await click("Xóa hẳn");
+  await expect(page.getByRole("dialog")).toContainText("Bản sao lưu");
+  await click("Xác nhận xóa khỏi kho trực tuyến");
+  await expect(page.getByText("Thùng rác trống")).toBeVisible();
 });

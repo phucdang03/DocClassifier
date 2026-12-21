@@ -83,6 +83,9 @@ def test_no_features_and_cascade(client, case, pair, session_factory):
     assert result["no_features"] and result["scores"] == result["predicted_label_ids"] == []
     assert client.delete(root, headers=case.owner).status_code == 204
     with session_factory() as db:
+        assert db.get(Prediction, result["id"]) is not None
+    assert client.delete(root + "/purge?confirm=true", headers=case.owner).status_code == 200
+    with session_factory() as db:
         assert db.get(Prediction, result["id"]) is None
 
 

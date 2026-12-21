@@ -5,7 +5,9 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 15 · Alembic 0015 · Đang chuẩn bị v1.0.0**
+**Sprint 16 · Alembic 0016 · Đang chuẩn bị v1.0.0**
+
+**[Đọc PDF và khôi phục tài liệu](docs/lifecycle.md)** · Mở tài liệu để đọc PDF hoặc tải tệp gốc. Trong **Tài liệu → Thùng rác**, chọn khôi phục hoặc kiểm tra các tham chiếu trước khi xóa hẳn.
 
 **Thử [Thư viện](docs/library.md)** · Trong Tài liệu, tìm “hop dong” để xem đoạn trích có dấu, lọc nhiều nhãn rồi dùng nút bút chì để đổi tên, xếp thư mục và đánh dấu yêu thích.
 
@@ -20,7 +22,7 @@ DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài li�
 
 ## Chạy lần đầu với Docker
 
-Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0015) trước khi khởi động.
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0016) trước khi khởi động.
 
 Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
@@ -166,7 +168,9 @@ Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
 - [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
 
-## Nâng cấp lên schema 0015
+## Nâng cấp lên schema 0016
+
+0016 thêm thùng rác. Không hạ phiên bản khi còn tệp trong thùng rác. Không chạy API cũ trên dữ liệu mới vì có thể hiển thị lại tài liệu đã ẩn.
 
 Sao lưu và thử trên bản sao trước. 0015 thêm thư mục và yêu thích. Không hạ xuống 0014 khi đã có dữ liệu thư viện. Xem [hướng dẫn](docs/library.md).
 
@@ -192,7 +196,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0015 (head). Các phiên trước 0011 cần đăng nhập lại.
+Kết quả mong đợi là 0016 (head). Các phiên trước 0011 cần đăng nhập lại.
 
 ## Tra cứu kỹ thuật
 
@@ -208,7 +212,12 @@ Kết quả mong đợi là 0015 (head). Các phiên trước 0011 cần đăng 
 | `GET /api/documents/{id}/content` | Text đã trích xuất, tiêu đề, metadata (409 nếu chưa xong) |
 | `GET /api/documents?status=&limit=&offset=` | Danh sách có phân trang |
 | `POST /api/documents/{id}/reextract` | Thử lại tài liệu `failed`, `uploaded` hoặc `extracting` quá hạn |
-| `DELETE /api/documents/{id}` | Xóa tài liệu và file |
+| `DELETE /api/documents/{id}` | Chuyển vào thùng rác |
+| `GET /api/documents/{id}/original` | Bản gốc của chủ tài liệu |
+| `GET /api/documents/trash` | Thùng rác cá nhân |
+| `POST /api/documents/{id}/restore` | Khôi phục |
+| `GET /api/documents/{id}/retention` | Kiểm tra dữ liệu còn tham chiếu |
+| `DELETE /api/documents/{id}/purge?confirm=true` | Xóa khỏi kho trực tuyến khi không còn tham chiếu |
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/documents \

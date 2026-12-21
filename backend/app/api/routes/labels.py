@@ -53,7 +53,9 @@ def label_stats(db: DbSession, user: CurrentUser, label_set_id: int | None = Non
     (Khai báo trước "/{label_id}" để "stats" không bị hiểu là một id.)"""
     if label_set_id is not None:
         require_set(db, label_set_id, user)
-    extracted = and_(Document.status == "extracted", Document.owner_id == user.id)
+    extracted = and_(
+        Document.trashed_at.is_(None), Document.status == "extracted", Document.owner_id == user.id
+    )
     assigned = select(DocumentLabel.document_id)
     counts = (
         select(Label.id, Label.name, Label.label_set_id, Label.is_active, func.count(Document.id))
@@ -115,17 +117,17 @@ def _lock_affected_documents(db, label_id, user):
     """Label already locked. NOWAIT avoids deadlocks against document-first edits."""
     try:
         affected = db.execute(
-            select(Document.id, Document.owner_id)
+            select(Document.id, Document.owner_id, Document.trashed_at)
             .join(DocumentLabel, DocumentLabel.document_id == Document.id)
             .where(DocumentLabel.label_id == label_id)
             .order_by(Document.id)
             .with_for_update(of=Document, nowait=True)
         ).all()
-        if any(owner != user.id for _, owner in affected):
+        if any(owner != user.id or trashed is not None for _, owner, trashed in affected):
             raise HTTPException(
                 409, "Không thể sửa các liên kết của nhãn. Hãy tắt nhãn để giữ dữ liệu."
             )
-        return [doc_id for doc_id, _ in affected]
+        return [doc_id for doc_id, _, _ in affected]
     except OperationalError as exc:
         db.rollback()
         if getattr(exc.orig, "sqlstate", None) == "55P03":
