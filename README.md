@@ -5,7 +5,9 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 14 · Alembic 0014 · Đang chuẩn bị v1.0.0**
+**Sprint 15 · Alembic 0015 · Đang chuẩn bị v1.0.0**
+
+**Thử [Thư viện](docs/library.md)** · Trong Tài liệu, tìm “hop dong” để xem đoạn trích có dấu, lọc nhiều nhãn rồi dùng nút bút chì để đổi tên, xếp thư mục và đánh dấu yêu thích.
 
 **Thử [Khám phá](docs/discovery.md)** · Tải hợp đồng có chữ, mở **Gán nhãn → Khám phá**, đọc đoạn nguồn và chọn nhãn. Bạn có thể sửa cụm từ rồi lưu vào bộ cá nhân ngay cả khi chưa có mô hình.
 
@@ -18,7 +20,7 @@ DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài li�
 
 ## Chạy lần đầu với Docker
 
-Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0014) trước khi khởi động.
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0015) trước khi khởi động.
 
 Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
@@ -164,7 +166,9 @@ Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
 - [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
 
-## Nâng cấp lên schema 0014
+## Nâng cấp lên schema 0015
+
+Sao lưu và thử trên bản sao trước. 0015 thêm thư mục và yêu thích. Không hạ xuống 0014 khi đã có dữ liệu thư viện. Xem [hướng dẫn](docs/library.md).
 
 > [!WARNING]
 > Kiểm tra nguồn database trước khi chạy lệnh. Migration GitHub `0007` tạo bảng `deployment_events`. Bản ZIP Cloud cũ có migration cùng số nhưng cấu trúc khác. Nếu đã chạy bản ZIP đó, hãy đối chiếu schema trên bản sao và lập phương án chuyển đổi riêng trước khi nâng cấp. Không dùng `alembic stamp` để bỏ qua khác biệt.
@@ -188,7 +192,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0014 (head). Các phiên trước 0011 cần đăng nhập lại.
+Kết quả mong đợi là 0015 (head). Các phiên trước 0011 cần đăng nhập lại.
 
 ## Tra cứu kỹ thuật
 

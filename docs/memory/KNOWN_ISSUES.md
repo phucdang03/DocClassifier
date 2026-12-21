@@ -1,5 +1,6 @@
 # Điểm cần theo dõi
 
+- R15.1 chưa có chỉ mục cho cụm từ trong nội dung. Cần đo tải kho lớn. R15.3 không lưu thư mục rỗng.
 - Không chạy backend trước S13 với dữ liệu 0014 vì mã cũ không lọc chủ bộ nhãn.
 
 - Sau nâng cấp 0012, mô hình cũ có thể vẫn mang trạng thái active nhưng không phục vụ dự đoán do nguồn chưa được xác minh. Cần chuẩn bị mô hình mới theo docs/privacy.md.

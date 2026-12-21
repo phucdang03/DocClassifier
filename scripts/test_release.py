@@ -12,6 +12,7 @@ class CandidateTests(unittest.TestCase):
         "backend/alembic/versions/0012_privacy.py",
         "backend/alembic/versions/0013_contributions.py",
         "backend/alembic/versions/0014_personal_sets.py",
+        "backend/alembic/versions/0015_library.py",
         "frontend/package-lock.json",
     }
 

@@ -1163,3 +1163,57 @@ nav {
   width: 100%;
   min-width: 0;
 }
+
+.library-search {
+  flex: 1 1 280px;
+}
+.library-search input {
+  min-width: 0;
+  flex: 1;
+}
+.library-filters,
+.library-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.library-filters select {
+  max-width: 100%;
+}
+.library-labels {
+  margin: 14px 0;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.library-labels summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+}
+.library-labels select {
+  margin: 12px 0;
+}
+.library-meta,
+.excerpt {
+  font-size: 12px;
+  max-width: 400px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin: 6px 0 0;
+  line-height: 1.55;
+}
+.library-meta {
+  color: var(--accent);
+  gap: 6px;
+}
+.library-meta svg {
+  width: 14px;
+  height: 14px;
+}
+.library-meta svg:first-child[aria-label] {
+  color: #aa6800;
+}
+.library-labels ~ [role="status"] {
+  overflow-wrap: anywhere;
+}

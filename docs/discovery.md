@@ -27,7 +27,7 @@ GET `/api/documents/{document_id}/discovery/{label_set_id}` trả `version`, `ph
 }
 ```
 
-Bỏ new_set nếu đang lưu vào bộ đã chọn. POST trả label_set_id đích. Máy chủ khóa tài liệu và đối chiếu revision, dấu kiểm tra toàn văn cùng danh mục nhãn đang bật. Trả 409 khi dữ liệu cũ, 404 khi tài liệu hoặc bộ không thuộc phạm vi truy cập. Không cần migration sau 0014.
+Bỏ new_set nếu đang lưu vào bộ đã chọn. POST trả label_set_id đích. Máy chủ khóa tài liệu và đối chiếu revision, dấu kiểm tra toàn văn cùng danh mục nhãn đang bật. Trả 409 khi dữ liệu cũ, 404 khi tài liệu hoặc bộ không thuộc phạm vi truy cập. Riêng Khám phá không thêm migration. Thư viện yêu cầu 0015.
 
 ## TC14.2 · Đo trên Linux CPU
 
