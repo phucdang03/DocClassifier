@@ -1,72 +1,63 @@
 # DocClassifier
 
-Ứng dụng phân loại tài liệu đa nhãn. Người dùng tải tài liệu, gán nhãn và phản hồi dự đoán. Admin kiểm duyệt, tạo tập dữ liệu, huấn luyện và triển khai mô hình.
+[![DocClassifier CI](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml)
+[Hướng dẫn sử dụng](docs/dashboard.md) · [Kế hoạch phát triển](docs/memory/ROADMAP.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
-## Chuẩn bị v1.0.0
+DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Admin quản lý danh mục nhãn, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-Phiên bản ứng viên sử dụng Alembic 0011, Python 3.12, Node.js 22 và PostgreSQL 16. Xem [quy trình CI/CD và phát hành](docs/release.md), [lịch sử thay đổi](CHANGELOG.md) và [các lần chạy GitHub Actions](https://github.com/phucdang03/DocClassifier/actions).
+**Sprint 10.8 · Alembic 0011 · Đang chuẩn bị v1.0.0**
 
-## Cấu trúc dự án
+> [!IMPORTANT]
+> Admin hiện có thể đọc, sửa nhãn và xóa tài liệu của mọi tài khoản. Hãy dùng tài liệu mẫu hoặc dữ liệu được phép chia sẻ khi thử nghiệm. Các biện pháp cách ly kho cá nhân thuộc kế hoạch Sprint 11.
 
-| Thư mục | Nội dung |
-|---|---|
-| [backend/](backend/) | FastAPI, xử lý tài liệu, mô hình ML, Alembic và kiểm thử Python |
-| [frontend/](frontend/) | Dashboard React, Vite và kiểm thử Playwright |
-| [docs/](docs/) | Hướng dẫn vận hành, ảnh giao diện và báo cáo đánh giá |
+![Dashboard DocClassifier](docs/dashboard.png)
 
-Cấu hình dùng chung nằm ở thư mục gốc. Tệp docker-compose.yml chạy ứng dụng, compose.integration.yml chạy kiểm thử trong môi trường riêng. Dữ liệu đầu vào nằm trong backend/data, tài liệu và mô hình trong backend/storage.
+## Chạy lần đầu với Docker
 
-## Tài liệu
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0011) trước khi khởi động.
 
-- [Bảo mật và quản lý tài khoản](docs/account-security.md)
+Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
-- [Docker và môi trường phát triển](docs/docker.md) · [Cấu hình production](docs/production.md)
-
-- [Dashboard](docs/dashboard.md) · [Tài liệu](docs/documents.md) · [Gán nhãn và kiểm duyệt](docs/annotations.md)
-- [Tập dữ liệu](docs/datasets.md) · [Huấn luyện](docs/training.md) · [Triển khai](docs/deployment.md)
-- [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
-
-## Dùng lại database sau khi đổi tên
-
-Tên Compose mặc định là docclassify. Nếu đã chạy phiên bản cũ bằng Docker, dùng cùng tên dự án Compose trước đây để giữ liên kết với volume PostgreSQL. Ví dụ, thêm COMPOSE_PROJECT_NAME=doc-classifier vào .env nếu đó là tên dự án cũ. Kiểm tra bằng docker compose ls -a trước khi khởi động. Giữ nguyên thông tin kết nối và backend/storage.
-
-## Nâng cấp lên schema 0011
-
-Hệ thống chỉ có `user` và `admin`. Migration 0010 chuyển tài khoản `reviewer` cũ về `user`, giữ ID, mật khẩu, tài liệu và lịch sử duyệt. Không tự cấp quyền admin. Hạ về 0009 chỉ gỡ ràng buộc, không khôi phục vai trò cũ.
-
-Dừng backend cũ, sao lưu PostgreSQL và storage. Giữ nguyên .env, tên dự án Compose và volume. Dùng bản mã nguồn mới thay cho bản cũ để loại bỏ script cấp quyền đã ngừng sử dụng. Nếu dữ liệu có vai trò tùy chỉnh khác, hãy kiểm tra trước khi nâng cấp vì database chỉ chấp nhận hai vai trò trên.
-
-```bash
-docker compose up -d db
-docker compose build backend frontend
-docker compose run --rm backend alembic upgrade head
-docker compose run --rm backend alembic check
-docker compose run --rm backend alembic current
-docker compose up -d backend frontend
+```sh
+git clone https://github.com/phucdang03/DocClassifier.git
+cd DocClassifier
 ```
 
-Kết quả mong đợi là 0011 (head). Tải lại trang để cập nhật menu.
+Từ thư mục chứa `docker-compose.yml`, chạy lần lượt và dừng nếu một bước báo lỗi. Kiểm tra `docker version` có phần Server.
 
-## Chạy dự án
-
-```bash
+```sh
+docker version
+docker compose version
 python scripts/init_env.py
-docker compose up -d --build db backend frontend
+python scripts/check_docker.py
+docker compose up -d --build --wait --wait-timeout 300
+docker compose ps
+python scripts/check_docker.py --running
 ```
 
-- API + Swagger: http://localhost:8000/docs
-- Migration tự chạy khi backend khởi động (`alembic upgrade head`).
-- Dashboard tại http://localhost:5173. Xem [hướng dẫn sử dụng](docs/dashboard.md).
+Script tạo `.env` nếu chưa có. Giữ bí mật tệp này. Backend tự chạy migration khi khởi động. Cấu hình mặc định dành cho phát triển cục bộ.
 
-## Tạo tài khoản admin
+| Địa chỉ | Dùng để |
+|---|---|
+| [Dashboard](http://127.0.0.1:5173) | Đăng ký, đăng nhập và tải tài liệu |
+| [Swagger UI](http://127.0.0.1:8000/docs) | Xem và thử API |
+| [Health](http://127.0.0.1:8000/health) và [Ready](http://127.0.0.1:8000/ready) | Kiểm tra dịch vụ và trạng thái sẵn sàng |
 
-Đăng ký một tài khoản qua `/docs` (`POST /api/auth/register`), rồi:
+Khi gặp lỗi, chạy `docker compose logs --tail=100 backend frontend db` và xem [hướng dẫn Docker](docs/docker.md). Dùng `docker compose stop` để dừng mà vẫn giữ dữ liệu.
 
-```bash
-docker compose exec backend python -m app.scripts.make_admin email@example.com
-```
+## Thử phân loại một tài liệu
 
-Đăng nhập lại (hoặc dùng token cũ, role được đọc từ DB mỗi request) để quản lý label.
+1. Đăng ký hai tài khoản thử nghiệm. Giữ một tài khoản User để gán nhãn. Thay email bên dưới bằng email tài khoản còn lại để cấp quyền Admin trên máy phát triển.
+
+   ```sh
+   docker compose exec backend python -m app.scripts.make_admin email@example.com
+   ```
+
+2. Đăng nhập lại bằng Admin vì lệnh cấp quyền thu hồi phiên cũ. Trong **Bộ nhãn**, tạo bộ “Công việc” với hai nhãn “Hợp đồng” và “Nhân sự”.
+3. Đăng nhập bằng User, chọn đúng bộ nhãn, tải lên một tệp TXT mẫu và đợi trạng thái `extracted`. Mở tài liệu, chọn cả hai nhãn rồi nhấn **Lưu nhãn**. Tìm lại tệp theo tên để kiểm tra.
+4. Chọn **Gửi duyệt** nếu muốn thử kiểm duyệt độc lập. Bản gửi sẽ bị khóa chỉnh sửa. Admin khác người gán và người gửi mới có thể duyệt.
+
+**Thử AI.** Bộ nhãn mới chưa có mô hình hoạt động. Bạn có thể tiếp tục gán thủ công, dùng [mô hình DEMO tiếng Việt](docs/demo-vi.md) trong môi trường demo riêng hoặc [huấn luyện](docs/training.md) và [kích hoạt](docs/deployment.md) mô hình cho bộ đã chọn. Mô hình dự đoán trong danh mục đã học. Khi xác nhận hoặc sửa dự đoán và gửi phản hồi, hệ thống chuyển kết quả sang chờ duyệt.
 
 ## Phân quyền
 
@@ -81,6 +72,116 @@ docker compose exec backend python -m app.scripts.make_admin email@example.com
 
 Admin không thể duyệt hoặc trả lại bản do chính mình gửi hoặc gán nhãn. Nếu chỉ có một admin, hãy để user gán nhãn và gửi duyệt.
 
+## Kiến trúc và dữ liệu
+
+```mermaid
+flowchart LR
+    UI[React và Vite] --> API[FastAPI]
+    API --> DB[(PostgreSQL 16)]
+    API --> Storage[Tệp và mô hình]
+    API --> ML[TF-IDF và Logistic Regression]
+    ML --> UI2[Gợi ý theo bộ nhãn]
+    UI2 --> Feedback[Phản hồi]
+    Feedback --> Review[Admin duyệt]
+    Review --> Dataset[Phiên bản tập dữ liệu]
+    Dataset --> Train[Huấn luyện và kích hoạt]
+    Train --> ML
+```
+
+| Thư mục | Nội dung |
+|---|---|
+| [backend/app](backend/app/) | Python 3.12, FastAPI, SQLAlchemy, xử lý tài liệu và scikit-learn |
+| [backend/alembic](backend/alembic/) | Lịch sử schema PostgreSQL |
+| [frontend/src](frontend/src/) | React, Vite và Node.js 22 |
+| [scripts](scripts/) | Kiểm tra cấu hình, sao lưu, phục hồi và đóng gói |
+| [docs](docs/) | Hướng dẫn nghiệp vụ, triển khai và bàn giao |
+
+Tệp và mô hình nằm trong `backend/storage` khi chạy cấu hình phát triển. Sao lưu thư mục này cùng thời điểm với PostgreSQL. Git chỉ chuyển các tệp đã commit và push.
+
+## Tiếp nối giữa Codex Desktop và Cloud
+
+Đọc [AGENTS.md](AGENTS.md), [trạng thái hiện tại](docs/memory/CURRENT_STATUS.md), [nhật ký](docs/memory/SESSION_LOG.md) và [việc tiếp theo](docs/memory/NEXT_TASKS.md). Kiểm tra nhánh và thay đổi cục bộ trước khi cập nhật.
+
+```sh
+git status -sb
+git fetch origin
+git log -3 --oneline
+```
+
+Nếu đang ở `main` và thư mục làm việc sạch, chạy `git pull --ff-only origin main`. Nếu công việc chưa hợp nhất, chuyển sang đúng nhánh đã đẩy lên GitHub. Trước khi đổi máy, ghi lại kết quả kiểm thử và việc còn dở trong [docs/memory](docs/memory/), commit và push cùng thay đổi. Lịch sử chat, cơ sở dữ liệu và tệp tải lên cần được quản lý riêng.
+
+## Kế hoạch sau Sprint 10.8
+
+| Sprint đề xuất | Kết quả mong đợi |
+|---|---|
+| 11–12 | Cách ly tài liệu cá nhân, tách lưu nhãn khỏi đóng góp dữ liệu huấn luyện |
+| 13–14 | Tạo bộ nhãn riêng và khám phá nhãn khi chưa có mô hình |
+| 15–16 | Tìm kiếm toàn văn, thư mục, xem bản gốc và thùng rác |
+| 17–18 | Xử lý theo lô, OCR, thử tải và nghiệm thu máy chủ đích |
+
+Xem [đánh giá hiện trạng](docs/memory/REVIEW.md), [giới hạn đã biết](docs/memory/KNOWN_ISSUES.md) và [yêu cầu kèm ca kiểm thử](docs/memory/ROADMAP.md).
+
+## Kiểm thử
+
+Dùng môi trường Python 3.12 riêng đã kích hoạt và cơ sở dữ liệu thử. Từ thư mục gốc, chạy kiểm thử backend mặc định với SQLite.
+
+```sh
+cd backend
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m ruff check .
+cd ..
+```
+
+Giữ môi trường Python trên khi chạy Playwright vì bài thử tự khởi động backend riêng.
+
+```sh
+cd frontend
+npm ci
+npm run build
+npx playwright install chromium
+npm test
+cd ..
+```
+
+Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium và Docker staging. Xem [đánh giá tiếng Việt](docs/vietnamese.md) trước khi dùng mô hình trên tài liệu nghiệp vụ.
+
+## Tài liệu chuyên sâu
+
+- [Bảo mật và quản lý tài khoản](docs/account-security.md)
+- [Docker và môi trường phát triển](docs/docker.md) · [Cấu hình production](docs/production.md)
+- [Dashboard](docs/dashboard.md) · [Tài liệu](docs/documents.md) · [Gán nhãn và kiểm duyệt](docs/annotations.md)
+- [Tập dữ liệu](docs/datasets.md) · [Huấn luyện](docs/training.md) · [Triển khai](docs/deployment.md)
+- [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
+- [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
+
+## Nâng cấp lên schema 0011
+
+> [!WARNING]
+> Kiểm tra nguồn database trước khi chạy lệnh. Migration GitHub `0007` tạo bảng `deployment_events`. Bản ZIP Cloud cũ có migration cùng số nhưng cấu trúc khác. Nếu đã chạy bản ZIP đó, hãy đối chiếu schema trên bản sao và lập phương án chuyển đổi riêng trước khi nâng cấp. Không dùng `alembic stamp` để bỏ qua khác biệt.
+
+Tên Compose mặc định là docclassify. Nếu đã chạy phiên bản cũ bằng Docker, dùng cùng tên dự án Compose trước đây để giữ liên kết với volume PostgreSQL. Ví dụ, thêm COMPOSE_PROJECT_NAME=doc-classifier vào .env nếu đó là tên dự án cũ. Kiểm tra bằng docker compose ls -a trước khi khởi động. Giữ nguyên thông tin kết nối và backend/storage.
+
+Hệ thống chỉ có `user` và `admin`. Migration 0010 chuyển tài khoản `reviewer` cũ về `user`, giữ ID, mật khẩu, tài liệu và lịch sử duyệt. Không tự cấp quyền admin. Hạ về 0009 chỉ gỡ ràng buộc, không khôi phục vai trò cũ.
+
+Dừng backend cũ, sao lưu PostgreSQL và storage. Giữ nguyên .env, tên dự án Compose và volume. Dùng bản mã nguồn mới thay cho bản cũ để loại bỏ script cấp quyền đã ngừng sử dụng. Nếu dữ liệu có vai trò tùy chỉnh khác, hãy kiểm tra trước khi nâng cấp vì database chỉ chấp nhận hai vai trò trên.
+
+```bash
+docker compose up -d db
+docker compose build backend frontend
+docker compose run --rm backend alembic upgrade head
+docker compose run --rm backend alembic check
+docker compose run --rm backend alembic current
+docker compose up -d backend frontend
+```
+
+Kết quả mong đợi là 0011 (head). Các phiên trước 0011 cần đăng nhập lại.
+
+## Tra cứu kỹ thuật
+
+<details>
+<summary>API tài liệu, nhãn và kiểm duyệt</summary>
+
 ## Upload và trích xuất text
 
 | Endpoint | Mô tả |
@@ -93,12 +194,12 @@ Admin không thể duyệt hoặc trả lại bản do chính mình gửi hoặc
 | `DELETE /api/documents/{id}` | Xóa tài liệu và file |
 
 ```bash
-curl -X POST http://localhost:8000/api/documents \
+curl -X POST http://127.0.0.1:8000/api/documents \
   -H "Authorization: Bearer $TOKEN" -F "file=@sach.pdf"
 ```
 
 - Tác vụ quá hạn chuyển sang `failed` khi khởi động và khi quét mỗi phút. Đặt `EXTRACTION_TIMEOUT_SECONDS` theo thời gian xử lý thực tế, mặc định 1800. Chủ tài liệu hoặc admin yêu cầu thử lại qua API.
-- Trích xuất chạy nền (FastAPI `BackgroundTasks`), client gọi `GET /documents/{id}` để theo dõi.
+- Trích xuất chạy nền (FastAPI `BackgroundTasks`), client gọi `GET /api/documents/{id}` để theo dõi.
 - Người dùng chỉ thấy tài liệu của mình; `admin` thấy tất cả.
 - Giới hạn cấu hình qua `.env`: `MAX_UPLOAD_BYTES` (mặc định 10 MB), `MAX_PDF_PAGES` (300), `MAX_TEXT_CHARS` (2 triệu).
 - PDF scan/ảnh chưa có text sẽ báo `failed` với gợi ý cần OCR (OCR để giai đoạn sau).
@@ -129,6 +230,11 @@ Quy tắc:
 - Xóa label đang được dùng trả 409; muốn xóa kèm toàn bộ nhãn đã gán phải thêm `?force=true`.
   Nên tắt label thay vì xóa để không mất dữ liệu huấn luyện.
 - Chỉ tài liệu `extracted` mới được tính trong thống kê (vì chỉ chúng có text để huấn luyện).
+
+</details>
+
+<details>
+<summary>Nhập dữ liệu mẫu CMU và giấy phép</summary>
 
 ## Dataset mẫu: CMU Movie Summary Corpus
 
@@ -171,6 +277,11 @@ Lưu ý:
 - Các thẻ như `Black-and-white`, `Short Film`, `World cinema` mô tả hình thức chứ không phải nội dung nên
   không nằm trong danh sách mặc định.
 
+</details>
+
+<details>
+<summary>Tạo migration khi phát triển</summary>
+
 ## Migration (Alembic)
 
 ```bash
@@ -183,35 +294,4 @@ docker compose exec backend alembic check     # báo nếu model còn lệch v�
 
 Model mới phải được import trong `app/models/__init__.py` thì Alembic mới thấy.
 
-## Test
-
-```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-pytest
-```
-
-Test mặc định dùng SQLite trong bộ nhớ. Xem [cách kiểm thử với PostgreSQL](docs/annotations.md).
-
-## Cấu trúc
-
-- `backend/app/api/routes/` — endpoint (auth, labels)
-- `backend/app/models/` — SQLAlchemy models
-- `backend/app/schemas/` — Pydantic (validation, response)
-- `backend/app/ml/` — TF-IDF, huấn luyện và đánh giá mô hình đa nhãn
-- `docs/schema.legacy.sql` — thiết kế cũ, không chạy; Alembic là nguồn schema chính thức.
-
-Xem [ghi chú thay đổi cơ sở dữ liệu](docs/database-refactor.md) để đối chiếu migration 0004.
-
-## Sprint 10.3
-
-[Triển khai máy chủ, HTTPS, sao lưu và giám sát](docs/server.md)
-
-## Sprint 10.4
-
-[Mô hình DEMO tiếng Việt và cách thử phân loại](docs/demo-vi.md)
-
-## Sprint 10.5
-
-[Sao lưu, khôi phục, giám sát và đo tải cục bộ](docs/operations.md)
+</details>
