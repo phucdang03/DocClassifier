@@ -1,5 +1,11 @@
 # Nhật ký bàn giao
 
+## Sprint 13 • Cloud • sprint/13-personal-sets
+
+Cơ sở main c7e1dde sau PR #5. R13.1–3 cập nhật backend/app, Alembic 0014, backend/tests, frontend/src và tests, scripts, README, CHANGELOG và tài liệu. Giữ bộ cũ là bộ chung. Tách quyền tạo, đọc, sửa và gán nhãn. Chặn dùng bộ riêng cho huấn luyện chung.
+
+Trên môi trường thử riêng, python -m pytest -q đạt 186 trên SQLite và 186 trên PostgreSQL 16. python -m pytest -q tests/verify_postgres.py đạt 4, gồm chặn downgrade có dữ liệu riêng. Bổ sung hai xác nhận TC13.3 rồi chạy lại test_personal_sets.py trên SQLite đạt 2. Ruff check và format đạt. python -m unittest discover -s scripts đạt 19. npm ci, npm run build và npm test với Chromium hệ thống trên bản build đạt 7. Liên kết nội bộ và git diff --check đạt. Chưa thử Docker staging hay DB thực. Kiểm tra CI, thử nâng bản sao trước khi phát hành. Tiếp tục TC14.1 sau khi gộp.
+
 ## Sprint 12 • Cloud • sprint/12-personal-labels
 Cơ sở main 5f8f49a sau PR #4. R12.1–3 cập nhật backend/app, Alembic 0013, backend/tests, frontend/src, frontend/tests, scripts, README, CHANGELOG và docs/privacy.md. Phản hồi AI lưu riêng, có thể sửa trong khi duyệt bản chia sẻ. Rút quyền theo tài liệu và bộ nhãn. Giữ lịch sử, chặn dữ liệu và mô hình chịu ảnh hưởng.
 

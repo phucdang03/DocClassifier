@@ -18,15 +18,13 @@ from tests.conftest import postgres_schema
 def test_upgrade_rollback_and_claim(storage_dir):
     with postgres_schema(os.environ["TEST_POSTGRES_URL"]) as engine:
 
-        def alembic(*args, fail=False):
+        def alembic(*args, fail=None):
             env = dict(os.environ, DATABASE_URL=engine.url.render_as_string(hide_password=False))
             run = subprocess.run(
                 [sys.executable, "-m", "alembic", *args], capture_output=True, text=True, env=env
             )
             if fail:
-                assert run.returncode and "fk_dataset_item_labels_label_id_scope" in run.stderr, (
-                    run.stderr
-                )
+                assert run.returncode and fail in run.stderr, run.stderr
             else:
                 assert run.returncode == 0, run.stderr
 
@@ -50,7 +48,7 @@ def test_upgrade_rollback_and_claim(storage_dir):
         VALUES(2,1,1,'test','sample','1','{}','{}');
         INSERT INTO model_version_labels(model_version_id,label_id,class_index,threshold) VALUES (1,2,0,0.5);
         """)
-        alembic("upgrade", "head", fail=True)
+        alembic("upgrade", "head", fail="fk_dataset_item_labels_label_id_scope")
         assert sql("SELECT version_num FROM alembic_version") == [("0004",)]
         assert sql("SELECT label_id FROM dataset_item_labels") == [(1,)]
         sql("UPDATE dataset_item_labels SET label_id=2 WHERE item_id=1")
@@ -76,7 +74,7 @@ def test_upgrade_rollback_and_claim(storage_dir):
         before = [sql(query) for query in checks]
         alembic("upgrade", "head")
         alembic("check")
-        assert sql("SELECT version_num FROM alembic_version") == [("0013",)]
+        assert sql("SELECT version_num FROM alembic_version") == [("0014",)]
         assert source.read_bytes() == b"sample"
         assert [sql(query) for query in checks] == before
         assert sql("SELECT shared_text_sha256 FROM annotation_events") == [(None,), (None,)]
@@ -111,6 +109,10 @@ def test_upgrade_rollback_and_claim(storage_dir):
         alembic("downgrade", "0004")
         assert sql("SELECT name_snapshot FROM dataset_item_labels") == [("Drama",)]
         alembic("upgrade", "head")
+        assert sql("SELECT count(*) FROM label_sets WHERE owner_id IS NOT NULL") == [(0,)]
+        sql("INSERT INTO label_sets(name, owner_id) VALUES ('Movies', 1)")
+        alembic("downgrade", "0013", fail="Private sets exist")
+        assert sql("SELECT owner_id FROM label_sets WHERE owner_id IS NOT NULL") == [(1,)]
         factory = sessionmaker(engine)
         with factory() as db:
             assert recover_expired(db) == 1

@@ -2,9 +2,13 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.services.taxonomy import clean
+
 
 def _clean_name(value: str) -> str:
-    value = " ".join(value.split())  # bỏ khoảng trắng thừa
+    value = clean(value)  # bỏ khoảng trắng thừa
+    if len(value) > 100:
+        raise ValueError("Tên quá dài")
     if not value:
         raise ValueError("Tên label không được để trống")
     return value

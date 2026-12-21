@@ -3,18 +3,20 @@
 [![DocClassifier CI](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml)
 [Hướng dẫn sử dụng](docs/dashboard.md) · [Kế hoạch phát triển](docs/memory/ROADMAP.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
-DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Admin quản lý danh mục nhãn, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
+DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 12 · Alembic 0013 · Đang chuẩn bị v1.0.0**
+**Sprint 13 · Alembic 0014 · Đang chuẩn bị v1.0.0**
 
 > [!IMPORTANT]
+**Thử bộ riêng** · Mở **Bộ nhãn → Tạo bộ nhãn**, đặt tên “Công việc” rồi chọn **Thêm nhãn** để tạo “Hợp đồng”. Kiểm tra dòng “Công việc · Cá nhân” ở đầu trang. Chỉ bạn thấy bộ này. Có thể đổi tên, ẩn và khôi phục nhãn. Bộ cá nhân hiện hỗ trợ gán thủ công.
+
 > **Lưu nhãn** và **Lưu nhãn vào kho riêng** đều có hiệu lực ngay. Bạn có thể sửa nhãn mà không cần Admin duyệt. Chỉ chọn **Chia sẻ để huấn luyện** nếu bạn đồng ý cho Admin đọc văn bản và nhãn của bản gửi.
 
 ![Dashboard DocClassifier](docs/dashboard.png)
 
 ## Chạy lần đầu với Docker
 
-Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0013) trước khi khởi động.
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0014) trước khi khởi động.
 
 Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
@@ -53,7 +55,7 @@ Khi gặp lỗi, chạy `docker compose logs --tail=100 backend frontend db` và
    docker compose exec backend python -m app.scripts.make_admin email@example.com
    ```
 
-2. Đăng nhập lại bằng Admin vì lệnh cấp quyền thu hồi phiên cũ. Trong **Bộ nhãn**, tạo bộ “Công việc” với hai nhãn “Hợp đồng” và “Nhân sự”.
+2. Đăng nhập lại bằng Admin vì lệnh cấp quyền thu hồi phiên cũ. Trong **Bộ nhãn**, chọn phạm vi **Chung** khi tạo bộ “Công việc” với hai nhãn “Hợp đồng” và “Nhân sự”.
 3. Đăng nhập bằng User, chọn đúng bộ nhãn, tải lên một tệp TXT mẫu và đợi trạng thái `extracted`. Mở tài liệu, chọn cả hai nhãn rồi nhấn **Lưu nhãn**. Tìm lại tệp theo tên để kiểm tra.
 4. Nếu có quyền chia sẻ, chọn **Chia sẻ để huấn luyện** rồi **Đồng ý và gửi duyệt**. Bạn có thể sửa nhãn cá nhân trong lúc chờ. Bản gửi vẫn giữ các nhãn đã xác nhận.
 5. Đăng nhập bằng Admin, chọn cùng bộ nhãn rồi mở **Gán nhãn & duyệt → Bản gửi huấn luyện → Xem để duyệt**. Chọn **Phê duyệt** hoặc ghi lý do và chọn **Trả lại**. Chủ kho có thể xem quyết định trong lịch sử tài liệu.
@@ -160,14 +162,16 @@ Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
 - [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
 
-## Nâng cấp lên schema 0013
+## Nâng cấp lên schema 0014
 
 > [!WARNING]
 > Kiểm tra nguồn database trước khi chạy lệnh. Migration GitHub `0007` tạo bảng `deployment_events`. Bản ZIP Cloud cũ có migration cùng số nhưng cấu trúc khác. Nếu đã chạy bản ZIP đó, hãy đối chiếu schema trên bản sao và lập phương án chuyển đổi riêng trước khi nâng cấp. Không dùng `alembic stamp` để bỏ qua khác biệt.
 
 Tên Compose mặc định là docclassify. Nếu đã chạy phiên bản cũ bằng Docker, dùng cùng tên dự án Compose trước đây để giữ liên kết với volume PostgreSQL. Ví dụ, thêm COMPOSE_PROJECT_NAME=doc-classifier vào .env nếu đó là tên dự án cũ. Kiểm tra bằng docker compose ls -a trước khi khởi động. Giữ nguyên thông tin kết nối và backend/storage.
 
-**Khi nâng lên 0013**, sao lưu cả database và storage rồi thử trên bản sao. Hệ thống giữ lịch sử, bản gửi có phép và trạng thái duyệt từ 0012. Dataset trước 0012 chưa xác minh vẫn bị cách ly. Đọc [quy trình nâng cấp và rút quyền](docs/privacy.md) trước khi triển khai.
+**Khi nâng lên 0014**, giữ toàn bộ bộ nhãn hiện có ở phạm vi chung. Nếu đã tạo bộ riêng, migration sẽ từ chối hạ xuống 0013 để tránh lộ dữ liệu. Không chạy backend cũ trên schema mới.
+
+**Khi nâng qua 0013**, sao lưu cả database và storage rồi thử trên bản sao. Hệ thống giữ lịch sử, bản gửi có phép và trạng thái duyệt từ 0012. Dataset trước 0012 chưa xác minh vẫn bị cách ly. Đọc [quy trình nâng cấp và rút quyền](docs/privacy.md) trước khi triển khai.
 
 Hệ thống chỉ có `user` và `admin`. Migration 0010 chuyển tài khoản `reviewer` cũ về `user`, giữ ID, mật khẩu, tài liệu và lịch sử duyệt. Không tự cấp quyền admin. Hạ về 0009 chỉ gỡ ràng buộc, không khôi phục vai trò cũ.
 
@@ -182,7 +186,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0013 (head). Các phiên trước 0011 cần đăng nhập lại.
+Kết quả mong đợi là 0014 (head). Các phiên trước 0011 cần đăng nhập lại.
 
 ## Tra cứu kỹ thuật
 

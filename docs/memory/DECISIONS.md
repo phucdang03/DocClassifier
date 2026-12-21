@@ -1,4 +1,7 @@
 # Quyết định
+
+- S13 dùng owner_id trống cho bộ chung. Bộ riêng chỉ chủ sở hữu quản lý, ẩn thay vì xóa. Tách tên theo chủ và bộ. Không hạ 0014 khi có bộ riêng.
+
 - Giữ tên DocClassifier theo GitHub. Sau 0010 chỉ có user và admin. Guest là trạng thái chưa đăng nhập.
 - Dùng chuỗi Alembic của GitHub. 0007 tạo deployment_events. ZIP Cloud cũ dùng cùng mã cho cấu trúc khác. Không dùng stamp để giả lập nâng cấp.
 - S11 giới hạn mọi kho theo owner_id. Admin duyệt trên /api/reviews và chỉ nhận văn bản, nhãn, mã và revision đã chia sẻ. Chủ kho được mở lại bản khóa.

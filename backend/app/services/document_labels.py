@@ -10,6 +10,7 @@ from app.models.document_label import DocumentLabel
 from app.models.label import Label
 from app.models.user import User
 from app.services import annotations
+from app.services.taxonomy import accessible_ids
 
 
 def list_document_labels(
@@ -63,7 +64,7 @@ def set_document_labels(
             label.id: label
             for label in db.scalars(
                 select(Label)
-                .where(Label.id.in_(wanted))
+                .where(Label.id.in_(wanted), Label.label_set_id.in_(accessible_ids(user)))
                 .order_by(Label.id)
                 .with_for_update(read=True)
             )

@@ -399,7 +399,7 @@ function Reviews() {
 }
 
 export function Queue() {
-  const { sid, admin } = useApp(),
+  const { sid, admin, personal } = useApp(),
     [status, filter] = useState(location.hash.split("/")[1] || ""),
     [page, set] = useState(0);
   const [data, loading] = useData(
@@ -415,7 +415,7 @@ export function Queue() {
         title="Gán nhãn & duyệt"
         sub="Lọc và gán nhãn cho tài liệu trong kho riêng của bạn."
       />
-      {admin && <Reviews />}
+      {admin && !personal && <Reviews />}
       <section className="card">
         {admin && <h2>Kho của tôi</h2>}
         <div className="tabs">
@@ -456,21 +456,29 @@ export function Queue() {
   );
 }
 export function Labels() {
-  const { sid, admin, run } = useApp(),
+  const { sid, admin, personal, run } = useApp(),
+    canEdit = personal || admin,
     [edit, open] = useState(null),
     [data, loading] = useData("/labels?label_set_id=" + sid);
   return (
     <>
-      <Title title="Bộ nhãn" sub="Chuyển bộ nhãn bằng danh sách ở đầu trang.">
-        {admin && (
-          <div className="actions">
-            <button onClick={() => open({ set: true })}>Tạo bộ nhãn</button>
+      <Title
+        title="Bộ nhãn"
+        sub={
+          personal
+            ? "Bộ cá nhân · Chỉ bạn nhìn thấy và chỉnh sửa. Gán nhãn thủ công, không chia sẻ huấn luyện."
+            : "Bộ chung · Admin quản lý nhãn. Bạn có thể tạo bộ cá nhân riêng."
+        }
+      >
+        <div className="actions">
+          <button onClick={() => open({ set: true })}>Tạo bộ nhãn</button>
+          {canEdit && (
             <button className="primary" onClick={() => open({})}>
               <Plus />
               Thêm nhãn
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </Title>
       <section className="card">
         {!data ? (
@@ -485,20 +493,38 @@ export function Labels() {
                 <p>{l.description}</p>
               </div>
               <Badge value={l.is_active ? "active" : "archived"} />
-              {admin && (
+              {canEdit && (
                 <>
                   <button aria-label="Sửa" onClick={() => open(l)}>
                     <Pencil />
                   </button>
                   <button
-                    aria-label="Xóa"
                     onClick={() =>
-                      confirm("Xóa nhãn " + l.name + "?") &&
-                      run(() => api("/labels/" + l.id, "DELETE"), "Đã xóa nhãn")
+                      run(
+                        () =>
+                          api("/labels/" + l.id, "PATCH", {
+                            is_active: !l.is_active,
+                          }),
+                        l.is_active ? "Đã ẩn nhãn" : "Đã khôi phục nhãn",
+                      )
                     }
                   >
-                    <Trash2 />
+                    {l.is_active ? "Ẩn nhãn" : "Khôi phục"}
                   </button>
+                  {admin && !personal && (
+                    <button
+                      aria-label="Xóa"
+                      onClick={() =>
+                        confirm("Xóa nhãn " + l.name + "?") &&
+                        run(
+                          () => api("/labels/" + l.id, "DELETE"),
+                          "Đã xóa nhãn",
+                        )
+                      }
+                    >
+                      <Trash2 />
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -518,7 +544,10 @@ export function Labels() {
                   description: v.description,
                 };
                 if (edit.set) {
-                  const s = await post("/label-sets", values);
+                  const s = await post("/label-sets", {
+                    ...values,
+                    scope: v.scope || "personal",
+                  });
                   sessionStorage.setItem("sid", s.id);
                   location.reload();
                 } else {
@@ -541,6 +570,18 @@ export function Labels() {
               required={false}
               defaultValue={edit.description}
             />
+            {edit.set &&
+              (admin ? (
+                <label>
+                  Phạm vi
+                  <select name="scope">
+                    <option value="personal">Cá nhân</option>
+                    <option value="shared">Chung</option>
+                  </select>
+                </label>
+              ) : (
+                <p>Bộ cá nhân chỉ hiển thị với bạn.</p>
+              ))}
             {!edit.set && (
               <Check name="enabled" defaultChecked={edit.is_active ?? true}>
                 Cho phép gán nhãn

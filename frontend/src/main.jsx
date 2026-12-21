@@ -226,8 +226,11 @@ function Shell() {
   const [me, sets] = data,
     admin = me.role === "admin",
     set = sets.find((s) => s.id === sid) || sets[0];
+  const personal = set.scope === "personal";
   const allowed = Object.keys(pages).filter(
-    (k) => admin || !["datasets", "models", "users"].includes(k),
+    (k) =>
+      (!personal || !["preview", "datasets", "models"].includes(k)) &&
+      (admin || !["datasets", "models", "users"].includes(k)),
   );
   const [key, id] = route.split("/"),
     active =
@@ -274,6 +277,7 @@ function Shell() {
 
         admin,
         sid: set.id,
+        personal,
         sets,
         run,
         reload,
@@ -363,7 +367,7 @@ function Shell() {
               >
                 {sets.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name}
+                    {s.name} · {s.scope === "personal" ? "Cá nhân" : "Chung"}
                   </option>
                 ))}
               </select>

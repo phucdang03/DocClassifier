@@ -14,7 +14,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend
 ```
 
-Kết quả mong đợi là 0013 (head). Migration 0008 tạo bảng predictions. Hạ xuống 0007 sẽ xóa toàn bộ lịch sử dự đoán. Các mô hình và nhãn kiểm duyệt hiện tại được giữ nguyên.
+Kết quả mong đợi là 0014 (head). Migration 0008 tạo bảng predictions. Hạ xuống 0007 sẽ xóa toàn bộ lịch sử dự đoán. Các mô hình và nhãn kiểm duyệt hiện tại được giữ nguyên.
 
 ## Thử bằng Swagger
 

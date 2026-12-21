@@ -6,18 +6,20 @@ from app.api.deps import CurrentUser, DbSession, require_role
 from app.models.document import Document
 from app.models.document_label import DocumentLabel
 from app.models.label import Label
-from app.models.label_set import LabelSet
 from app.schemas.label import LabelCreate, LabelOut, LabelStat, LabelStats, LabelUpdate
 from app.services import annotations
+from app.services.taxonomy import accessible_ids, ensure_unique, require_set
 
 router = APIRouter(prefix="/labels", tags=["labels"])
 
-# Ai cũng đọc được (khi đã đăng nhập); chỉ admin mới được sửa label.
+
 ManageLabels = Depends(require_role("admin"))
 
 
-def _get_or_404(db: DbSession, label_id: int) -> Label:
-    label = db.get(Label, label_id)
+def _get_or_404(db: DbSession, label_id: int, user) -> Label:
+    label = db.scalar(
+        select(Label).where(Label.id == label_id, Label.label_set_id.in_(accessible_ids(user)))
+    )
     if label is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy label")
     return label
@@ -26,21 +28,19 @@ def _get_or_404(db: DbSession, label_id: int) -> Label:
 def _ensure_name_free(
     db: DbSession, name: str, exclude_id: int | None = None, label_set_id: int = 1
 ) -> None:
-    query = select(Label.id).where(
-        func.lower(Label.name) == name.lower(), Label.label_set_id == label_set_id
-    )
+    query = select(Label.name).where(Label.label_set_id == label_set_id)
     if exclude_id is not None:
         query = query.where(Label.id != exclude_id)
-    if db.scalar(query) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Tên label đã tồn tại")
+    ensure_unique(db, query, name)
 
 
 @router.get("", response_model=list[LabelOut])
 def list_labels(
-    db: DbSession, _: CurrentUser, active_only: bool = False, label_set_id: int | None = None
+    db: DbSession, user: CurrentUser, active_only: bool = False, label_set_id: int | None = None
 ):
-    query = select(Label).order_by(Label.name)
+    query = select(Label).where(Label.label_set_id.in_(accessible_ids(user))).order_by(Label.name)
     if label_set_id is not None:
+        require_set(db, label_set_id, user)
         query = query.where(Label.label_set_id == label_set_id)
     if active_only:
         query = query.where(Label.is_active)
@@ -51,8 +51,8 @@ def list_labels(
 def label_stats(db: DbSession, user: CurrentUser, label_set_id: int | None = None):
     """Thống kê nhãn trong kho cá nhân.
     (Khai báo trước "/{label_id}" để "stats" không bị hiểu là một id.)"""
-    if label_set_id is not None and db.get(LabelSet, label_set_id) is None:
-        raise HTTPException(404, "Không tìm thấy bộ nhãn")
+    if label_set_id is not None:
+        require_set(db, label_set_id, user)
     extracted = and_(Document.status == "extracted", Document.owner_id == user.id)
     assigned = select(DocumentLabel.document_id)
     counts = (
@@ -62,6 +62,7 @@ def label_stats(db: DbSession, user: CurrentUser, label_set_id: int | None = Non
             Document,
             and_(Document.id == DocumentLabel.document_id, extracted),
         )
+        .where(Label.label_set_id.in_(accessible_ids(user)))
         .group_by(Label.id)
         .order_by(Label.name, Label.id)
     )
@@ -87,19 +88,17 @@ def label_stats(db: DbSession, user: CurrentUser, label_set_id: int | None = Non
 
 
 @router.get("/{label_id}", response_model=LabelOut)
-def get_label(label_id: int, db: DbSession, _: CurrentUser):
-    return _get_or_404(db, label_id)
+def get_label(label_id: int, db: DbSession, user: CurrentUser):
+    return _get_or_404(db, label_id, user)
 
 
 @router.post(
     "",
     response_model=LabelOut,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[ManageLabels],
 )
-def create_label(data: LabelCreate, db: DbSession):
-    if db.get(LabelSet, data.label_set_id) is None:
-        raise HTTPException(404, "Label set not found")
+def create_label(data: LabelCreate, db: DbSession, user: CurrentUser):
+    require_set(db, data.label_set_id, user, write=True)
     _ensure_name_free(db, data.name, label_set_id=data.label_set_id)
     label = Label(**data.model_dump())
     db.add(label)
@@ -142,9 +141,16 @@ def _record_taxonomy_change(db, label, ids, user, action):
         annotations.draft(db, doc_id, label.label_set_id, user.id, labels, action)
 
 
-@router.patch("/{label_id}", response_model=LabelOut, dependencies=[ManageLabels])
+@router.patch("/{label_id}", response_model=LabelOut)
 def update_label(label_id: int, data: LabelUpdate, db: DbSession, user: CurrentUser):
-    label = db.scalar(select(Label).where(Label.id == label_id).with_for_update())
+    sid = _get_or_404(db, label_id, user).label_set_id
+    require_set(db, sid, user, write=True)
+    label = db.scalar(
+        select(Label)
+        .where(Label.id == label_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     if label is None:
         raise HTTPException(404, "Không tìm thấy label")
     changes = data.model_dump(exclude_unset=True)
@@ -180,7 +186,14 @@ def update_label(label_id: int, data: LabelUpdate, db: DbSession, user: CurrentU
 def delete_label(label_id: int, db: DbSession, user: CurrentUser, force: bool = False):
     if force and user.role != "admin":
         raise HTTPException(403, "Chỉ admin được xóa nhãn với force=true")
-    label = db.scalar(select(Label).where(Label.id == label_id).with_for_update())
+    sid = _get_or_404(db, label_id, user).label_set_id
+    require_set(db, sid, user, write=True)
+    label = db.scalar(
+        select(Label)
+        .where(Label.id == label_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     if label is None:
         raise HTTPException(404, "Không tìm thấy label")
     affected = _lock_affected_documents(db, label_id, user)

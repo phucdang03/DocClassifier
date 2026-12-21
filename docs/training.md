@@ -1,6 +1,6 @@
 # Huấn luyện mô hình đa nhãn
 
-Schema 0013 chỉ cho phép huấn luyện từ [nguồn đã xác minh](privacy.md). Nếu đã hoàn thành [bước 3](datasets.md), giữ nguyên database và thư mục storage. Từ thư mục gốc, chạy lệnh sau để cài các thư viện ML mới trong image.
+Schema 0014 chỉ cho phép huấn luyện từ [nguồn đã xác minh](privacy.md). Nếu đã hoàn thành [bước 3](datasets.md), giữ nguyên database và thư mục storage. Từ thư mục gốc, chạy lệnh sau để cài các thư viện ML mới trong image.
 
 ```bash
 docker compose up -d --build backend

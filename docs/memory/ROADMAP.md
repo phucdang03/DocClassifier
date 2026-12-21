@@ -48,7 +48,7 @@ TC12.3 • Tạo phiên bản dữ liệu trước, sau khi đồng ý và sau k
 
 ## S13 • Bộ nhãn riêng • P0
 
-Cần S12. Dự kiến dùng PostgreSQL và React.
+Đã triển khai trên sprint/13-personal-sets với schema 0014. Xem [quyền và kiểm thử](../privacy.md). Các mô tả vấn đề dưới đây ghi nhận trạng thái trước S13.
 
 ### R13.1 • Tạo bộ và nhãn
 

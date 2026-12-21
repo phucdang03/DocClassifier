@@ -2,6 +2,8 @@
 
 ## 1.0.0 — Đang chuẩn bị
 
+Sprint 13 (R13.1–3) bổ sung bộ nhãn theo tài khoản, kiểm tra tên trùng, đổi tên, ẩn và khôi phục nhãn. Bộ cá nhân tách khỏi danh mục và huấn luyện chung. Nâng lên 0014 theo [hướng dẫn](docs/privacy.md).
+
 Chưa gắn tag hay công bố bản phát hành. Phiên bản trong package.json là phiên bản gói frontend.
 
 ### Sprint 12 • Nhãn cá nhân và đồng ý huấn luyện

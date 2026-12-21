@@ -116,7 +116,9 @@ def initialize(bind, path):
             bind.begin() as conn,
             Session(bind=conn, expire_on_commit=False, join_transaction_mode="rollback_only") as db,
         ):
-            group = db.scalar(select(LabelSet).where(LabelSet.name == NAME))
+            group = db.scalar(
+                select(LabelSet).where(LabelSet.name == NAME, LabelSet.owner_id.is_(None))
+            )
             created = group is None
             if created:
                 group = LabelSet(name=NAME, description=NOTICE)

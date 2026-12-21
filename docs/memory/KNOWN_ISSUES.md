@@ -1,4 +1,7 @@
 # Điểm cần theo dõi
+
+- S13 chỉ hỗ trợ gán thủ công trong bộ riêng. Không chạy backend trước S13 với dữ liệu 0014 vì mã cũ không lọc chủ bộ nhãn.
+
 - Sau nâng cấp 0012, mô hình cũ có thể vẫn mang trạng thái active nhưng không phục vụ dự đoán do nguồn chưa được xác minh. Cần chuẩn bị mô hình mới theo docs/privacy.md.
 - Việc duyệt cho phép đọc toàn văn bản gửi, kể cả thông tin định danh trong văn bản. Chưa tự che nội dung nhạy cảm.
 - R12.3 • Chưa đặt thời hạn xóa tự động. Rút quyền chặn sử dụng trong ứng dụng, giữ dữ liệu để đối chiếu và không thu hồi được bản đã xuất ra ngoài. Khi phục hồi từ bản sao cũ, cần đối chiếu các lần rút quyền sau mốc sao lưu.

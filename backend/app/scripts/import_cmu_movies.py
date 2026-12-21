@@ -304,7 +304,8 @@ def import_movies(
             raise DatasetImportError(
                 f"Không có người dùng '{owner_email}'. Đăng ký tài khoản trước (POST /api/auth/register)."
             )
-        if db.get(LabelSet, label_set_id) is None:
+        group = db.get(LabelSet, label_set_id)
+        if not group or group.owner_id not in (None, owner.id):
             raise DatasetImportError(f"Không tìm thấy bộ nhãn {label_set_id}")
         label_ids = _get_or_create_labels(db, genre_map, label_set_id)
         known = set(db.scalars(select(Document.content_hash).where(Document.owner_id == owner.id)))
