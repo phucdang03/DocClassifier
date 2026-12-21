@@ -208,3 +208,33 @@ test("R13.1–2 Người dùng quản lý bộ cá nhân", async ({ page }) => {
   await button("Khôi phục").click();
   await expect(button("Ẩn nhãn")).toBeVisible();
 });
+
+test("TC14 Khám phá, bỏ qua và chỉ lưu cụm từ đã sửa", async ({ page }) => {
+  await login(page, "user");
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Tải tài liệu");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "thue-nha.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "HỢP ĐỒNG THUÊ NHÀ\nThời hạn thuê là một năm. Tiền đặt cọc được thanh toán.",
+    ),
+  });
+  await click("Tải lên");
+  await expect(page.getByText("Nội dung trích xuất")).toBeVisible({
+    timeout: 15000,
+  });
+  await click("Khám phá");
+  await click("Bỏ qua tất cả");
+  await click("Khám phá");
+  await page
+    .getByRole("checkbox", { name: "HỢP ĐỒNG THUÊ NHÀ", exact: true })
+    .check();
+  await page.getByLabel("Tên nhãn 1", { exact: true }).fill("Thuê căn hộ");
+  await page.getByLabel("Tên bộ cá nhân mới").fill("Bất động sản");
+  await click("Tạo bộ và lưu nhãn (1)");
+  await expect(page.locator(".choices input:checked")).toHaveCount(1);
+  await expect(page.locator(".choices")).toContainText("Thuê căn hộ");
+  await expect(page.locator(".choices input")).toHaveCount(1);
+});

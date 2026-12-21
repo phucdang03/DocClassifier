@@ -1130,3 +1130,36 @@ nav {
   flex: 1;
   min-width: 145px;
 }
+
+.discovery {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.discovery p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 4px 0;
+  color: var(--muted);
+}
+.discovery .row {
+  flex-wrap: wrap;
+}
+.discovery button {
+  justify-self: start;
+  white-space: normal;
+}
+.discovery .suggestion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.discovery input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+}

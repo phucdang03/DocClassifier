@@ -1,12 +1,14 @@
 from fastapi import APIRouter
 
 from app.api.deps import CurrentUser, DbSession
+from app.api.routes import discovery
 from app.schemas.document_label import DocumentLabelOut, DocumentLabelsUpdate
 from app.services import document_labels as labels_service
 from app.services import documents as documents_service
 from app.services.taxonomy import require_set
 
 router = APIRouter(prefix="/documents", tags=["document labels"])
+router.include_router(discovery.router)
 
 
 @router.get("/{document_id}/labels", response_model=list[DocumentLabelOut])

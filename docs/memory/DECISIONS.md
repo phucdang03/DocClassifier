@@ -1,5 +1,7 @@
 # Quyết định
 
+- S14 dùng TF-IDF cục bộ với nhãn đang bật và trích cụm từ theo quy tắc. E5 chỉ dùng trong [thử nghiệm](../discovery.md). Xác nhận kiểm tra toàn văn, danh mục và revision, chỉ thêm lựa chọn và giữ lịch sử. Không thay đổi dự đoán có mô hình.
+
 - S13 dùng owner_id trống cho bộ chung. Bộ riêng chỉ chủ sở hữu quản lý, ẩn thay vì xóa. Tách tên theo chủ và bộ. Không hạ 0014 khi có bộ riêng.
 
 - Giữ tên DocClassifier theo GitHub. Sau 0010 chỉ có user và admin. Guest là trạng thái chưa đăng nhập.

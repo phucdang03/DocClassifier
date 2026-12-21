@@ -466,7 +466,7 @@ export function Labels() {
         title="Bộ nhãn"
         sub={
           personal
-            ? "Bộ cá nhân · Chỉ bạn nhìn thấy và chỉnh sửa. Gán nhãn thủ công, không chia sẻ huấn luyện."
+            ? "Bộ cá nhân · Chỉ bạn nhìn thấy và chỉnh sửa. Có thể khám phá nhãn, không chia sẻ huấn luyện."
             : "Bộ chung · Admin quản lý nhãn. Bạn có thể tạo bộ cá nhân riêng."
         }
       >

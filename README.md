@@ -5,11 +5,13 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 13 · Alembic 0014 · Đang chuẩn bị v1.0.0**
+**Sprint 14 · Alembic 0014 · Đang chuẩn bị v1.0.0**
+
+**Thử [Khám phá](docs/discovery.md)** · Tải hợp đồng có chữ, mở **Gán nhãn → Khám phá**, đọc đoạn nguồn và chọn nhãn. Bạn có thể sửa cụm từ rồi lưu vào bộ cá nhân ngay cả khi chưa có mô hình.
+
+**Thử bộ riêng** · Mở **Bộ nhãn → Tạo bộ nhãn**, đặt tên “Công việc” rồi chọn **Thêm nhãn** để tạo “Hợp đồng”. Kiểm tra dòng “Công việc · Cá nhân” ở đầu trang. Chỉ bạn thấy bộ này. Có thể đổi tên, ẩn và khôi phục nhãn.
 
 > [!IMPORTANT]
-**Thử bộ riêng** · Mở **Bộ nhãn → Tạo bộ nhãn**, đặt tên “Công việc” rồi chọn **Thêm nhãn** để tạo “Hợp đồng”. Kiểm tra dòng “Công việc · Cá nhân” ở đầu trang. Chỉ bạn thấy bộ này. Có thể đổi tên, ẩn và khôi phục nhãn. Bộ cá nhân hiện hỗ trợ gán thủ công.
-
 > **Lưu nhãn** và **Lưu nhãn vào kho riêng** đều có hiệu lực ngay. Bạn có thể sửa nhãn mà không cần Admin duyệt. Chỉ chọn **Chia sẻ để huấn luyện** nếu bạn đồng ý cho Admin đọc văn bản và nhãn của bản gửi.
 
 ![Dashboard DocClassifier](docs/dashboard.png)
@@ -60,7 +62,7 @@ Khi gặp lỗi, chạy `docker compose logs --tail=100 backend frontend db` và
 4. Nếu có quyền chia sẻ, chọn **Chia sẻ để huấn luyện** rồi **Đồng ý và gửi duyệt**. Bạn có thể sửa nhãn cá nhân trong lúc chờ. Bản gửi vẫn giữ các nhãn đã xác nhận.
 5. Đăng nhập bằng Admin, chọn cùng bộ nhãn rồi mở **Gán nhãn & duyệt → Bản gửi huấn luyện → Xem để duyệt**. Chọn **Phê duyệt** hoặc ghi lý do và chọn **Trả lại**. Chủ kho có thể xem quyết định trong lịch sử tài liệu.
 
-**Thử AI.** Bộ nhãn mới chưa có mô hình hoạt động. Bạn có thể tiếp tục gán thủ công, dùng [mô hình DEMO tiếng Việt](docs/demo-vi.md) trong môi trường demo riêng hoặc [huấn luyện](docs/training.md) và [kích hoạt](docs/deployment.md) mô hình cho bộ đã chọn. Mô hình dự đoán trong danh mục đã học. Trong **Dự đoán AI**, chọn **Dự đoán và lưu**, kiểm tra các nhãn rồi chọn **Lưu nhãn vào kho riêng**. Chỉ nhãn trong bộ hiện tại được thay thế.
+**Thử AI.** Bộ nhãn mới chưa có mô hình hoạt động. Bạn có thể chọn **Khám phá**, gán thủ công, dùng [mô hình DEMO tiếng Việt](docs/demo-vi.md) trong môi trường demo riêng hoặc [huấn luyện](docs/training.md) và [kích hoạt](docs/deployment.md) mô hình cho bộ đã chọn. Mô hình dự đoán trong danh mục đã học. Trong **Dự đoán AI**, chọn **Dự đoán và lưu**, kiểm tra các nhãn rồi chọn **Lưu nhãn vào kho riêng**. Chỉ nhãn trong bộ hiện tại được thay thế.
 
 **Rút quyền huấn luyện** áp dụng cho mọi lần gửi của tài liệu trong bộ đang chọn. Các phiên bản dataset liên quan bị đánh dấu và ngừng sử dụng cùng mô hình đã học từ chúng. Lịch sử và nhãn cá nhân vẫn còn. Tệp xuất ra ngoài không thể được thu hồi tự động.
 
