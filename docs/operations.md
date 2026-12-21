@@ -1,6 +1,6 @@
 # DocClassifier • Sao lưu và giám sát Production cục bộ trên Windows
 
-Cần Python 3.11 trở lên, Docker Desktop và ba container docclassify-production-db-1, docclassify-production-backend-1, docclassify-production-frontend-1. Cổng ứng dụng mặc định là 127.0.0.1:8080. Cấu hình này chỉ áp dụng cho máy tính hiện tại.
+Cần Python 3.11 trở lên, Docker Desktop và ba container docclassify-production-db-1, docclassify-production-backend-1, docclassify-production-frontend-1. Mỗi lần chạy, công cụ đọc cổng thực tế Docker gán cho 8080/tcp của frontend trên 127.0.0.1. Khi đổi DC_PORT, chạy lại Compose để áp dụng. Xem frontend_port trong operations.jsonl. Nếu thiếu ánh xạ hợp lệ, công cụ ghi cảnh báo và không dò cổng khác. Cấu hình này chỉ áp dụng cho máy tính hiện tại.
 
 ## Lịch chạy
 

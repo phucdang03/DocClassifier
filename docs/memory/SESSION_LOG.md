@@ -1,5 +1,10 @@
 # Nhật ký bàn giao
 
+## Sprint 10.9 • Desktop • sprint/10.9-release-stabilization
+
+Cơ sở main 9152cc8, sau Sprint 13. Hỗ trợ một phần R18.1 và TC18.1. Sửa Caddyfile, compose HTTPS, frontend Nginx và scripts/operations.py. Thêm kiểm tra vào CI, cập nhật docs và CHANGELOG. Không đổi schema.
+Trên nền d3b6e5c, thử Docker tách biệt với scripts/check_production.py --running, check_https.py và check_edge.py đạt trên localhost, gồm cổng 8109 và hai IP qua TLS. Trên 9152cc8 kèm bản sửa, python -m unittest discover -s scripts đạt 22, Ruff check và format scripts đạt. Xem Actions để xác nhận lại staging, PostgreSQL và Chromium. Chưa triển khai lên máy đích hoặc chạy đo tải.
+
 ## Sprint 13 • Cloud • sprint/13-personal-sets
 
 Cơ sở main c7e1dde sau PR #5. R13.1–3 cập nhật backend/app, Alembic 0014, backend/tests, frontend/src và tests, scripts, README, CHANGELOG và tài liệu. Giữ bộ cũ là bộ chung. Tách quyền tạo, đọc, sửa và gán nhãn. Chặn dùng bộ riêng cho huấn luyện chung.

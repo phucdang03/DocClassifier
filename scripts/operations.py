@@ -49,11 +49,26 @@ def status():
     )
 
 
-def ready():
-    conn = HTTPConnection("127.0.0.1", 8080, timeout=5)
+def published_port(container=UI):
+    # The scheduled copy runs outside the checkout. Docker knows the effective
+    # binding, including shell overrides and ports changed since installation.
+    raw = docker("inspect", "--format", "{{json .NetworkSettings.Ports}}", container, timeout=15)
+    mappings = json.loads(raw) or {}
+    bindings = mappings.get("8080/tcp") or []
+    if len(bindings) != 1 or bindings[0].get("HostIp") != "127.0.0.1":
+        raise ValueError("Expected a single IPv4 loopback binding for frontend 8080/tcp")
+    port = int(bindings[0].get("HostPort") or 0)
+    if not 1 <= port <= 65535:
+        raise ValueError("Invalid published port")
+    return port
+
+
+def ready(port):
+    conn = HTTPConnection("127.0.0.1", port, timeout=5)
     try:
         conn.request("GET", "/ready")
-        return conn.getresponse().status == 200
+        response = conn.getresponse()
+        return response.status == 200 and json.loads(response.read(4096)) == {"status": "ready"}
     finally:
         conn.close()
 
@@ -118,7 +133,8 @@ def alerts(stats, healthy, free, age):
 def monitor(root):
     raw = docker("stats", "--no-stream", "--format", "{{json .}}", *NAMES, timeout=30)
     stats = [json.loads(line) for line in raw.splitlines()]
-    healthy = len(stats) == 3 and status() == ["healthy"] * 3 and ready()
+    port = published_port()
+    healthy = len(stats) == 3 and status() == ["healthy"] * 3 and ready(port)
     disks = {"backup": shutil.disk_usage(root).free}
     if healthy:
         for container, mount in ((DB, "/var/lib/postgresql/data"), (API, "/app/storage")):
@@ -128,6 +144,7 @@ def monitor(root):
     latest = max((p.stat().st_mtime for p in root.glob("backup-*/manifest.json")), default=0)
     age = int(time.time() - latest)
     return dict(
+        frontend_port=port,
         stats=stats,
         free_bytes=disks,
         backup_age_seconds=age,
