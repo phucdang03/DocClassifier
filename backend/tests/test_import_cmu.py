@@ -361,6 +361,11 @@ def test_imported_data_works_through_api(client, dataset, session_factory, make_
     )
     assert path.exists()
     assert client.delete(f"/api/documents/{love['id']}", headers=admin).status_code == 204
+    assert path.exists()
+    assert (
+        client.delete(f"/api/documents/{love['id']}/purge?confirm=true", headers=admin).status_code
+        == 200
+    )
     assert not path.exists()
 
 

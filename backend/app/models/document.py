@@ -35,6 +35,8 @@ class Document(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     filename: Mapped[str] = mapped_column(String(255))  # tên hiển thị (đã làm sạch)
+    trashed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    purge_pending: Mapped[bool] = mapped_column(default=False, server_default="false")
     folder: Mapped[str | None] = mapped_column(String(100))
     favorite: Mapped[bool] = mapped_column(default=False, server_default="false")
     file_type: Mapped[str] = mapped_column(String(10))

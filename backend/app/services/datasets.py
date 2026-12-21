@@ -115,6 +115,7 @@ def build_version(
         )
         .outerjoin(Prediction, Prediction.id == submitted.prediction_id)
         .where(
+            Document.trashed_at.is_(None),
             Document.status == "extracted",
             a.label_set_id == sid,
             a.status == "approved",
@@ -127,6 +128,7 @@ def build_version(
             submitted.shared_text_sha256.is_not(None),
         )
         .order_by(Document.id)
+        .with_for_update(of=Document, read=True)
     )
     rows = [
         r

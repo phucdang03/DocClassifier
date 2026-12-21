@@ -25,6 +25,7 @@ from app.models.document import Document, DocumentContent
 from app.models.document_label import DocumentLabel
 from app.schemas.document import DocumentContentOut, DocumentList, DocumentOut
 from app.services import documents as service
+from app.services import lifecycle
 from app.services.library import matching_documents, search_clause
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -69,7 +70,7 @@ def list_documents(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    conditions = [Document.owner_id == user.id]
+    conditions = [Document.owner_id == user.id, Document.trashed_at.is_(None)]
     if status_filter:
         conditions.append(Document.status == status_filter)
     statement = select(Document)
@@ -114,7 +115,11 @@ def list_documents(
 def folders(db: DbSession, user: CurrentUser):
     return db.scalars(
         select(Document.folder)
-        .where(Document.owner_id == user.id, Document.folder.is_not(None))
+        .where(
+            Document.owner_id == user.id,
+            Document.trashed_at.is_(None),
+            Document.folder.is_not(None),
+        )
         .distinct()
         .order_by(Document.folder)
     ).all()
@@ -167,12 +172,55 @@ def activity(db: DbSession, user: CurrentUser):
             func.count(case((Document.created_at < start + timedelta(days=1), 1)))
             for start in starts
         ]
-    ).where(Document.created_at >= starts[0], Document.owner_id == user.id)
+    ).where(
+        Document.trashed_at.is_(None),
+        Document.created_at >= starts[0],
+        Document.owner_id == user.id,
+    )
     counts = db.execute(stmt).one()
     return [
         {"day": day.date(), "count": counts[i] - (counts[i - 1] if i else 0)}
         for i, day in enumerate(days)
     ]
+
+
+@router.get("/trash", response_model=DocumentList)
+def trash(
+    db: DbSession,
+    user: CurrentUser,
+    limit: Annotated[int, Query(ge=1, le=100)] = 12,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    stmt = select(Document).where(Document.owner_id == user.id, Document.trashed_at.is_not(None))
+    total = db.scalar(stmt.with_only_columns(func.count(), maintain_column_froms=True))
+    items = db.scalars(
+        stmt.order_by(Document.trashed_at.desc(), Document.id.desc()).limit(limit).offset(offset)
+    ).all()
+    return DocumentList(items=items, total=total)
+
+
+@router.get("/{document_id}/original")
+def original(document_id: int, db: DbSession, user: CurrentUser):
+    return lifecycle.original(
+        service.get_accessible_document(db, user, document_id, for_update=True)
+    )
+
+
+@router.post("/{document_id}/restore", response_model=DocumentOut)
+def restore(document_id: int, db: DbSession, user: CurrentUser):
+    return lifecycle.restore(db, lifecycle.trashed(db, user, document_id))
+
+
+@router.get("/{document_id}/retention")
+def retention(document_id: int, db: DbSession, user: CurrentUser):
+    return lifecycle.retention(db, lifecycle.trashed(db, user, document_id))
+
+
+@router.delete("/{document_id}/purge")
+def purge(document_id: int, db: DbSession, user: CurrentUser, confirm: bool = False):
+    if not confirm:
+        raise HTTPException(400, "Cần xác nhận xóa vĩnh viễn khỏi kho trực tuyến")
+    return lifecycle.purge(db, user, document_id)
 
 
 @router.get("/{document_id}", response_model=DocumentOut)
@@ -215,7 +263,5 @@ def reextract_document(
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_document(document_id: int, db: DbSession, user: CurrentUser):
-    service.delete_document(
-        db, service.get_accessible_document(db, user, document_id, for_update=True)
-    )
+    lifecycle.discard(db, service.get_accessible_document(db, user, document_id, for_update=True))
     return Response(status_code=status.HTTP_204_NO_CONTENT)

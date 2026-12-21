@@ -1,5 +1,5 @@
 # Tiếp theo
 
-1. Kiểm tra CI và thử nâng bản sao lên 0015 theo [hướng dẫn](../library.md) trước triển khai.
-2. TC16.1 kiểm tra đọc và tải PDF gốc theo chủ. TC16.2 thử thùng rác, phục hồi nhãn và xử lý thư mục cũ. TC16.3 làm rõ chính sách xóa dữ liệu đã đóng góp.
-3. Trước phát hành, kiểm tra tải tìm kiếm, HTTPS và phục hồi. Đối chiếu các lần rút quyền sau mốc sao lưu.
+1. Thử nâng bản sao lên 0016. Đối chiếu quyền xem bản gốc và khôi phục, không chạy backend cũ trên dữ liệu mới.
+2. TC17.1 thiết kế hàng đợi bền vững, giới hạn số lần thử và chặn ghi vào tài liệu đã chuyển vào thùng rác. Tiếp tục nhập theo lô và OCR.
+3. Trước phát hành, chốt thời hạn xử lý bản sao, nghiệm thu phục hồi, tải và HTTPS.

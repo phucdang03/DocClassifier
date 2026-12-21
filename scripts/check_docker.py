@@ -61,8 +61,8 @@ def validate(services):
 
 def smoke(cmd):
     require(
-        "0015 (head)" in output(cmd + ["exec", "-T", "backend", "alembic", "current"]),
-        "Expected Alembic 0015",
+        "0016 (head)" in output(cmd + ["exec", "-T", "backend", "alembic", "current"]),
+        "Expected Alembic 0016",
     )
     opener = build_opener(ProxyHandler({}))
     for path, status in (("health", "ok"), ("ready", "ready")):

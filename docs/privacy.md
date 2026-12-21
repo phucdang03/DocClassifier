@@ -32,7 +32,7 @@ Dùng **Lưu nhãn** khi tự chọn nhãn hoặc **Lưu nhãn vào kho riêng**
 3. Để dừng chia sẻ, chọn **Rút quyền huấn luyện → Xác nhận rút quyền**. Quyết định áp dụng cho mọi lần gửi của tài liệu trong bộ đó, kể cả các bản đã mở lại ở 0012. Hàng chờ và lần tạo dữ liệu tiếp theo loại bỏ mẫu. Những bộ nhãn khác vẫn giữ nguyên.
 4. Khi muốn đóng góp lại, hãy gửi bản mới và chờ duyệt độc lập. Phiên bản cũ vẫn bị cách ly.
 
-**Giới hạn.** Rút quyền giữ lại nhãn cá nhân, lịch sử, bản chụp dữ liệu và tệp mô hình để đối chiếu. Hệ thống chưa tự xóa theo thời hạn. Các tệp đã tải ra ngoài và bản sao lưu ngoài ứng dụng cần được xử lý riêng. Tài liệu được dataset tham chiếu có thể bị chặn xóa.
+**Giới hạn.** Rút quyền giữ lại nhãn cá nhân, lịch sử, bản chụp dữ liệu và tệp mô hình để đối chiếu. Hệ thống chưa tự xóa theo thời hạn. Các tệp đã tải ra ngoài và bản sao lưu ngoài ứng dụng cần được xử lý riêng. Tài liệu còn được dataset tham chiếu bị chặn [xóa hẳn](lifecycle.md).
 
 ## Dành cho Admin và người tích hợp
 
@@ -59,7 +59,7 @@ SELECT count(*) FROM model_versions;
 ~~~
 
 2. Nếu revision là `0007`, kiểm tra bảng `deployment_events` và các cột duyệt của `document_annotations`. Bản Cloud cùng số dùng trạng thái `saved` và thiếu cấu trúc này. Alembic trực tuyến dừng trước khi áp dụng migration. Giữ nguyên bản Cloud, lập kế hoạch chuyển đổi riêng trên bản sao. Không dùng `stamp`.
-3. Thực hiện [các lệnh nâng cấp](../README.md#nâng-cấp-lên-schema-0015). Kiểm tra `alembic current` trả `0015 (head)`, `alembic check` không phát hiện thay đổi và đối chiếu tệp trong storage. Nâng giao diện và API cùng đợt.
+3. Thực hiện [các lệnh nâng cấp](../README.md#nâng-cấp-lên-schema-0016). Kiểm tra `alembic current` trả `0016 (head)`, `alembic check` không phát hiện thay đổi và đối chiếu tệp trong storage. Nâng giao diện và API cùng đợt.
 4. Migration 0013 liên kết bản gửi với sự kiện có xác nhận từ 0012 và quyết định duyệt tương ứng. Bản đã mở lại hoặc bị trả lại không tự quay lại hàng chờ. Các sự kiện trước 0012 thiếu dấu xác nhận và dataset chưa xác minh vẫn bị cách ly. Không tự cấp quyền dựa trên trạng thái duyệt.
 5. Kiểm tra `GET /api/label-sets/1/deployment/readiness` cho từng bộ. Nếu mô hình dùng dữ liệu trước 0012 chưa xác minh, hãy tạo [dataset hợp lệ](datasets.md), [huấn luyện](training.md) và [kích hoạt](deployment.md) mô hình mới.
 6. Thử bằng hai chủ kho và một Admin. Xác minh sửa riêng, duyệt đúng bản gửi và rút quyền trên dữ liệu mẫu. Khi cần phục hồi, kiểm tra quyền đã rút kể từ lúc sao lưu trước khi mở lưu lượng. Hạ về 0012 sẽ mất lịch sử quyền trong bảng mới và bỏ liên kết giữa mẫu với lần gửi. Migration hạ cấp giữ các dataset bị ảnh hưởng ở trạng thái chưa xác minh.

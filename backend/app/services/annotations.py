@@ -134,6 +134,7 @@ def shared_submissions(sid: int, admin: User):
             e.shared_text_sha256.is_not(None),
             e.actor_id == Document.owner_id,
             Document.owner_id != admin.id,
+            Document.trashed_at.is_(None),
             Document.status == "extracted",
         )
     )
@@ -304,7 +305,11 @@ def scoped_documents(sid: int, user: User):
                 event.revision == grant.revision,
             ),
         )
-        .where(Document.status == "extracted", Document.owner_id == user.id)
+        .where(
+            Document.trashed_at.is_(None),
+            Document.status == "extracted",
+            Document.owner_id == user.id,
+        )
     )
     return stmt.subquery()
 

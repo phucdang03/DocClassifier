@@ -233,6 +233,9 @@ def test_taxonomy_changes_and_document_deletion(client, case, session_factory):
     assert logs[2]["labels"][0]["name"] == "Drama"
     assert client.delete(c.root, headers=c.owner).status_code == 204
     with session_factory() as db:
+        assert db.scalar(select(func.count()).select_from(AnnotationEvent)) == 3
+    assert client.delete(c.root + "/purge?confirm=true", headers=c.owner).status_code == 200
+    with session_factory() as db:
         for model in (AnnotationEvent, DocumentAnnotation):
             assert not db.scalar(select(func.count()).select_from(model))
 

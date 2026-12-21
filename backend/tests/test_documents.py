@@ -195,6 +195,11 @@ def test_delete_removes_row_content_and_file(client, user, storage_dir, session_
     assert len(stored_files(storage_dir)) == 1
     assert client.delete(f"/api/documents/{doc_id}", headers=user).status_code == 204
     assert client.get(f"/api/documents/{doc_id}", headers=user).status_code == 404
+    assert len(stored_files(storage_dir)) == 1
+    assert (
+        client.delete(f"/api/documents/{doc_id}/purge?confirm=true", headers=user).status_code
+        == 200
+    )
     assert stored_files(storage_dir) == []
     with session_factory() as db:
         assert db.get(DocumentContent, doc_id) is None  # xóa theo nhờ CASCADE

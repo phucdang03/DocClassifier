@@ -37,7 +37,9 @@ def get_accessible_document(
     """Lấy tài liệu mà user được phép truy cập, nếu không thì 404 (không phải 403,
     để không lộ sự tồn tại của tài liệu người khác). for_update khóa dòng này tới hết
     transaction, dùng khi cần ghi để các request song song trên cùng tài liệu phải xếp hàng."""
-    query = select(Document).where(Document.id == document_id, Document.owner_id == user.id)
+    query = select(Document).where(
+        Document.id == document_id, Document.owner_id == user.id, Document.trashed_at.is_(None)
+    )
     if for_update:
         query = query.with_for_update()
     document = db.scalar(query)
@@ -157,7 +159,10 @@ def save_upload(db: Session, owner: User, upload: UploadFile) -> Document:
 def _duplicate(existing_id: int | None) -> HTTPException:
     return HTTPException(
         status.HTTP_409_CONFLICT,
-        {"message": "Bạn đã upload file này rồi", "document_id": existing_id},
+        {
+            "message": "Tài liệu đã tồn tại. Nếu đã chuyển vào thùng rác, hãy khôi phục.",
+            "document_id": existing_id,
+        },
     )
 
 
@@ -180,7 +185,7 @@ def recover_expired(db: Session) -> int:
     abandoned = (Document.status == "uploaded") & (Document.created_at <= cutoff)
     result = db.execute(
         update(Document)
-        .where(or_(abandoned, _expired_extraction(cutoff)))
+        .where(Document.trashed_at.is_(None), or_(abandoned, _expired_extraction(cutoff)))
         .values(
             status="failed",
             extraction_token=None,
@@ -200,6 +205,7 @@ def claim_extraction(db: Session, document_id: int) -> str | None:
         update(Document)
         .where(
             Document.id == document_id,
+            Document.trashed_at.is_(None),
             or_(Document.status.in_(["failed", "uploaded"]), _expired_extraction(_cutoff())),
         )
         .values(
@@ -226,6 +232,7 @@ def process_document(
             return
         current = (
             (Document.id == document_id)
+            & Document.trashed_at.is_(None)
             & (Document.status == "extracting")
             & (Document.extraction_token == token)
         )
@@ -266,14 +273,3 @@ def process_document(
             content.title = result.title
             content.meta = result.metadata
         db.commit()
-
-
-def delete_document(db: Session, document: Document) -> None:
-    path = absolute_path(document)
-    db.delete(document)  # document_contents bị xóa theo (ON DELETE CASCADE)
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(409, "Document is referenced by a dataset")
-    path.unlink(missing_ok=True)  # xóa file sau khi DB đã commit thành công
