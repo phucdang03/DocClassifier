@@ -9,6 +9,7 @@ import {
   Badge,
   Empty,
   Form,
+  Modal,
   date,
   pct,
   names,
@@ -121,9 +122,6 @@ function Choices({ labels, ids, set }) {
     </div>
   );
 }
-const sharingNotice =
-  "Chia sẻ toàn bộ văn bản trích xuất và nhãn của bộ này với Admin để duyệt? Nếu được duyệt, dữ liệu có thể được lưu, xuất và dùng để huấn luyện. Mở lại không xóa các bản đã tạo.";
-
 function Feedback({ url, pred, ann, labels }) {
   const { run } = useApp(),
     [ids, set] = useState(pred.predicted_label_ids),
@@ -135,43 +133,40 @@ function Feedback({ url, pred, ann, labels }) {
   return (
     <div className="stack">
       <Scores result={pred} />
-      {!["approved", "completed"].includes(ann.status) && (
-        <Form
-          label={accept ? "Xác nhận và gửi duyệt" : "Gửi nhãn đã sửa để duyệt"}
-          submit={({ note }) => {
-            if (
-              confirm(
-                "Thao tác này thay thế nhãn của bộ hiện tại. " + sharingNotice,
-              )
-            )
-              run(async () => {
-                await post(url + "/feedback", {
-                  share_for_training: true,
-                  decision: accept ? "accept" : "correct",
-                  ...(!accept && { label_ids: ids }),
-                  expected_revision: ann.revision,
-                  confirm_empty: !ids.length,
-                  note: note.trim() || null,
-                });
-                location.hash = "doc/" + pred.document_id;
-              }, "Đã gửi phản hồi");
-          }}
-        >
-          <h3>Phản hồi cho AI</h3>
-          <p>
-            Gửi duyệt sẽ chia sẻ văn bản và nhãn để huấn luyện. Để lưu riêng,
-            hãy dùng “Lưu nhãn” ở phần gán nhãn.
-          </p>
-          <Choices {...{ labels, ids, set }} />
-          {!ids.length && (
-            <label className="check">
-              <input required type="checkbox" />
-              Tôi xác nhận không có nhãn phù hợp
-            </label>
-          )}
-          <input name="note" placeholder="Ghi chú phản hồi" maxLength={2000} />
-        </Form>
-      )}
+      <Form
+        label="Lưu nhãn vào kho riêng"
+        submit={({ note }) =>
+          run(async () => {
+            await post(url + "/feedback", {
+              share_for_training: false,
+              decision: accept ? "accept" : "correct",
+              ...(!accept && { label_ids: ids }),
+              expected_revision: ann.revision,
+              confirm_empty: !ids.length,
+              note: note.trim() || null,
+            });
+            location.hash = "doc/" + pred.document_id;
+          }, "Đã lưu nhãn riêng")
+        }
+      >
+        <h3>Chọn nhãn để lưu</h3>
+        <p>
+          Bạn có thể chỉnh sửa các đề xuất. Khi lưu, danh sách này sẽ thay thế
+          nhãn cá nhân trong bộ hiện tại.
+        </p>
+        <Choices {...{ labels, ids, set }} />
+        {!ids.length && (
+          <label className="check">
+            <input required type="checkbox" />
+            Tôi xác nhận không có nhãn phù hợp
+          </label>
+        )}
+        <input
+          name="note"
+          placeholder="Ghi chú riêng (tùy chọn)"
+          maxLength={2000}
+        />
+      </Form>
       {!data
         ? loading
         : data[0].map((f) => (
@@ -244,93 +239,147 @@ function Predictions({ root, ann, labels }) {
 function Annotation({ ann, labels, root, path }) {
   const { sid, run } = useApp(),
     [ids, set] = useState(ann.labels.map((l) => l.label_id)),
-    [note, write] = useState("");
-  const locked = ["approved", "completed"].includes(ann.status);
+    [dialog, show] = useState(null);
+  const grant = ann.contribution;
   const unchanged =
     ids.length === ann.labels.length &&
     ann.labels.every((l) => ids.includes(l.label_id));
-  function act(action, extra = {}) {
-    run(() =>
-      post(path + "/" + action, { expected_revision: ann.revision, ...extra }),
+  function act(action, extra, message) {
+    run(
+      () =>
+        post(path + "/" + action, {
+          expected_revision: ann.revision,
+          ...extra,
+        }),
+      message,
     );
   }
   return (
     <div className="stack">
       <div className="row">
-        <Badge value={ann.status} />
+        <h3>Nhãn cá nhân</h3>
         <span>Lần sửa {ann.revision}</span>
       </div>
-      {ann.review_note && <div className="note">{ann.review_note}</div>}
-      {locked ? (
-        <div>
-          {ann.labels.map((l) => (
-            <span className="tag" key={l.label_id}>
-              {l.name}
-            </span>
-          ))}
-          {!ann.labels.length && "Đã xác nhận không có nhãn"}
+      <Choices {...{ labels, ids, set }} />
+      <div className="actions">
+        <button
+          className="primary"
+          disabled={unchanged}
+          onClick={() =>
+            run(
+              () =>
+                api(root + "/labels?label_set_id=" + sid, "PUT", {
+                  label_ids: ids,
+                  expected_revision: ann.revision,
+                }),
+              "Đã lưu nhãn riêng",
+            )
+          }
+        >
+          Lưu nhãn
+        </button>
+      </div>
+      <section className="sharing stack" aria-label="Đóng góp huấn luyện">
+        <div className="row">
+          <h3>Đóng góp huấn luyện</h3>
+          {grant ? <Badge value={grant.status} /> : <span>Tùy chọn</span>}
         </div>
-      ) : (
-        <>
-          <Choices {...{ labels, ids, set }} />
-          <div className="actions">
-            <button
-              disabled={unchanged}
-              onClick={() =>
-                run(
-                  () =>
-                    api(root + "/labels?label_set_id=" + sid, "PUT", {
-                      label_ids: ids,
-                      expected_revision: ann.revision,
-                    }),
-                  "Đã lưu nhãn",
-                )
-              }
-            >
-              Lưu nhãn
+        {grant ? (
+          <>
+            <strong>Bản gửi lần {grant.revision}</strong>
+            <div>
+              {grant.labels.length
+                ? grant.labels.map((name) => (
+                    <span className="tag" key={name}>
+                      {name}
+                    </span>
+                  ))
+                : "Không có nhãn phù hợp"}
+            </div>
+            <p>
+              Chỉnh sửa nhãn cá nhân sẽ giữ nguyên bản gửi này. Muốn gửi bản
+              khác, hãy rút quyền trước.
+            </p>
+          </>
+        ) : (
+          <>
+            {ann.review_note && <div className="note">{ann.review_note}</div>}
+            <p>
+              Chỉ chia sẻ khi bạn đồng ý cho Admin đọc văn bản và nhãn để duyệt,
+              xuất và huấn luyện.
+            </p>
+            {!unchanged && <p>Lưu thay đổi trước khi chia sẻ.</p>}
+            <button disabled={!unchanged} onClick={() => show("submit")}>
+              Chia sẻ để huấn luyện
             </button>
+          </>
+        )}
+        {ann.can_withdraw && (
+          <>
+            {!grant && (
+              <p>Bản gửi cũ có thể vẫn nằm trong tập dữ liệu đã tạo.</p>
+            )}
             <button
-              className="primary"
+              className="danger"
               disabled={!unchanged}
-              onClick={() => {
-                if (
-                  (ids.length ||
-                    confirm("Xác nhận tài liệu không có nhãn phù hợp?")) &&
-                  confirm(sharingNotice)
-                )
-                  act("submit", {
-                    share_for_training: true,
-                    confirm_empty: !ids.length,
-                  });
-              }}
+              onClick={() => show("withdraw")}
             >
-              Gửi duyệt
+              Rút quyền huấn luyện
             </button>
-          </div>
-          <p>
-            Lưu nhãn giữ dữ liệu trong kho riêng. Gửi duyệt sẽ chia sẻ văn bản
-            và nhãn để huấn luyện.
-          </p>
-          {!unchanged && <p>Lưu thay đổi trước khi gửi duyệt.</p>}
-        </>
+            {!unchanged && grant && <p>Lưu thay đổi trước khi rút quyền.</p>}
+          </>
+        )}
+      </section>
+      {dialog === "submit" && (
+        <Modal title="Chia sẻ bản hiện tại" close={() => show(null)}>
+          <Form
+            label="Đồng ý và gửi duyệt"
+            submit={() =>
+              act(
+                "submit",
+                { share_for_training: true, confirm_empty: !ids.length },
+                "Đã gửi bản chia sẻ",
+              )
+            }
+          >
+            <p>
+              Admin sẽ xem toàn bộ văn bản trích xuất và nhãn của bộ này. Hãy
+              kiểm tra thông tin nhạy cảm trong văn bản trước khi gửi.
+            </p>
+            <div className="note">
+              {ann.labels.map((l) => l.name).join(", ") ||
+                "Không có nhãn phù hợp"}
+            </div>
+            <p>
+              Sau khi được duyệt, mẫu có thể được xuất và huấn luyện. Bạn có thể
+              rút quyền nhưng không thể thu hồi tệp đã xuất ra ngoài.
+            </p>
+            {!ids.length && (
+              <label className="check">
+                <input type="checkbox" required />
+                Tôi xác nhận không có nhãn phù hợp
+              </label>
+            )}
+          </Form>
+        </Modal>
       )}
-      {locked && (
-        <>
-          <textarea
-            placeholder="Lý do mở lại để sửa nhãn"
-            value={note}
-            maxLength={2000}
-            onChange={(e) => write(e.target.value)}
-          />
-          <div className="actions">
-            <button
-              disabled={!note.trim()}
-              onClick={() => act("reopen", { note })}
-            >
-              Mở lại
-            </button>
-          </div>
-        </>
+      {dialog === "withdraw" && (
+        <Modal title="Rút quyền huấn luyện" close={() => show(null)}>
+          <Form
+            label="Xác nhận rút quyền"
+            danger
+            submit={() => act("withdraw", {}, "Đã rút quyền huấn luyện")}
+          >
+            <p>
+              Rút quyền cho mọi lần gửi của tài liệu trong bộ nhãn này. Hệ thống
+              sẽ ngừng sử dụng các tập dữ liệu và mô hình liên quan.
+            </p>
+            <p>
+              Nhãn cá nhân và lịch sử vẫn được giữ. Các tệp đã xuất ra ngoài vẫn
+              còn ở nơi nhận.
+            </p>
+          </Form>
+        </Modal>
       )}
     </div>
   );

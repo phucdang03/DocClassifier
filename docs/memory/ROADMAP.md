@@ -26,23 +26,23 @@ TC11.3 • Đối chiếu cấu trúc và thử nâng bản sao GitHub 0011 vớ
 
 ## S12 • Lưu nhãn cá nhân • P0
 
-Cần S11 và schema 0012. Dự kiến dùng FastAPI, React và Alembic.
+Đã triển khai trên nhánh sprint/12-personal-labels với schema 0013. Xem [phạm vi và kiểm thử](../privacy.md).
 
 ### R12.1 • Lưu theo bộ
 
-Phản hồi AI tự gửi duyệt và khóa sửa.
+Phản hồi AI lưu riêng mặc định, chỉ chia sẻ khi chủ kho xác nhận.
 
 TC12.1 • A nhận nhãn rồi sửa lại trong cùng bộ, mở lại trang. Nhãn mới có hiệu lực ngay, bộ khác giữ nguyên. Không phát sinh yêu cầu Admin duyệt.
 
 ### R12.2 • Giữ lịch sử
 
-Trạng thái completed và approved khóa thao tác.
+Bản gửi completed và approved tách biệt với nhãn cá nhân.
 
 TC12.2 • Nâng bản sao chứa đủ trạng thái và sửa cùng lúc ở hai tab. Bảo toàn lịch sử, cho sửa bản cá nhân. Lần ghi với revision cũ trả 409.
 
 ### R12.3 • Đồng ý huấn luyện
 
-S11 kiểm tra đồng ý tại lần gửi. Còn thiếu cơ chế rút quyền và đánh dấu các bản đã phát sinh.
+Chủ kho có thể rút quyền cho từng tài liệu trong bộ nhãn đang chọn. Hệ thống đánh dấu phiên bản chịu ảnh hưởng và chặn sử dụng mô hình liên quan.
 
 TC12.3 • Tạo phiên bản dữ liệu trước, sau khi đồng ý và sau khi rút quyền. Chỉ bản được phép và đạt kiểm tra chất lượng mới vào lần dựng mới. Đánh dấu phiên bản chịu ảnh hưởng khi rút.
 

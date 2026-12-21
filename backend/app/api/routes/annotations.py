@@ -20,6 +20,7 @@ from app.schemas.annotation import (
     Versioned,
 )
 from app.services import annotations as service
+from app.services import contributions
 from app.services.documents import get_accessible_document
 
 router = APIRouter(tags=["annotations"])
@@ -69,7 +70,7 @@ def detail(document_id: int, label_set_id: int, db: DbSession, user: CurrentUser
     service.require_set(db, label_set_id)
     row = db.get(DocumentAnnotation, (document_id, label_set_id))
     return service.view(
-        document_id, label_set_id, row, service.snapshot(db, document_id, label_set_id)
+        db, document_id, label_set_id, row, service.snapshot(db, document_id, label_set_id)
     )
 
 
@@ -135,7 +136,7 @@ def reviews(
 @router.get("/reviews/{document_id}", response_model=ReviewDetail, dependencies=[staff])
 def review_detail(document_id: int, label_set_id: int, db: DbSession, user: CurrentUser):
     doc = service.review_document(db, user, document_id, label_set_id)
-    row = db.get(DocumentAnnotation, (doc.id, label_set_id))
+    row = contributions.pending(db, doc.id, label_set_id)
     submission, text = service.shared_content(db, doc, label_set_id, row.revision)
     return dict(
         document_id=doc.id,
@@ -159,3 +160,14 @@ def reopen(document_id: int, label_set_id: int, data: Reopen, db: DbSession, use
     return service.transition(
         db, doc, label_set_id, user, "reopen", data.expected_revision, note=data.note
     )
+
+
+@router.post(base + "/withdraw", response_model=AnnotationOut)
+def withdraw(
+    document_id: int, label_set_id: int, data: Versioned, db: DbSession, user: CurrentUser
+):
+    """Withdraw all training permission for this document and label set."""
+    get_accessible_document(db, user, document_id)
+    contributions.lock_set(db, label_set_id)
+    doc = get_accessible_document(db, user, document_id, for_update=True)
+    return service.transition(db, doc, label_set_id, user, "withdraw", data.expected_revision)

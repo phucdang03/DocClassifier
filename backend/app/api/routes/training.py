@@ -28,7 +28,7 @@ def visible_models():
     return (
         select(ModelVersion)
         .join(DatasetVersion, DatasetVersion.id == ModelVersion.dataset_version_id)
-        .where(DatasetVersion.source_verified)
+        .where(DatasetVersion.source_verified, ~DatasetVersion.withdrawal_affected)
     )
 
 

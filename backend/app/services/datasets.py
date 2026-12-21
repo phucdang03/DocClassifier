@@ -12,11 +12,12 @@ from app.models import (
     DatasetItemLabel,
     DatasetVersion,
     Document,
-    DocumentAnnotation,
     DocumentContent,
     Prediction,
+    TrainingContribution,
 )
 from app.schemas.dataset import Build, Split
+from app.services.contributions import lock_set
 
 
 def assign_splits(texts, config: Build):
@@ -74,15 +75,25 @@ def build_version(
     feedback_ids: list[int] | None = None,
 ):
     sid = dataset.label_set_id
-    # Read text and the exact approved revision in one statement.
-    a, e = DocumentAnnotation, AnnotationEvent
+    lock_set(db, sid)
+    if parent_id is not None and not db.scalar(
+        select(DatasetVersion.id).where(
+            DatasetVersion.id == parent_id,
+            DatasetVersion.source_verified,
+            ~DatasetVersion.withdrawal_affected,
+        )
+    ):
+        raise HTTPException(409, "Nguồn huấn luyện đã bị rút quyền")
+    # Join the independent decision to the exact submitted event, never live labels.
+    a, e = TrainingContribution, AnnotationEvent
     submitted = aliased(AnnotationEvent)
     stmt = (
         select(
             Document.id,
             DocumentContent.text,
+            submitted.revision,
             submitted.labels,
-            e.confirmed_empty,
+            submitted.confirmed_empty,
             submitted.prediction_id,
             submitted.shared_text_sha256,
             Prediction.text_sha256,
@@ -94,19 +105,20 @@ def build_version(
             e,
             (e.document_id == a.document_id)
             & (e.label_set_id == a.label_set_id)
-            & (e.revision == a.revision),
+            & (e.revision == a.decision_revision),
         )
         .join(
             submitted,
             (submitted.document_id == a.document_id)
             & (submitted.label_set_id == a.label_set_id)
-            & (submitted.revision == a.revision - 1),
+            & (submitted.revision == a.revision),
         )
         .outerjoin(Prediction, Prediction.id == submitted.prediction_id)
         .where(
             Document.status == "extracted",
             a.label_set_id == sid,
             a.status == "approved",
+            a.withdrawn_at.is_(None),
             e.status == "approved",
             e.action == "approved",
             submitted.status == "completed",
@@ -152,6 +164,7 @@ def build_version(
                 dataset_version_id=version.id,
                 label_set_id=sid,
                 document_id=r.id,
+                submission_revision=r.revision,
                 text_snapshot=r.text,
                 split=splits[r.id],
             )

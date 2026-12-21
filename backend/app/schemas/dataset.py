@@ -37,3 +37,4 @@ class VersionOut(BaseModel):
     label_set_id: int
     version: int
     status: Literal["draft", "frozen"]
+    withdrawal_affected: bool

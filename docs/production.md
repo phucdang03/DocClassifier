@@ -29,7 +29,7 @@ docker compose --env-file .env.production -f compose.production.yml logs --tail 
 docker compose --env-file .env.production -f compose.production.yml stop
 ~~~
 
-Không dùng down -v trên môi trường có dữ liệu. Dừng ghi và sao lưu đồng bộ PostgreSQL, volume storage và cấu hình bí mật trước mỗi lần nâng cấp. Backend chạy alembic upgrade head khi khởi động. Schema hiện tại là 0012. Kiểm tra [nguồn dữ liệu và mô hình](privacy.md) trước khi cập nhật. Nếu cần quay lui, dùng bộ image production đã kiểm chứng tương thích với phiên bản dữ liệu. Nếu chưa có bộ trước đó, dừng cụm và thử khôi phục trên máy riêng. Không dùng volume của bản phát triển để thay thế.
+Không dùng down -v trên môi trường có dữ liệu. Dừng ghi và sao lưu đồng bộ PostgreSQL, volume storage và cấu hình bí mật trước mỗi lần nâng cấp. Backend chạy alembic upgrade head khi khởi động. Schema hiện tại là 0013. Kiểm tra [nguồn dữ liệu và mô hình](privacy.md) trước khi cập nhật. Nếu cần quay lui, dùng bộ image production đã kiểm chứng tương thích với phiên bản dữ liệu. Nếu chưa có bộ trước đó, dừng cụm và thử khôi phục trên máy riêng. Không dùng volume của bản phát triển để thay thế.
 
 ## Giới hạn triển khai
 

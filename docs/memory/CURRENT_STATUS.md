@@ -1,7 +1,7 @@
 # Trạng thái bàn giao
 
-Sprint 11 đã triển khai trên `sprint/11-privacy`, cơ sở `main` tại `b3a191a` sau PR #3. Schema GitHub là 0012. Xem PR và kết quả CI trước khi đồng bộ. Chưa phát hành 1.0.0.
+Sprint 12 đã triển khai trên `sprint/12-personal-labels`. Cơ sở `main` tại `5f8f49a` sau khi gộp PR #4. Schema GitHub là 0013. Xem PR và CI của nhánh trước khi đồng bộ. Chưa phát hành 1.0.0.
 
-- R11.1 và R11.2 giới hạn kho theo chủ. Admin dùng hàng chờ riêng cho bản được chia sẻ và không can thiệp nhãn của tài liệu khác chủ.
-- R11.3 bảo toàn dữ liệu cũ và chặn Cloud 0007. Xem [quy trình nâng cấp](../privacy.md) vì các phiên bản dataset cũ và mô hình liên quan bị cách ly.
-- [Đánh giá](REVIEW.md) là ảnh chụp tại d3b6e5c. [Lộ trình](ROADMAP.md) tiếp tục ở S12 sau khi kiểm tra và gộp S11.
+- R12.1 lưu phản hồi AI riêng mặc định và sửa nhãn theo bộ. R12.2 cho phép tiếp tục chỉnh sửa khi bản chia sẻ đang chờ hoặc đã duyệt. Revision cũ trả 409.
+- R12.3 tách bản gửi có phép khỏi bản cá nhân. Rút quyền cách ly mọi phiên bản có mẫu đó trong bộ và chặn mô hình liên quan. Đọc [phạm vi và giới hạn](../privacy.md) trước khi nâng cấp.
+- [Đánh giá](REVIEW.md) ghi nhận hiện trạng cũ tại d3b6e5c. [Lộ trình](ROADMAP.md) tiếp tục ở S13 sau khi kiểm tra và gộp S12.

@@ -20,7 +20,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend
 ```
 
-Kết quả cần thấy là `0012 (head)`. Nếu cài mới, dùng `.env.example` theo README, cấu hình thông tin kết nối và khóa bí mật trước khi khởi động. Khi chạy Python trực tiếp, dùng Python 3.12 từ thư mục backend, cấu hình `DATABASE_URL` và `SECRET_KEY`, cài `requirements.txt`, chạy `alembic upgrade head`, `alembic check` và `uvicorn app.main:app`.
+Kết quả cần thấy là `0013 (head)`. Nếu cài mới, dùng `.env.example` theo README, cấu hình thông tin kết nối và khóa bí mật trước khi khởi động. Khi chạy Python trực tiếp, dùng Python 3.12 từ thư mục backend, cấu hình `DATABASE_URL` và `SECRET_KEY`, cài `requirements.txt`, chạy `alembic upgrade head`, `alembic check` và `uvicorn app.main:app`.
 
 **Chuyển đổi dữ liệu.** Migration thêm cột `source` cho từng liên kết nhãn, tạo bảng `document_annotations` với khóa ghép tài liệu và bộ nhãn, cùng bảng `annotation_events` lưu lịch sử theo số phiên bản. Nhãn cũ giữ nguyên ID, người gán và thời điểm. Mỗi bộ đã có nhãn bắt đầu ở `in_progress`, phiên bản 1, với một sự kiện `migrated`. Không tự phê duyệt. Lịch sử trước lúc nâng cấp không thể tái tạo ngoài ảnh chụp này. Không tạo sẵn mọi tổ hợp tài liệu và bộ nhãn.
 
@@ -32,14 +32,14 @@ Kết quả cần thấy là `0012 (head)`. Nếu cài mới, dùng `.env.exampl
 |---|---|---|
 | pending | Chưa có bản ghi trong bộ này, phiên bản 0 | Bắt đầu, lưu nhãn hoặc gửi xác nhận không có nhãn phù hợp |
 | in_progress | Đang làm hoặc có nhãn đã nhập chưa được xác nhận | Sửa nhãn, gửi duyệt |
-| completed | Người gán đã gửi, đang chờ quyết định | Duyệt, trả lại hoặc mở lại |
+| completed | Bản đã gửi, đang chờ quyết định | Chủ kho tiếp tục sửa riêng, Admin duyệt hoặc trả lại bản gửi |
 | rejected | Đã trả lại kèm lý do | Bắt đầu lại, sửa hoặc gửi lại sau khi kiểm tra |
-| approved | Đã duyệt, kể cả trường hợp rỗng được xác nhận | Chủ kho được mở lại kèm lý do |
+| approved | Bản gửi đã duyệt | Sửa nhãn cá nhân hoặc rút quyền huấn luyện |
 
 - Chủ sở hữu có thể xem, gán và gửi duyệt tài liệu của mình. Admin chỉ được xem bản gửi huấn luyện đã chia sẻ qua `/api/reviews`. Admin không được phê duyệt hoặc trả lại bản mình gửi, bản do mình cập nhật nhãn gần nhất hoặc bản vẫn có nhãn do mình gán.
 - Các thao tác chuyển trạng thái yêu cầu tài liệu đã trích xuất xong. Danh sách và thống kê chỉ tính những tài liệu này. API gán nhãn cũ vẫn hỗ trợ lưu nháp trước khi trích xuất xong.
 - Mỗi lần thay đổi tạo một phiên bản và lưu hành động, người thực hiện, thời điểm, ghi chú và ảnh chụp nhãn. Việc gửi lại cùng danh sách nhãn không tạo phiên bản thừa. Lịch sử phụ thuộc vòng đời tài liệu và bị xóa theo tài liệu.
-- Các bản đang chờ duyệt hoặc đã duyệt bị khóa chỉnh sửa. Không thể đổi tên hay xóa cưỡng bức một nhãn đang xuất hiện trong bản khóa. Nếu thao tác tác động đến nhiều bộ hoặc nhiều tài liệu, chỉ một bản khóa cũng khiến toàn bộ thay đổi bị hủy. Có thể tắt nhãn để ngăn gán mới và giữ nhãn đã gán.
+- Từ 0013, chỉnh sửa cá nhân không làm thay đổi bản gửi. Trong phản hồi chi tiết, `labels` và `revision` thuộc bản cá nhân. `contribution` chứa nhãn, trạng thái và revision của bản gửi đang có hiệu lực. Danh sách tiến độ và số đếm ưu tiên trạng thái đóng góp khi có bản gửi còn hiệu lực.
 - `source` cho biết nguồn từng nhãn. Giá trị `manual` áp dụng cho nhãn do người dùng gán, `imported` cho nhãn CMU, `legacy` cho dữ liệu cũ không rõ nguồn. Khi nâng cấp, nhãn có người gán được coi là thủ công. Nhãn thiếu người gán trên tài liệu có metadata nguồn CMU được suy đoán là nhập từ CMU. Quyết định duyệt độc lập với nguồn. Phim nhập không có nhãn vẫn chờ xử lý.
 - Trạng thái `completed` chỉ có nghĩa là đã gửi duyệt. Với bộ rỗng, phải gửi `confirm_empty=true`. Nếu có nhãn, cờ này phải là false hoặc được bỏ qua. Không suy ra mẫu âm từ một danh sách nhãn rỗng.
 
@@ -64,7 +64,7 @@ Dùng **Authorize** để chuyển tài khoản khi thử các thao tác. Ví d�
 | 7. Admin duyệt | POST thêm /review | `{"expected_revision":3,"decision":"approve","note":"Đã đối chiếu nội dung"}` |
 | 8. Chủ kho xem lịch sử | GET thêm /history | Phiên bản mới nhất đứng trước |
 
-Nếu cần trả lại ở bước 7, gửi `{"expected_revision":3,"decision":"reject","note":"Kiểm tra thêm nhãn thể loại"}`. Lý do không được rỗng. Để sửa bản đã duyệt, chủ kho gọi POST thêm `/reopen` với `{"expected_revision":4,"note":"Cần đối chiếu lại"}`. Bản mở lại trở về `in_progress` và cần duyệt lại.
+Nếu cần trả lại ở bước 7, gửi `{"expected_revision":3,"decision":"reject","note":"Kiểm tra thêm nhãn thể loại"}`. Admin dùng revision của bản gửi. Chủ kho dùng revision cá nhân mới nhất để sửa hoặc rút quyền. Ví dụ sau khi duyệt và chưa có thay đổi khác, POST thêm `/withdraw` với `{"expected_revision":4}`. Xem [phạm vi rút quyền](privacy.md).
 
 **Trường hợp không có nhãn phù hợp.** Với bản pending mới, gửi thẳng POST thêm `/submit` với `{"expected_revision":0,"confirm_empty":true,"share_for_training":true}`. Người khác vẫn phải duyệt. Thống kê tính bản này trong `approved` và cả tập con `approved_empty` sau khi được duyệt.
 
@@ -89,7 +89,7 @@ Các lệnh POST chuyển trạng thái bắt buộc gửi `expected_revision` l
 |---|---|
 | 403 | Kiểm tra vai trò hoặc chọn người duyệt độc lập |
 | 404 | Kiểm tra tài liệu, bộ nhãn và quyền xem |
-| 409 | Đọc lại bản hiện tại. Kiểm tra phiên bản, trạng thái khóa hoặc tình trạng trích xuất trước khi quyết định tiếp |
+| 409 | Đọc lại revision mới nhất, kiểm tra bản đã chia sẻ và tình trạng trích xuất |
 | 422 | Kiểm tra dữ liệu gửi lên, lý do trả lại, xác nhận rỗng hoặc nhãn sai bộ |
 
 Mã liên quan nằm trong `backend/app/api/routes/annotations.py`, `backend/app/services/annotations.py`, `backend/app/models/annotation.py` và `backend/alembic/versions/0006_annotation_workflow.py`. Mọi thay đổi nhãn nên đi qua API hoặc dịch vụ được tích hợp lịch sử. Ghi trực tiếp SQL vào document_labels không cập nhật quy trình.

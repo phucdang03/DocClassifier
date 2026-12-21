@@ -212,12 +212,20 @@ function Versions({ dataset }) {
           >
             {data[0].map((v) => (
               <option value={v.id} key={v.id}>
-                Phiên bản {v.version} · {names[v.status]}
+                Phiên bản {v.version} ·{" "}
+                {v.withdrawal_affected ? "Đã rút quyền" : names[v.status]}
               </option>
             ))}
           </select>
           <Pager {...{ page, set, count: data[0].length }} />
-          <Version key={current.id} url={url + "/" + current.version} />
+          {current.withdrawal_affected ? (
+            <div className="note" role="status">
+              Chủ kho đã rút quyền sử dụng một mẫu trong phiên bản này. Hãy tạo
+              phiên bản mới để tiếp tục huấn luyện.
+            </div>
+          ) : (
+            <Version key={current.id} url={url + "/" + current.version} />
+          )}
         </>
       ) : (
         <>
@@ -468,9 +476,13 @@ export function Models() {
       <Title
         title="Mô hình"
         sub={
-          state.active_id
-            ? "Đang sử dụng mô hình #" + state.active_id
-            : "Chưa kích hoạt mô hình"
+          state.withdrawal_affected
+            ? "Tạm ngừng mô hình #" +
+              state.active_id +
+              " vì có mẫu bị rút quyền"
+            : state.active_id
+              ? "Đang sử dụng mô hình #" + state.active_id
+              : "Chưa kích hoạt mô hình"
         }
       >
         {state.active_id && (

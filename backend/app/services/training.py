@@ -17,7 +17,7 @@ from app.services.datasets import iter_samples
 def train(
     db: Session, version: DatasetVersion, config: TrainConfig, *, retraining: dict | None = None
 ):
-    if not version.source_verified:
+    if version.withdrawal_affected or not version.source_verified:
         raise HTTPException(409, "Chưa xác minh nguồn dữ liệu")
     if version.status != "frozen":
         raise HTTPException(409, "Chỉ huấn luyện trên phiên bản frozen")
@@ -42,6 +42,9 @@ def train(
             digest = hashlib.file_digest(file, "sha256").hexdigest()
         # Serialize version allocation per label set on PostgreSQL.
         db.scalar(select(LabelSet.id).where(LabelSet.id == sid).with_for_update())
+        # Normal training releases its read transaction while fitting. Re-check on publish.
+        if db.scalar(select(DatasetVersion.withdrawal_affected).where(DatasetVersion.id == vid)):
+            raise HTTPException(409, "Đã rút quyền trong khi huấn luyện")
         last = db.scalar(
             select(func.max(ModelVersion.version)).where(ModelVersion.label_set_id == sid)
         )

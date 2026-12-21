@@ -27,6 +27,8 @@ def get_version(db: DbSession, dataset_id: int, version: int):
     row = db.scalar(stmt)
     if not row:
         raise HTTPException(404, "Không tìm thấy phiên bản")
+    if row.withdrawal_affected:
+        raise HTTPException(409, "Phiên bản bị cách ly vì chủ kho đã rút quyền huấn luyện")
     return row
 
 

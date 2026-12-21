@@ -30,13 +30,15 @@ def load_verified(db: Session, model: ModelVersion):
         or model.config.get("sklearn_version") != sklearn.__version__
         or db.scalar(
             select(DatasetVersion.status).where(
-                DatasetVersion.id == model.dataset_version_id, DatasetVersion.source_verified
+                DatasetVersion.id == model.dataset_version_id,
+                DatasetVersion.source_verified,
+                ~DatasetVersion.withdrawal_affected,
             )
         )
         != "frozen"
     ):
         raise HTTPException(
-            409, "Mô hình không tương thích hoặc dataset chưa được xác minh và đóng băng"
+            409, "Mô hình không tương thích hoặc dataset chưa sẵn sàng hay đã bị rút quyền"
         )
     if not re.fullmatch(r"models/[0-9a-f]{32}\.joblib", model.artifact_uri):
         raise HTTPException(409, "Đường dẫn mô hình không hợp lệ")

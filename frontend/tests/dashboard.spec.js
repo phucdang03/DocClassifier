@@ -34,10 +34,20 @@ test("Dự đoán, gửi phản hồi, duyệt độc lập và huấn luyện l
   });
   await click("Dự đoán AI");
   await click("Dự đoán và lưu");
-  await click("Xác nhận và gửi duyệt");
+  await click("Lưu nhãn vào kho riêng");
+  await expect(page.getByText("Nhãn cá nhân", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".choices input:checked").first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Rút quyền huấn luyện" }),
+  ).toHaveCount(0);
+  await click("Chia sẻ để huấn luyện");
+  await expect(page.getByRole("dialog")).toContainText("toàn bộ văn bản");
+  await click("Đồng ý và gửi duyệt");
   await expect(page.locator("main .badge.completed")).toBeVisible();
   const url = page.url().replace("/ai", "");
   await click("Đăng xuất");
+  await expect(page.getByLabel("Email")).toBeVisible();
   await login(page, "admin");
   await page.goto(url);
   await expect(page.getByText(/Không tìm thấy tài liệu/)).toBeVisible();
@@ -138,4 +148,44 @@ test("Khôi phục tệp bị gián đoạn trước khi nhận việc", async (
   await expect(page.getByText("Nội dung trích xuất")).toBeVisible({
     timeout: 12000,
   });
+});
+
+test("Sửa nhãn riêng và rút quyền của mẫu đã được duyệt", async ({ page }) => {
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await login(page, "user");
+  // The first seeded document belongs to this user and was used in dataset 1.
+  await page.goto("/#doc/1");
+  const personal = page
+    .locator(".choices")
+    .getByRole("checkbox", { name: "Giáo dục" });
+  await expect(personal).not.toBeChecked();
+  await personal.check();
+  await click("Lưu nhãn");
+  await expect(
+    page.getByText("Đã lưu nhãn riêng", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(personal).toBeChecked();
+  const grants = page.getByRole("region", { name: "Đóng góp huấn luyện" });
+  await expect(grants).toContainText("Kinh tế");
+  await expect(grants).not.toContainText("Giáo dục");
+  await click("Rút quyền huấn luyện");
+  await click("Xác nhận rút quyền");
+  await expect(
+    page.getByText("Đã rút quyền huấn luyện", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(personal).toBeChecked();
+  await expect(grants).toContainText("Chia sẻ để huấn luyện");
+  await click("Lịch sử");
+  await expect(page.getByText(/· Đã rút quyền/)).toBeVisible();
+  await click("Đăng xuất");
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await login(page, "admin");
+  await page.locator("nav").getByText("Tập dữ liệu").click();
+  await expect(page.getByText(/Chủ kho đã rút quyền sử dụng/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Huấn luyện", exact: true }),
+  ).toHaveCount(0);
 });

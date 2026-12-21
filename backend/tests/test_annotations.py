@@ -131,33 +131,31 @@ def test_explicit_empty_and_pending(client, case):
     act(client, c, "submit", 4, code=422, confirm_empty=True)
 
 
-def test_locked_label_sets_and_legacy_put_are_atomic(client, case):
+def test_editing_a_pending_or_approved_copy_keeps_the_original_submission(client, case):
     c = case
     url = c.root + "/labels"
     assert client.put(url, json={"label_ids": [c.a, c.c]}, headers=c.owner).status_code == 200
     act(client, c, "submit", 1)
-    assert edit(client, c, []).status_code == 409
-    assert client.put(url, json={"label_ids": []}, headers=c.owner).status_code == 409
-    assert len(client.get(url, headers=c.owner).json()) == 2
-    assert (
-        client.put(
-            url + f"?label_set_id={c.sid}", json={"label_ids": []}, headers=c.owner
-        ).status_code
-        == 200
-    )
+    assert edit(client, c, [c.b], 2).status_code == 200
+    assert edit(client, c, [], 2).status_code == 409
+    assert {x["label_id"] for x in client.get(url, headers=c.owner).json()} == {c.b, c.c}
+    detail = client.get(f"/api/reviews/{c.doc}?label_set_id=1", headers=c.staff).json()
+    assert detail["labels"] == ["Drama"] and detail["revision"] == 2
+    stats = "/api/annotations/stats?label_set_id=1"
+    assert client.get(stats, headers=c.owner).json()["completed"] == 1
     assert act(client, c, "review", 2, c.staff, decision="approve")["status"] == "approved"
-    assert edit(client, c, [c.b]).status_code == 409
-    assert client.delete(f"/api/labels/{c.a}?force=true", headers=c.admin).status_code == 409
-    assert (
-        client.patch(f"/api/labels/{c.a}", json={"name": "Changed"}, headers=c.admin).status_code
-        == 409
-    )
-    act(client, c, "reopen", 3, c.admin, 404, note="admin")
-    act(client, c, "reopen", 3, c.staff, 422, note=" ")
-    approved = client.get(c.path, headers=c.owner).json()
-    assert approved["labels"][0]["name"] == "Drama" and approved["revision"] == 3
-    assert act(client, c, "reopen", 3, c.owner, note="Sửa nhãn")["status"] == "in_progress"
-    assert edit(client, c, [c.b], 4).status_code == 200
+    current = client.get(c.path, headers=c.owner).json()
+    assert current["revision"] == 4 and current["labels"][0]["label_id"] == c.b
+    assert current["contribution"] == dict(revision=2, status="approved", labels=["Drama"])
+    assert client.get(stats, headers=c.owner).json()["approved"] == 1
+    assert edit(client, c, [], 4).status_code == 200
+    assert client.put(url, json={"label_ids": [999]}, headers=c.owner).status_code == 422
+    assert [x["label_id"] for x in client.get(url, headers=c.owner).json()] == [c.c]
+    act(client, c, "submit", 5, code=409, confirm_empty=True)
+    act(client, c, "withdraw", 5, c.admin, 404)
+    act(client, c, "withdraw", 5, c.owner)
+    assert client.get(stats, headers=c.owner).json()["approved"] == 0
+    assert client.get(c.path, headers=c.owner).json()["revision"] == 6
 
 
 def test_permissions_self_review_and_stale_requests(client, case):

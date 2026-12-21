@@ -89,3 +89,39 @@ class AnnotationEvent(Base):
     labels: Mapped[list[dict]] = mapped_column(JSON)
     confirmed_empty: Mapped[bool]
     annotation: Mapped[DocumentAnnotation] = relationship(back_populates="events")
+
+
+class TrainingContribution(Base):
+    """An explicit grant references one immutable submission, never live personal labels."""
+
+    __tablename__ = "training_contributions"
+    document_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    label_set_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    revision: Mapped[int] = mapped_column(primary_key=True)
+    status: Mapped[str] = mapped_column(String(20))
+    decision_revision: Mapped[int | None]
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["document_id", "label_set_id", "revision"],
+            [
+                "annotation_events.document_id",
+                "annotation_events.label_set_id",
+                "annotation_events.revision",
+            ],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(
+            "status IN ('completed','approved','rejected','reopened')",
+            name="ck_contribution_status",
+        ),
+        Index(
+            "uq_active_contribution",
+            "document_id",
+            "label_set_id",
+            unique=True,
+            postgresql_where=withdrawn_at.is_(None) & status.in_(["completed", "approved"]),
+            sqlite_where=withdrawn_at.is_(None) & status.in_(["completed", "approved"]),
+        ),
+        Index("ix_contribution_queue", "label_set_id", "status", "document_id"),
+    )
