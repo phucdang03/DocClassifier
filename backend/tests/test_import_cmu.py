@@ -337,8 +337,7 @@ def test_failure_rolls_back_and_removes_files(
 
 def test_imported_data_works_through_api(client, dataset, session_factory, make_user):
     admin = make_user("admin@example.com", role="admin")
-    make_user("owner@example.com")
-    assert run(dataset, session_factory) == 0
+    assert run(dataset, session_factory, owner="admin@example.com") == 0
 
     stats = client.get("/api/labels/stats", headers=admin).json()
     assert stats["total_extracted_documents"] == 5 and stats["unlabeled_documents"] == 0

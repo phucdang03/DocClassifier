@@ -49,6 +49,7 @@ def submit(db: Session, user: User, document_id: int, prediction_id: int, data: 
         "submit",
         current.revision if current else 0,
         confirm_empty=data.confirm_empty,
+        share_for_training=data.share_for_training,
         note=data.note,
         prediction_id=pred.id,
     )

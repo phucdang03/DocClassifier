@@ -9,6 +9,7 @@ class CandidateTests(unittest.TestCase):
         "CHANGELOG.md",
         "compose.production.yml",
         "backend/alembic/versions/0011_account_security.py",
+        "backend/alembic/versions/0012_privacy.py",
         "frontend/package-lock.json",
     }
 

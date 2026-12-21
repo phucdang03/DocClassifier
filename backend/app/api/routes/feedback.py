@@ -43,6 +43,8 @@ def retrain(model_id: int, data: Retrain, db: DbSession) -> ModelOut:
     if not parent:
         raise HTTPException(404, "Không tìm thấy mô hình")
     source = db.get(DatasetVersion, parent.dataset_version_id)
+    if not source or not source.source_verified:
+        raise HTTPException(404, "Không tìm thấy mô hình")
     if source.status != "frozen" or parent.algorithm != "tfidf-logistic-ovr":
         raise HTTPException(409, "Mô hình nguồn không phù hợp")
     config = data.training or TrainConfig(**{k: parent.config[k] for k in TrainConfig.model_fields})

@@ -79,6 +79,8 @@ class AnnotationEvent(Base):
     prediction_id: Mapped[int | None] = mapped_column(
         ForeignKey("predictions.id", name="fk_event_prediction", ondelete="SET NULL"), index=True
     )
+    # Only a new, explicit submission can authorize this exact text and revision.
+    shared_text_sha256: Mapped[str | None] = mapped_column(String(64))
     action: Mapped[str] = mapped_column(String(30))
     status: Mapped[str] = mapped_column(String(20))
     actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

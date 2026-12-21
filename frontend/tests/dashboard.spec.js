@@ -40,8 +40,17 @@ test("Dự đoán, gửi phản hồi, duyệt độc lập và huấn luyện l
   await click("Đăng xuất");
   await login(page, "admin");
   await page.goto(url);
+  await expect(page.getByText(/Không tìm thấy tài liệu/)).toBeVisible();
+  await nav("Gán nhãn & duyệt");
+  await expect(page.getByText("phan-tich.txt")).toHaveCount(0);
+  const review = page.getByRole("button", { name: "Xem để duyệt" }).last();
+  await review.click();
+  await expect(page.locator("dialog article")).toHaveText(
+    "đầu tư thị trường kinh tế doanh nghiệp",
+  );
+  await expect(page.locator("dialog")).not.toContainText("phan-tich.txt");
   await click("Phê duyệt");
-  await expect(page.locator("main .badge.approved")).toBeVisible();
+  await expect(page.getByText("Đã phê duyệt", { exact: true })).toBeVisible();
   await nav("Bộ nhãn");
   await click("Thêm nhãn");
   await page.getByLabel("Tên", { exact: true }).fill("Công nghệ");
@@ -112,7 +121,8 @@ test("Tạo, khóa và huấn luyện từ tập dữ liệu mới", async ({ pa
   await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
   await page.getByPlaceholder("Tìm theo tên tài liệu").fill("học sinh");
   await click("Tìm");
-  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.getByText("Chưa có tài liệu phù hợp")).toBeVisible();
+  await expect(page.locator("tbody tr")).toHaveCount(0);
 });
 
 test("Khôi phục tệp bị gián đoạn trước khi nhận việc", async ({ page }) => {

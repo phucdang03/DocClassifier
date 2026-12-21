@@ -1,13 +1,13 @@
 # Quản lý tập dữ liệu
 
-Bước này dùng lại bốn bảng dataset hiện có. Nếu đang ở 0006, chỉ cần cập nhật backend. Nếu đang ở bản cũ hơn, làm theo [hướng dẫn nâng cấp bước 2](annotations.md) trước.
+Xem [hướng dẫn nâng cấp](privacy.md) trước khi dùng dữ liệu cũ. Các phiên bản tạo trước 0012 được bảo toàn và cách ly khỏi API.
 
 ```bash
 docker compose up -d --build backend
 docker compose exec backend alembic current
 ```
 
-Kiểm tra kết quả là 0006. Mở http://localhost:8000/docs và dùng Authorize. Admin tạo dataset, tạo phiên bản, đóng băng và xóa nháp. Admin có thể xem và xuất toàn văn tài liệu của mọi chủ sở hữu. Tài khoản user không có quyền truy cập module này.
+Kiểm tra kết quả là 0012. Mở http://localhost:8000/docs và dùng Authorize. Admin tạo dataset, tạo phiên bản, đóng băng và xóa nháp. Admin chỉ xem và xuất bản chụp từ nguồn đã xác minh. Tài khoản user không có quyền truy cập module này.
 
 ## Thử với dữ liệu đã duyệt
 
@@ -33,7 +33,7 @@ Mỗi dòng JSONL có dạng sau.
 
 ## Quy tắc chọn mẫu
 
-- Khi tạo phiên bản, hệ thống lấy toàn bộ tài liệu extracted có văn bản khác trắng và sự kiện approved đúng revision hiện tại của bộ nhãn. Chỉ khi bật include_empty mới lấy thêm các mẫu rỗng được xác nhận và duyệt. Không dùng dữ liệu chưa duyệt làm mẫu âm.
+- Khi tạo phiên bản, hệ thống lấy các tài liệu extracted có văn bản khác trắng còn khớp với bản được chủ kho đồng ý chia sẻ và sự kiện approved đúng revision hiện tại của bộ nhãn. Chỉ khi bật include_empty mới lấy thêm các mẫu rỗng được xác nhận và duyệt. Không dùng dữ liệu chưa duyệt làm mẫu âm.
 - Văn bản và tên nhãn được sao chép ngay lúc tạo nháp. Mở lại hoặc sửa nhãn nguồn không cập nhật bản sao. Tạo phiên bản khác để lấy dữ liệu mới. Khóa ngoại ngăn xóa tài liệu và nhãn còn được tham chiếu, kể cả trong nháp.
 - Hệ thống nhóm văn bản giống nhau sau khi chuẩn hóa khoảng trắng rồi sắp xếp bằng SHA-256 với seed. Tỷ lệ tính trên nhóm nên số tài liệu thực tế có thể lệch. Luôn dành chỗ cho train. Với ít nhóm, validation hoặc test có thể rỗng. Kiểm tra thống kê trước khi freeze. Chưa phân tầng theo nhãn.
 - Cùng nguồn và cấu hình cho cùng cách chia. Khi nguồn thay đổi, nhóm có thể chuyển tập. Hãy lưu cấu hình riêng nếu cần tạo lại vì database chỉ lưu kết quả chia. Dùng cùng một bản frozen khi so sánh mô hình.

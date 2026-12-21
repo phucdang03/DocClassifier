@@ -56,7 +56,9 @@ def snapshot(db, sid, rows, cleanup):
     dataset = Dataset(name="DEMO · vi94 · 80 câu", label_set_id=sid)
     db.add_all([owner, dataset, *labels.values()])
     db.flush()
-    version = DatasetVersion(label_set_id=sid, dataset_id=dataset.id, version=1)
+    version = DatasetVersion(
+        source_verified=True, label_set_id=sid, dataset_id=dataset.id, version=1
+    )
     db.add(version)
     db.flush()
     for index, row in enumerate(rows, 1):

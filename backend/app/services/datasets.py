@@ -81,9 +81,10 @@ def build_version(
         select(
             Document.id,
             DocumentContent.text,
-            e.labels,
+            submitted.labels,
             e.confirmed_empty,
             submitted.prediction_id,
+            submitted.shared_text_sha256,
             Prediction.text_sha256,
         )
         .select_from(Document)
@@ -95,7 +96,7 @@ def build_version(
             & (e.label_set_id == a.label_set_id)
             & (e.revision == a.revision),
         )
-        .outerjoin(
+        .join(
             submitted,
             (submitted.document_id == a.document_id)
             & (submitted.label_set_id == a.label_set_id)
@@ -107,13 +108,19 @@ def build_version(
             a.label_set_id == sid,
             a.status == "approved",
             e.status == "approved",
+            e.action == "approved",
+            submitted.status == "completed",
+            submitted.action == "submitted",
+            submitted.actor_id == Document.owner_id,
+            submitted.shared_text_sha256.is_not(None),
         )
         .order_by(Document.id)
     )
     rows = [
         r
         for r in db.execute(stmt)
-        if (r.prediction_id is None or r.text_sha256 == sha256(r.text.encode()).hexdigest())
+        if r.shared_text_sha256 == sha256(r.text.encode()).hexdigest()
+        and (r.prediction_id is None or r.text_sha256 == r.shared_text_sha256)
         and r.text.strip()
         and (r.labels or (config.include_empty and r.confirmed_empty))
     ]
@@ -133,7 +140,9 @@ def build_version(
     last = db.scalar(
         select(func.max(DatasetVersion.version)).where(DatasetVersion.dataset_id == dataset.id)
     )
-    version = DatasetVersion(dataset_id=dataset.id, label_set_id=sid, version=(last or 0) + 1)
+    version = DatasetVersion(
+        source_verified=True, dataset_id=dataset.id, label_set_id=sid, version=(last or 0) + 1
+    )
     db.add(version)
     db.flush()
     for start in range(0, len(rows), 500):

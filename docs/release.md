@@ -31,4 +31,4 @@ python scripts/release_candidate.py "$env:TEMP/DocClassifier-$(git rev-parse --s
 
 ## Quay lui
 
-Nếu CI lỗi, giữ nguyên bản đang phục vụ và sửa trên nhánh riêng. Khi sự cố xảy ra sau triển khai, dừng ghi, lưu dữ liệu hiện tại và xác minh bản trước có tương thích với schema. Thử khôi phục đồng bộ database và storage trên cụm riêng trước khi chuyển lưu lượng. Không tự động hạ 0011 vì có thể mất trạng thái khóa, phiên và lịch sử bảo mật.
+Nếu CI lỗi, giữ nguyên bản đang phục vụ và sửa trên nhánh riêng. Khi sự cố xảy ra sau triển khai, dừng ghi, lưu dữ liệu hiện tại và xác minh bản trước có tương thích với schema. Thử khôi phục đồng bộ database và storage trên cụm riêng trước khi chuyển lưu lượng. Không tự động hạ 0012 vì sẽ mất thông tin chia sẻ. Không tự động hạ 0011 vì có thể mất trạng thái khóa, phiên và lịch sử bảo mật.

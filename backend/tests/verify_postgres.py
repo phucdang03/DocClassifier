@@ -10,12 +10,12 @@ from fastapi import HTTPException
 from sqlalchemy.orm import sessionmaker
 
 from app.models import User
-from app.services.annotations import transition
+from app.services.annotations import review_document, transition
 from app.services.documents import claim_extraction, get_accessible_document, recover_expired
 from tests.conftest import postgres_schema
 
 
-def test_upgrade_rollback_and_claim():
+def test_upgrade_rollback_and_claim(storage_dir):
     with postgres_schema(os.environ["TEST_POSTGRES_URL"]) as engine:
 
         def alembic(*args, fail=False):
@@ -60,8 +60,27 @@ def test_upgrade_rollback_and_claim():
         INSERT INTO document_labels(document_id,label_id,labeled_by) VALUES(1,1,1),(1,2,NULL);
         INSERT INTO document_contents(document_id,text,metadata) VALUES (1,'sample','{"source":"cmu_movie_summary_corpus"}');
         """)
+        alembic("upgrade", "0007")
+        alembic("upgrade", "0011")
+        storage_dir.mkdir()
+        source = storage_dir / "example.txt"
+        source.write_bytes(b"sample")
+        checks = [
+            "SELECT * FROM documents",
+            "SELECT * FROM document_contents",
+            "SELECT * FROM document_annotations ORDER BY label_set_id",
+            "SELECT document_id,label_set_id,revision,action,status,labels,occurred_at FROM annotation_events ORDER BY label_set_id",
+            "SELECT * FROM dataset_items",
+            "SELECT * FROM model_versions",
+        ]
+        before = [sql(query) for query in checks]
         alembic("upgrade", "head")
         alembic("check")
+        assert sql("SELECT version_num FROM alembic_version") == [("0012",)]
+        assert source.read_bytes() == b"sample"
+        assert [sql(query) for query in checks] == before
+        assert sql("SELECT shared_text_sha256 FROM annotation_events") == [(None,), (None,)]
+        assert sql("SELECT source_verified FROM dataset_versions") == [(False,)]
         assert sql("SELECT id,role FROM users ORDER BY id") == [
             (1, "user"),
             (2, "user"),
@@ -113,14 +132,14 @@ def test_upgrade_rollback_and_claim():
         with factory() as db:
             user = db.get(User, 1)
             doc = get_accessible_document(db, user, 1, for_update=True)
-            transition(db, doc, 1, user, "submit", 1)
+            transition(db, doc, 1, user, "submit", 1, share_for_training=True)
 
         def decide(uid, action):
             with factory() as db:
                 user = db.get(User, uid)
                 barrier.wait(timeout=10)
-                doc = get_accessible_document(db, user, 1, for_update=True)
                 try:
+                    doc = review_document(db, user, 1, 1)
                     transition(db, doc, 1, user, action, 2, note="review")
                     return 200
                 except HTTPException as exc:
@@ -128,7 +147,8 @@ def test_upgrade_rollback_and_claim():
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             votes = [pool.submit(decide, 2, "approve"), pool.submit(decide, 3, "reject")]
-            assert sorted(t.result(timeout=15) for t in votes) == [200, 409]
+            first, second = sorted(t.result(timeout=15) for t in votes)
+            assert first == 200 and second in (404, 409)
         assert sql("SELECT count(*) FROM annotation_events WHERE label_set_id=1") == [(3,)]
         assert sql("SELECT revision FROM document_annotations WHERE label_set_id=2") == [(1,)]
 
@@ -158,3 +178,27 @@ def test_concurrent_activation(client, case, pair):
     )
     assert len(client.get(url + "/history", headers=case.admin).json()) == 1
     assert client.get(url + "/readiness", headers=case.admin).json()["model_id"] == winner
+
+
+def test_incompatible_cloud_0007_is_blocked_before_migration():
+    """Minimal incompatible signature, in a schema independent of GitHub's history."""
+    with postgres_schema(os.environ["TEST_POSTGRES_URL"]) as engine:
+        env = dict(os.environ, DATABASE_URL=engine.url.render_as_string(hide_password=False))
+        with engine.begin() as db:
+            db.exec_driver_sql("""
+                CREATE TABLE alembic_version (version_num varchar(32) PRIMARY KEY);
+                INSERT INTO alembic_version VALUES ('0007');
+                CREATE TABLE document_annotations(document_id bigint, status text);
+                INSERT INTO document_annotations VALUES (10,'saved');
+            """)
+        run = subprocess.run(
+            [sys.executable, "-m", "alembic", "upgrade", "head"],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        assert run.returncode and "Incompatible 0007 schema" in run.stderr, run.stderr
+        assert "Running upgrade" not in run.stderr
+        with engine.begin() as db:
+            assert db.exec_driver_sql("SELECT * FROM alembic_version").all() == [("0007",)]
+            assert db.exec_driver_sql("SELECT * FROM document_annotations").all() == [(10, "saved")]

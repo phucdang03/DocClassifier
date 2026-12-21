@@ -20,7 +20,9 @@ detail = versions + "/{version}"
 
 def get_version(db: DbSession, dataset_id: int, version: int):
     stmt = select(DatasetVersion).where(
-        DatasetVersion.dataset_id == dataset_id, DatasetVersion.version == version
+        DatasetVersion.source_verified,
+        DatasetVersion.dataset_id == dataset_id,
+        DatasetVersion.version == version,
     )
     row = db.scalar(stmt)
     if not row:
@@ -88,7 +90,7 @@ def list_versions(
         raise HTTPException(404, "Không tìm thấy dataset")
     return db.scalars(
         select(DatasetVersion)
-        .where(DatasetVersion.dataset_id == dataset_id)
+        .where(DatasetVersion.source_verified, DatasetVersion.dataset_id == dataset_id)
         .order_by(DatasetVersion.version.desc())
         .offset(offset)
         .limit(limit)

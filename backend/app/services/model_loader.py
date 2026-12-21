@@ -29,11 +29,15 @@ def load_verified(db: Session, model: ModelVersion):
         or model.preprocessing_version != "word-tfidf-v1"
         or model.config.get("sklearn_version") != sklearn.__version__
         or db.scalar(
-            select(DatasetVersion.status).where(DatasetVersion.id == model.dataset_version_id)
+            select(DatasetVersion.status).where(
+                DatasetVersion.id == model.dataset_version_id, DatasetVersion.source_verified
+            )
         )
         != "frozen"
     ):
-        raise HTTPException(409, "Mô hình không tương thích hoặc dataset chưa đóng băng")
+        raise HTTPException(
+            409, "Mô hình không tương thích hoặc dataset chưa được xác minh và đóng băng"
+        )
     if not re.fullmatch(r"models/[0-9a-f]{32}\.joblib", model.artifact_uri):
         raise HTTPException(409, "Đường dẫn mô hình không hợp lệ")
     try:

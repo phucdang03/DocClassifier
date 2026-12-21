@@ -121,6 +121,9 @@ function Choices({ labels, ids, set }) {
     </div>
   );
 }
+const sharingNotice =
+  "Chia sẻ toàn bộ văn bản trích xuất và nhãn của bộ này với Admin để duyệt? Nếu được duyệt, dữ liệu có thể được lưu, xuất và dùng để huấn luyện. Mở lại không xóa các bản đã tạo.";
+
 function Feedback({ url, pred, ann, labels }) {
   const { run } = useApp(),
     [ids, set] = useState(pred.predicted_label_ids),
@@ -136,9 +139,14 @@ function Feedback({ url, pred, ann, labels }) {
         <Form
           label={accept ? "Xác nhận và gửi duyệt" : "Gửi nhãn đã sửa để duyệt"}
           submit={({ note }) => {
-            if (confirm("Thay thế nhãn của bộ hiện tại và gửi duyệt?"))
+            if (
+              confirm(
+                "Thao tác này thay thế nhãn của bộ hiện tại. " + sharingNotice,
+              )
+            )
               run(async () => {
                 await post(url + "/feedback", {
+                  share_for_training: true,
                   decision: accept ? "accept" : "correct",
                   ...(!accept && { label_ids: ids }),
                   expected_revision: ann.revision,
@@ -150,6 +158,10 @@ function Feedback({ url, pred, ann, labels }) {
           }}
         >
           <h3>Phản hồi cho AI</h3>
+          <p>
+            Gửi duyệt sẽ chia sẻ văn bản và nhãn để huấn luyện. Để lưu riêng,
+            hãy dùng “Lưu nhãn” ở phần gán nhãn.
+          </p>
           <Choices {...{ labels, ids, set }} />
           {!ids.length && (
             <label className="check">
@@ -230,21 +242,13 @@ function Predictions({ root, ann, labels }) {
   );
 }
 function Annotation({ ann, labels, root, path }) {
-  const { admin, sid, run, me } = useApp(),
+  const { sid, run } = useApp(),
     [ids, set] = useState(ann.labels.map((l) => l.label_id)),
     [note, write] = useState("");
   const locked = ["approved", "completed"].includes(ann.status);
   const unchanged =
     ids.length === ann.labels.length &&
     ann.labels.every((l) => ids.includes(l.label_id));
-  const canReview =
-    admin &&
-    ann.status === "completed" &&
-    ![
-      ann.completed_by,
-      ann.annotated_by,
-      ...ann.labels.map((l) => l.labeled_by),
-    ].includes(me.id);
   function act(action, extra = {}) {
     run(() =>
       post(path + "/" + action, { expected_revision: ann.revision, ...extra }),
@@ -290,45 +294,35 @@ function Annotation({ ann, labels, root, path }) {
               disabled={!unchanged}
               onClick={() => {
                 if (
-                  ids.length ||
-                  confirm("Xác nhận tài liệu không có nhãn phù hợp?")
+                  (ids.length ||
+                    confirm("Xác nhận tài liệu không có nhãn phù hợp?")) &&
+                  confirm(sharingNotice)
                 )
-                  act("submit", { confirm_empty: !ids.length });
+                  act("submit", {
+                    share_for_training: true,
+                    confirm_empty: !ids.length,
+                  });
               }}
             >
               Gửi duyệt
             </button>
           </div>
+          <p>
+            Lưu nhãn giữ dữ liệu trong kho riêng. Gửi duyệt sẽ chia sẻ văn bản
+            và nhãn để huấn luyện.
+          </p>
           {!unchanged && <p>Lưu thay đổi trước khi gửi duyệt.</p>}
         </>
       )}
-      {locked && admin && (
+      {locked && (
         <>
           <textarea
-            placeholder="Ghi chú hoặc lý do trả lại, mở lại"
+            placeholder="Lý do mở lại để sửa nhãn"
             value={note}
             maxLength={2000}
             onChange={(e) => write(e.target.value)}
           />
           <div className="actions">
-            {canReview && (
-              <>
-                <button
-                  className="primary"
-                  onClick={() =>
-                    act("review", { decision: "approve", note: note || null })
-                  }
-                >
-                  Phê duyệt
-                </button>
-                <button
-                  disabled={!note.trim()}
-                  onClick={() => act("review", { decision: "reject", note })}
-                >
-                  Trả lại
-                </button>
-              </>
-            )}
             <button
               disabled={!note.trim()}
               onClick={() => act("reopen", { note })}
@@ -402,7 +396,7 @@ function Extracted({ root }) {
   );
 }
 export function DocumentView({ id }) {
-  const { me, admin, run, reload } = useApp(),
+  const { me, run, reload } = useApp(),
     root = "/documents/" + id,
     [data, loading] = useData(root),
     doc = data?.[0],
@@ -414,7 +408,7 @@ export function DocumentView({ id }) {
     }
   }, [waiting]);
   if (!data) return loading;
-  const manage = admin || me.id === doc.owner_id;
+  const manage = me.id === doc.owner_id;
   return (
     <>
       <a className="link" href="#docs">

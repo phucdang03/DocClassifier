@@ -301,8 +301,105 @@ export function Documents() {
     </>
   );
 }
-export function Queue() {
+function Review({ id, close }) {
+  const { sid, run, busy } = useApp(),
+    [data, loading] = useData("/reviews/" + id + "?label_set_id=" + sid),
+    [note, write] = useState("");
+  const item = data?.[0];
+  function decide(decision) {
+    run(
+      () =>
+        post("/documents/" + id + "/annotations/" + sid + "/review", {
+          expected_revision: item.revision,
+          decision,
+          note: note.trim() || null,
+        }),
+      decision === "approve" ? "Đã phê duyệt" : "Đã trả lại",
+    );
+  }
+  return (
+    <Modal title={"Bản gửi #" + id} close={close}>
+      {item ? (
+        <div className="stack">
+          <article>{item.text}</article>
+          <div>
+            {item.labels.length
+              ? item.labels.map((name) => (
+                  <span className="tag" key={name}>
+                    {name}
+                  </span>
+                ))
+              : "Đã xác nhận không có nhãn"}
+          </div>
+          <textarea
+            aria-label="Ghi chú duyệt"
+            placeholder="Ghi chú hoặc lý do trả lại"
+            maxLength={2000}
+            value={note}
+            onChange={(e) => write(e.target.value)}
+          />
+          <div className="actions">
+            <button
+              disabled={busy || !note.trim()}
+              onClick={() => decide("reject")}
+            >
+              Trả lại
+            </button>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => decide("approve")}
+            >
+              Phê duyệt
+            </button>
+          </div>
+        </div>
+      ) : (
+        loading
+      )}
+    </Modal>
+  );
+}
+
+function Reviews() {
   const { sid } = useApp(),
+    [page, set] = useState(0),
+    [id, open] = useState(null),
+    [data, loading] = useData(
+      "/reviews?label_set_id=" + sid + "&limit=12&offset=" + page * 12,
+    );
+  return (
+    <section className="card">
+      <h2>Bản gửi huấn luyện</h2>
+      <p>
+        Chỉ hiển thị văn bản và nhãn mà chủ kho đồng ý chia sẻ trong bộ hiện
+        tại.
+      </p>
+      {data ? (
+        <>
+          {data[0].map((item) => (
+            <div className="line" key={item.document_id}>
+              <strong>
+                Bản gửi #{item.document_id} · Lần sửa {item.revision}
+              </strong>
+              <button onClick={() => open(item.document_id)}>
+                Xem để duyệt
+              </button>
+            </div>
+          ))}
+          {!data[0].length && <Empty>Không có bản gửi chờ duyệt</Empty>}
+          <Pager page={page} set={set} count={data[0].length} />
+        </>
+      ) : (
+        loading
+      )}
+      {id && <Review id={id} close={() => open(null)} />}
+    </section>
+  );
+}
+
+export function Queue() {
+  const { sid, admin } = useApp(),
     [status, filter] = useState(location.hash.split("/")[1] || ""),
     [page, set] = useState(0);
   const [data, loading] = useData(
@@ -316,9 +413,11 @@ export function Queue() {
     <>
       <Title
         title="Gán nhãn & duyệt"
-        sub="Chọn một tài liệu đã trích xuất để xử lý trong bộ nhãn hiện tại."
+        sub="Lọc và gán nhãn cho tài liệu trong kho riêng của bạn."
       />
+      {admin && <Reviews />}
       <section className="card">
+        {admin && <h2>Kho của tôi</h2>}
         <div className="tabs">
           {["", ...stages.slice().reverse()].map((k) => (
             <button

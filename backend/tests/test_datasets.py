@@ -48,7 +48,7 @@ def test_snapshot(client, case):
     assert client.post(v + "/freeze", headers=c.owner).status_code == 403
     assert client.post(v + "/freeze", headers=c.admin).json()["status"] == "frozen"
     assert client.delete(v, headers=c.admin).status_code == 409
-    act(client, c, "reopen", 3, c.staff, note="Review")
+    act(client, c, "reopen", 3, c.owner, note="Review")
     assert edit(client, c, [c.b], 4).status_code == 200
     assert client.post(path, headers=c.admin, json={}).status_code == 409
     assert client.get(v + "/items?split=test", headers=c.staff).json() == []

@@ -1,6 +1,8 @@
 # Gán nhãn và kiểm duyệt tài liệu
 
-Bản 0006 mở rộng backend của bước 1. Mỗi cặp tài liệu và bộ nhãn có tiến độ riêng. Một tài liệu có thể đã duyệt thể loại phim nhưng chưa được xem xét trong bộ ngôn ngữ. Chỉ chọn kết quả `approved` thuộc đúng bộ, trên tài liệu `extracted`, khi xây dựng tập huấn luyện ở bước 3.
+Bản 0006 mở rộng backend của bước 1. Mỗi cặp tài liệu và bộ nhãn có tiến độ riêng. Một tài liệu có thể đã duyệt thể loại phim nhưng chưa được xem xét trong bộ ngôn ngữ. Từ 0012, chỉ chọn kết quả đã được chủ kho đồng ý chia sẻ và được duyệt (`approved`) thuộc đúng bộ, trên tài liệu `extracted`, khi xây dựng tập huấn luyện ở bước 3.
+
+Xem [quyền riêng tư](privacy.md) trước khi gửi. Chỉ gửi `share_for_training=true` khi chủ kho đồng ý chia sẻ văn bản và nhãn để duyệt, xuất và huấn luyện. Dùng PUT để lưu riêng.
 
 ## 1. Nâng cấp từ 0005
 
@@ -18,7 +20,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend
 ```
 
-Kết quả cần thấy là `0006 (head)`. Nếu cài mới, dùng `.env.example` theo README, cấu hình thông tin kết nối và khóa bí mật trước khi khởi động. Khi chạy Python trực tiếp, dùng Python 3.12 từ thư mục backend, cấu hình `DATABASE_URL` và `SECRET_KEY`, cài `requirements.txt`, chạy `alembic upgrade head`, `alembic check` và `uvicorn app.main:app`.
+Kết quả cần thấy là `0012 (head)`. Nếu cài mới, dùng `.env.example` theo README, cấu hình thông tin kết nối và khóa bí mật trước khi khởi động. Khi chạy Python trực tiếp, dùng Python 3.12 từ thư mục backend, cấu hình `DATABASE_URL` và `SECRET_KEY`, cài `requirements.txt`, chạy `alembic upgrade head`, `alembic check` và `uvicorn app.main:app`.
 
 **Chuyển đổi dữ liệu.** Migration thêm cột `source` cho từng liên kết nhãn, tạo bảng `document_annotations` với khóa ghép tài liệu và bộ nhãn, cùng bảng `annotation_events` lưu lịch sử theo số phiên bản. Nhãn cũ giữ nguyên ID, người gán và thời điểm. Mỗi bộ đã có nhãn bắt đầu ở `in_progress`, phiên bản 1, với một sự kiện `migrated`. Không tự phê duyệt. Lịch sử trước lúc nâng cấp không thể tái tạo ngoài ảnh chụp này. Không tạo sẵn mọi tổ hợp tài liệu và bộ nhãn.
 
@@ -32,9 +34,9 @@ Kết quả cần thấy là `0006 (head)`. Nếu cài mới, dùng `.env.exampl
 | in_progress | Đang làm hoặc có nhãn đã nhập chưa được xác nhận | Sửa nhãn, gửi duyệt |
 | completed | Người gán đã gửi, đang chờ quyết định | Duyệt, trả lại hoặc mở lại |
 | rejected | Đã trả lại kèm lý do | Bắt đầu lại, sửa hoặc gửi lại sau khi kiểm tra |
-| approved | Đã duyệt, kể cả trường hợp rỗng được xác nhận | Chỉ admin được mở lại kèm lý do |
+| approved | Đã duyệt, kể cả trường hợp rỗng được xác nhận | Chủ kho được mở lại kèm lý do |
 
-- Chủ sở hữu có thể xem, gán và gửi duyệt tài liệu của mình. Admin có thể làm việc với mọi tài liệu. Admin không được phê duyệt hoặc trả lại bản mình gửi, bản do mình cập nhật nhãn gần nhất hoặc bản vẫn có nhãn do mình gán.
+- Chủ sở hữu có thể xem, gán và gửi duyệt tài liệu của mình. Admin chỉ được xem bản gửi huấn luyện đã chia sẻ qua `/api/reviews`. Admin không được phê duyệt hoặc trả lại bản mình gửi, bản do mình cập nhật nhãn gần nhất hoặc bản vẫn có nhãn do mình gán.
 - Các thao tác chuyển trạng thái yêu cầu tài liệu đã trích xuất xong. Danh sách và thống kê chỉ tính những tài liệu này. API gán nhãn cũ vẫn hỗ trợ lưu nháp trước khi trích xuất xong.
 - Mỗi lần thay đổi tạo một phiên bản và lưu hành động, người thực hiện, thời điểm, ghi chú và ảnh chụp nhãn. Việc gửi lại cùng danh sách nhãn không tạo phiên bản thừa. Lịch sử phụ thuộc vòng đời tài liệu và bị xóa theo tài liệu.
 - Các bản đang chờ duyệt hoặc đã duyệt bị khóa chỉnh sửa. Không thể đổi tên hay xóa cưỡng bức một nhãn đang xuất hiện trong bản khóa. Nếu thao tác tác động đến nhiều bộ hoặc nhiều tài liệu, chỉ một bản khóa cũng khiến toàn bộ thay đổi bị hủy. Có thể tắt nhãn để ngăn gán mới và giữ nhãn đã gán.
@@ -57,21 +59,22 @@ Dùng **Authorize** để chuyển tài khoản khi thử các thao tác. Ví d�
 | 2. Bắt đầu, có thể bỏ qua | POST thêm /start | `{"expected_revision":0}` |
 | 3. Lưu nhãn | PUT /api/documents/15/labels?label_set_id=2 | `{"label_ids":[7],"expected_revision":1}` |
 | 4. Xem lại nhãn và revision mới | GET đường dẫn gốc | Ví dụ nhận revision 2 |
-| 5. Gửi duyệt | POST thêm /submit | `{"expected_revision":2}` |
-| 6. Admin xem lại nội dung và nhãn | GET đường dẫn gốc và GET /api/documents/15/content | Kiểm tra revision 3 |
+| 5. Gửi duyệt | POST thêm /submit | `{"expected_revision":2,"share_for_training":true}` |
+| 6. Admin xem lại nội dung và nhãn | GET /api/reviews/15?label_set_id=2 | Kiểm tra revision 3 |
 | 7. Admin duyệt | POST thêm /review | `{"expected_revision":3,"decision":"approve","note":"Đã đối chiếu nội dung"}` |
-| 8. Xem lịch sử | GET thêm /history | Phiên bản mới nhất đứng trước |
+| 8. Chủ kho xem lịch sử | GET thêm /history | Phiên bản mới nhất đứng trước |
 
-Nếu cần trả lại ở bước 7, gửi `{"expected_revision":3,"decision":"reject","note":"Kiểm tra thêm nhãn thể loại"}`. Lý do không được rỗng. Để sửa bản đã duyệt, admin gọi POST thêm `/reopen` với `{"expected_revision":4,"note":"Cần đối chiếu lại"}`. Bản mở lại trở về `in_progress` và cần duyệt lại.
+Nếu cần trả lại ở bước 7, gửi `{"expected_revision":3,"decision":"reject","note":"Kiểm tra thêm nhãn thể loại"}`. Lý do không được rỗng. Để sửa bản đã duyệt, chủ kho gọi POST thêm `/reopen` với `{"expected_revision":4,"note":"Cần đối chiếu lại"}`. Bản mở lại trở về `in_progress` và cần duyệt lại.
 
-**Trường hợp không có nhãn phù hợp.** Với bản pending mới, gửi thẳng POST thêm `/submit` với `{"expected_revision":0,"confirm_empty":true}`. Người khác vẫn phải duyệt. Thống kê tính bản này trong `approved` và cả tập con `approved_empty` sau khi được duyệt.
+**Trường hợp không có nhãn phù hợp.** Với bản pending mới, gửi thẳng POST thêm `/submit` với `{"expected_revision":0,"confirm_empty":true,"share_for_training":true}`. Người khác vẫn phải duyệt. Thống kê tính bản này trong `approved` và cả tập con `approved_empty` sau khi được duyệt.
 
 ## 4. Hàng chờ và tiến độ
 
 | Yêu cầu | Kết quả |
 |---|---|
 | GET /api/annotations?label_set_id=2 | Danh sách tài liệu đã trích xuất và trạng thái trong bộ 2 |
-| GET /api/annotations?label_set_id=2&status=completed | Hàng chờ duyệt, có thể bao gồm bản chính người xem gửi |
+| GET /api/annotations?label_set_id=2&status=completed | Các bản chính người xem gửi |
+| GET /api/reviews?label_set_id=2 | Bản gửi huấn luyện đang chờ Admin độc lập duyệt |
 | GET /api/annotations?label_set_id=2&status=rejected | Tài liệu bị trả lại |
 | GET /api/annotations/stats?label_set_id=2 | Tổng và số lượng của từng trạng thái trong phạm vi truy cập |
 | GET /api/documents/15/annotations/2/history?limit=10&offset=0 | Chi tiết thay đổi và ảnh chụp từng phiên bản |

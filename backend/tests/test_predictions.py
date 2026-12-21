@@ -31,15 +31,17 @@ def test_history_and_switch(client, case, pair):
         x["label_id"] for x in data["scores"] if x["probability"] >= 0.4
     ]
     post(client, c, "activate", 1, pair[1])
-    second = client.post(url, headers=c.staff, json=body).json()
+    assert client.post(url, headers=c.staff, json=body).status_code == 404
+    second = client.post(url, headers=c.owner, json=body).json()
     assert second["model_version_id"] == pair[1]
     assert second["scores"][0]["threshold"] == 0.6
-    assert second["actor_id"] != data["actor_id"]
+    assert second["actor_id"] == data["actor_id"]
     post(client, c, "deactivate", 2)
     assert client.get(url + "?label_set_id=1", headers=c.owner).json() == [second, data]
-    assert client.get(url + "?offset=1&limit=1", headers=c.staff).json() == [data]
+    assert client.get(url + "?offset=1&limit=1", headers=c.owner).json() == [data]
     assert client.get(url + f"?label_set_id={c.sid}", headers=c.owner).json() == []
-    assert client.get(url + "/" + str(data["id"]), headers=c.admin).json() == data
+    assert client.get(url + "/" + str(data["id"]), headers=c.admin).status_code == 404
+    assert client.get(url + "/" + str(data["id"]), headers=c.owner).json() == data
     assert client.get(c.path, headers=c.owner).json() == before
     assert client.post(url, headers=c.owner, json=body).status_code == 404
 

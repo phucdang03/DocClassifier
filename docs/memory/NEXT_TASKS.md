@@ -1,5 +1,6 @@
 # Tiếp theo
-1. Nếu tiếp tục S11, bắt đầu R11.1 bằng kiểm thử sử dụng hai chủ kho và một admin. Kiểm tra cả quyền đọc, sửa, xóa và trích xuất.
-2. R11.2 kiểm tra các truy vấn gián tiếp, gồm bản chụp dữ liệu huấn luyện và lịch sử. Tách quyền xem nội dung khỏi quản trị tài khoản. Tránh làm hỏng kiểm duyệt dữ liệu đã được phép chia sẻ.
-3. R11.3 đối chiếu schema trước thay đổi. Chốt cách xử lý dữ liệu cũ, thời hạn lưu và cách rút đồng ý với chủ sản phẩm. Sau đó thực hiện S12.
+
+1. Kiểm tra PR của `sprint/11-privacy` và CI. Khi đã được phép gộp, đồng bộ `main` bằng `git pull --ff-only` trên nhánh sạch. Đọc [lưu ý nâng cấp](../privacy.md) trước khi dùng database cũ.
+2. S12 bắt đầu bằng TC12.1 và TC12.2. Cho phép lưu đề xuất AI như nhãn cá nhân, sửa tiếp theo bộ và kiểm tra revision khi hai tab cùng sửa. Tách vòng đời bản gửi khỏi việc lưu nhãn cá nhân. Giữ lịch sử 0012.
+3. R12.3 cần chốt thời hạn lưu, cách rút quyền, cách xử lý bản xuất, dataset đóng băng và mô hình chịu ảnh hưởng. Không coi thao tác mở lại là đã thu hồi mọi bản sao.
 4. Trước phát hành, theo docs/server.md và docs/operations.md để thử HTTPS, tải và phục hồi trên máy đích.
