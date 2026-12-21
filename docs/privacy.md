@@ -1,5 +1,7 @@
 # Kho riêng và dữ liệu huấn luyện
 
+**Sprint 14** · [Khám phá](discovery.md) xử lý tại máy chủ ứng dụng. Không lưu gợi ý khi xem. Xác nhận chỉ thêm nhãn vào kho riêng và giữ lịch sử, không tự gửi duyệt.
+
 ## Bộ cá nhân và bộ chung
 
 Từ 0014, các bộ cũ giữ phạm vi chung. GET /api/label-sets trả các bộ chung và bộ của tài khoản hiện tại. POST nhận `scope` bằng `personal` hoặc `shared`. Khi bỏ qua trường này, User tạo bộ riêng và Admin tạo bộ chung để tương thích ứng dụng cũ. Máy chủ xác định chủ sở hữu. Kể cả Admin cũng không được đọc danh mục riêng của tài khoản khác.

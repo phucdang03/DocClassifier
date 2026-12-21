@@ -70,7 +70,7 @@ TC13.3 • Admin ngừng sử dụng nhãn chung đang được gán. Ngừng g�
 
 ## S14 • Gợi ý khi chưa có mô hình • P0
 
-Cần S13. Dự kiến dùng TF-IDF và E5 thử nghiệm.
+Đã triển khai R14.1–3 trên sprint/14-discovery. Xem [hướng dẫn và phép đo TF-IDF, E5](../discovery.md). Các vấn đề bên dưới mô tả mốc trước S14.
 
 ### R14.1 • Khám phá từ nội dung
 

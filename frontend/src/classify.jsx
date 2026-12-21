@@ -1,3 +1,4 @@
+import { Discovery } from "./discovery";
 import { useState, useEffect } from "react";
 import { ArrowLeft, Sparkles, Trash2 } from "lucide-react";
 import {
@@ -260,6 +261,7 @@ function Annotation({ ann, labels, root, path }) {
         <h3>Nhãn cá nhân</h3>
         <span>Lần sửa {ann.revision}</span>
       </div>
+      <Discovery {...{ ann, root, unchanged }} />
       <Choices {...{ labels, ids, set }} />
       <div className="actions">
         <button
@@ -435,7 +437,7 @@ function Extracted({ root }) {
               disabled={personal && i === 1}
               title={
                 personal && i === 1
-                  ? "Bộ cá nhân chỉ hỗ trợ gán thủ công"
+                  ? "Bộ cá nhân hỗ trợ Khám phá và gán thủ công"
                   : undefined
               }
               className={tab === i ? "active" : ""}
