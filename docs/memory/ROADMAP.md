@@ -4,7 +4,7 @@ Các sprint sau là đề xuất. Mã R là yêu cầu, TC là ca thử tương 
 
 ## S11 • Quyền riêng tư • P0
 
-Cần 0011. Dự kiến dùng FastAPI và SQLAlchemy.
+Đã triển khai trên nhánh sprint/11-privacy từ 0011 lên 0012. Xem [cách kiểm thử và nâng cấp](../privacy.md). Các tình huống dưới đây mô tả mốc trước khi sửa.
 
 ### R11.1 • Chỉ chủ kho đọc và ghi
 
@@ -26,7 +26,7 @@ TC11.3 • Đối chiếu cấu trúc và thử nâng bản sao GitHub 0011 vớ
 
 ## S12 • Lưu nhãn cá nhân • P0
 
-Cần S11. Dự kiến dùng FastAPI, React và Alembic.
+Cần S11 và schema 0012. Dự kiến dùng FastAPI, React và Alembic.
 
 ### R12.1 • Lưu theo bộ
 
@@ -42,7 +42,7 @@ TC12.2 • Nâng bản sao chứa đủ trạng thái và sửa cùng lúc ở h
 
 ### R12.3 • Đồng ý huấn luyện
 
-Dataset dựa trên approved, thiếu điều kiện đồng ý riêng.
+S11 kiểm tra đồng ý tại lần gửi. Còn thiếu cơ chế rút quyền và đánh dấu các bản đã phát sinh.
 
 TC12.3 • Tạo phiên bản dữ liệu trước, sau khi đồng ý và sau khi rút quyền. Chỉ bản được phép và đạt kiểm tra chất lượng mới vào lần dựng mới. Đánh dấu phiên bản chịu ảnh hưởng khi rút.
 

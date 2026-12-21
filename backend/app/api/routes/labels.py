@@ -48,18 +48,19 @@ def list_labels(
 
 
 @router.get("/stats", response_model=LabelStats, dependencies=[ManageLabels])
-def label_stats(db: DbSession, label_set_id: int | None = None):
-    """Thống kê dữ liệu huấn luyện: mỗi label có bao nhiêu tài liệu đã gán nhãn.
+def label_stats(db: DbSession, user: CurrentUser, label_set_id: int | None = None):
+    """Thống kê nhãn trong kho cá nhân.
     (Khai báo trước "/{label_id}" để "stats" không bị hiểu là một id.)"""
     if label_set_id is not None and db.get(LabelSet, label_set_id) is None:
         raise HTTPException(404, "Không tìm thấy bộ nhãn")
+    extracted = and_(Document.status == "extracted", Document.owner_id == user.id)
     assigned = select(DocumentLabel.document_id)
     counts = (
         select(Label.id, Label.name, Label.label_set_id, Label.is_active, func.count(Document.id))
         .outerjoin(DocumentLabel, DocumentLabel.label_id == Label.id)
         .outerjoin(
             Document,
-            and_(Document.id == DocumentLabel.document_id, Document.status == "extracted"),
+            and_(Document.id == DocumentLabel.document_id, extracted),
         )
         .group_by(Label.id)
         .order_by(Label.name, Label.id)
@@ -71,7 +72,6 @@ def label_stats(db: DbSession, label_set_id: int | None = None):
         )
     rows = db.execute(counts).all()
 
-    extracted = Document.status == "extracted"
     total = db.scalar(select(func.count()).select_from(Document).where(extracted))
     unlabeled = db.scalar(
         select(func.count()).select_from(Document).where(extracted, ~Document.id.in_(assigned))
@@ -112,16 +112,21 @@ def create_label(data: LabelCreate, db: DbSession):
     return label
 
 
-def _lock_affected_documents(db, label_id):
+def _lock_affected_documents(db, label_id, user):
     """Label already locked. NOWAIT avoids deadlocks against document-first edits."""
     try:
-        return db.scalars(
-            select(Document.id)
+        affected = db.execute(
+            select(Document.id, Document.owner_id)
             .join(DocumentLabel, DocumentLabel.document_id == Document.id)
             .where(DocumentLabel.label_id == label_id)
             .order_by(Document.id)
             .with_for_update(of=Document, nowait=True)
         ).all()
+        if any(owner != user.id for _, owner in affected):
+            raise HTTPException(
+                409, "Không thể sửa các liên kết của nhãn. Hãy tắt nhãn để giữ dữ liệu."
+            )
+        return [doc_id for doc_id, _ in affected]
     except OperationalError as exc:
         db.rollback()
         if getattr(exc.orig, "sqlstate", None) == "55P03":
@@ -152,7 +157,7 @@ def update_label(label_id: int, data: LabelUpdate, db: DbSession, user: CurrentU
         _ensure_name_free(db, changes["name"], exclude_id=label_id, label_set_id=label.label_set_id)
 
     renamed = "name" in changes and changes["name"] != label.name
-    affected = _lock_affected_documents(db, label_id) if renamed else []
+    affected = _lock_affected_documents(db, label_id, user) if renamed else []
     for field, value in changes.items():
         setattr(label, field, value)
     try:
@@ -178,21 +183,13 @@ def delete_label(label_id: int, db: DbSession, user: CurrentUser, force: bool = 
     label = db.scalar(select(Label).where(Label.id == label_id).with_for_update())
     if label is None:
         raise HTTPException(404, "Không tìm thấy label")
-    in_use = db.scalar(
-        select(func.count()).select_from(DocumentLabel).where(DocumentLabel.label_id == label_id)
-    )
-    if in_use and not force:
-        # Xóa label sẽ xóa luôn các nhãn đã gán (ON DELETE CASCADE), tức là mất
-        # dữ liệu huấn luyện. Bắt buộc xác nhận rõ ràng bằng ?force=true.
+    affected = _lock_affected_documents(db, label_id, user)
+    if affected and not force:
         raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            f"Label đang được gán cho {in_use} tài liệu. Hãy tắt label "
-            "(is_active=false) để giữ dữ liệu, hoặc xóa kèm nhãn đã gán bằng ?force=true",
+            409, "Nhãn đang được sử dụng. Hãy tắt nhãn hoặc xác nhận xóa bằng ?force=true"
         )
-    if in_use:
-        _record_taxonomy_change(
-            db, label, _lock_affected_documents(db, label_id), user, "label_removed"
-        )
+    if affected:
+        _record_taxonomy_change(db, label, affected, user, "label_removed")
     db.delete(label)
     try:
         db.commit()

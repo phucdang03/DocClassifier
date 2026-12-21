@@ -43,11 +43,11 @@ Khi khởi động và mỗi 60 giây, ứng dụng tìm bản ghi `uploaded` đ
 
 ### 4. Tách quyền duyệt khỏi quyền quản lý tài liệu
 
-Admin xem và quản lý mọi tài liệu. User chỉ thao tác với tài liệu của mình. Chỉ admin được dùng force=true khi xóa nhãn. Không thể xóa nhãn đang được tập dữ liệu hoặc mô hình tham chiếu.
+User và Admin chỉ thao tác với tài liệu của mình. Không được đổi tên hay xóa nhãn đang gắn với tài liệu khác chủ. Chỉ admin được dùng force=true khi xóa nhãn. Không thể xóa nhãn đang được tập dữ liệu hoặc mô hình tham chiếu.
 
 ### 5. Thống kê theo bộ
 
-`GET /api/labels/stats?label_set_id=2` chỉ trả các nhãn của bộ 2. Mỗi dòng có ID bộ. Mẫu số là tất cả tài liệu đã trích xuất. Một tài liệu chỉ có nhãn bộ 1 vẫn được tính là chưa gán trong bộ 2. Nếu bỏ tham số, hệ thống thống kê chung như trước. Bộ không tồn tại trả 404.
+`GET /api/labels/stats?label_set_id=2` chỉ trả các nhãn của bộ 2. Mỗi dòng có ID bộ. Mẫu số là các tài liệu đã trích xuất của chính tài khoản đang đăng nhập. Một tài liệu chỉ có nhãn bộ 1 vẫn được tính là chưa gán trong bộ 2. Nếu bỏ tham số, hệ thống thống kê chung như trước. Bộ không tồn tại trả 404.
 
 ### 6. Chọn bộ đích khi nhập CMU
 

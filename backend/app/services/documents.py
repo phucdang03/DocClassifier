@@ -37,21 +37,12 @@ def get_accessible_document(
     """Lấy tài liệu mà user được phép truy cập, nếu không thì 404 (không phải 403,
     để không lộ sự tồn tại của tài liệu người khác). for_update khóa dòng này tới hết
     transaction, dùng khi cần ghi để các request song song trên cùng tài liệu phải xếp hàng."""
-    query = select(Document).where(Document.id == document_id)
-    if user.role != "admin":
-        query = query.where(Document.owner_id == user.id)
+    query = select(Document).where(Document.id == document_id, Document.owner_id == user.id)
     if for_update:
         query = query.with_for_update()
     document = db.scalar(query)
     if document is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy tài liệu")
-    return document
-
-
-def get_managed_document(db: Session, user: User, document_id: int) -> Document:
-    document = get_accessible_document(db, user, document_id)
-    if user.id != document.owner_id and user.role != "admin":
-        raise HTTPException(403, "Chỉ chủ tài liệu hoặc admin được thực hiện thao tác này")
     return document
 
 

@@ -5,16 +5,16 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Admin quản lý danh mục nhãn, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 10.8 · Alembic 0011 · Đang chuẩn bị v1.0.0**
+**Sprint 11 · Alembic 0012 · Đang chuẩn bị v1.0.0**
 
 > [!IMPORTANT]
-> Admin hiện có thể đọc, sửa nhãn và xóa tài liệu của mọi tài khoản. Hãy dùng tài liệu mẫu hoặc dữ liệu được phép chia sẻ khi thử nghiệm. Các biện pháp cách ly kho cá nhân thuộc kế hoạch Sprint 11.
+> Mỗi tài khoản có kho riêng. **Lưu nhãn** giữ kết quả trong kho của bạn. **Gửi duyệt** chia sẻ toàn bộ văn bản trích xuất và nhãn của bộ đang chọn với Admin. Sau khi duyệt, mẫu có thể được lưu trong tập dữ liệu, xuất và dùng để huấn luyện.
 
 ![Dashboard DocClassifier](docs/dashboard.png)
 
 ## Chạy lần đầu với Docker
 
-Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0011) trước khi khởi động.
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0012) trước khi khởi động.
 
 Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
@@ -55,7 +55,8 @@ Khi gặp lỗi, chạy `docker compose logs --tail=100 backend frontend db` và
 
 2. Đăng nhập lại bằng Admin vì lệnh cấp quyền thu hồi phiên cũ. Trong **Bộ nhãn**, tạo bộ “Công việc” với hai nhãn “Hợp đồng” và “Nhân sự”.
 3. Đăng nhập bằng User, chọn đúng bộ nhãn, tải lên một tệp TXT mẫu và đợi trạng thái `extracted`. Mở tài liệu, chọn cả hai nhãn rồi nhấn **Lưu nhãn**. Tìm lại tệp theo tên để kiểm tra.
-4. Chọn **Gửi duyệt** nếu muốn thử kiểm duyệt độc lập. Bản gửi sẽ bị khóa chỉnh sửa. Admin khác người gán và người gửi mới có thể duyệt.
+4. Nếu có quyền chia sẻ nội dung, chọn **Gửi duyệt** và đọc thông báo trước khi xác nhận. Bản gửi sẽ khóa chỉnh sửa đến khi bị trả lại hoặc chủ kho mở lại.
+5. Đăng nhập bằng Admin, chọn cùng bộ nhãn rồi mở **Gán nhãn & duyệt → Bản gửi huấn luyện → Xem để duyệt**. Chọn **Phê duyệt** hoặc ghi lý do và chọn **Trả lại**. Chủ kho có thể xem quyết định trong lịch sử tài liệu.
 
 **Thử AI.** Bộ nhãn mới chưa có mô hình hoạt động. Bạn có thể tiếp tục gán thủ công, dùng [mô hình DEMO tiếng Việt](docs/demo-vi.md) trong môi trường demo riêng hoặc [huấn luyện](docs/training.md) và [kích hoạt](docs/deployment.md) mô hình cho bộ đã chọn. Mô hình dự đoán trong danh mục đã học. Khi xác nhận hoặc sửa dự đoán và gửi phản hồi, hệ thống chuyển kết quả sang chờ duyệt.
 
@@ -64,10 +65,11 @@ Khi gặp lỗi, chạy `docker compose logs --tail=100 backend frontend db` và
 | Hành động | user | admin |
 |---|---|---|
 | Xem danh sách nhãn, phân loại thử văn bản | Có | Có |
-| Xem, gán nhãn, gửi duyệt, dự đoán và phản hồi | Tài liệu của mình | Mọi tài liệu |
-| Xóa hoặc trích xuất lại tài liệu | Tài liệu của mình | Mọi tài liệu |
+| Xem, gán nhãn, gửi duyệt, dự đoán và phản hồi | Tài liệu của mình | Tài liệu của mình |
+| Xóa hoặc trích xuất lại tài liệu | Tài liệu của mình | Tài liệu của mình |
 | Quản lý nhãn, bộ nhãn và xem thống kê nhãn | Không | Có |
-| Duyệt, trả lại hoặc mở lại | Không | Có |
+| Mở lại để sửa kèm lý do | Tài liệu của mình | Tài liệu của mình |
+| Duyệt hoặc trả lại | Không | Bản được chia sẻ, do người khác gửi |
 | Quản lý tập dữ liệu, huấn luyện và triển khai | Không | Có |
 
 Admin không thể duyệt hoặc trả lại bản do chính mình gửi hoặc gán nhãn. Nếu chỉ có một admin, hãy để user gán nhãn và gửi duyệt.
@@ -110,11 +112,11 @@ git log -3 --oneline
 
 Nếu đang ở `main` và thư mục làm việc sạch, chạy `git pull --ff-only origin main`. Nếu công việc chưa hợp nhất, chuyển sang đúng nhánh đã đẩy lên GitHub. Trước khi đổi máy, ghi lại kết quả kiểm thử và việc còn dở trong [docs/memory](docs/memory/), commit và push cùng thay đổi. Lịch sử chat, cơ sở dữ liệu và tệp tải lên cần được quản lý riêng.
 
-## Kế hoạch sau Sprint 10.8
+## Kế hoạch sau Sprint 11
 
 | Sprint đề xuất | Kết quả mong đợi |
 |---|---|
-| 11–12 | Cách ly tài liệu cá nhân, tách lưu nhãn khỏi đóng góp dữ liệu huấn luyện |
+| 12 | Lưu và sửa nhãn AI riêng, quản lý việc đồng ý và rút quyền huấn luyện |
 | 13–14 | Tạo bộ nhãn riêng và khám phá nhãn khi chưa có mô hình |
 | 15–16 | Tìm kiếm toàn văn, thư mục, xem bản gốc và thùng rác |
 | 17–18 | Xử lý theo lô, OCR, thử tải và nghiệm thu máy chủ đích |
@@ -155,12 +157,14 @@ Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
 - [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
 
-## Nâng cấp lên schema 0011
+## Nâng cấp lên schema 0012
 
 > [!WARNING]
 > Kiểm tra nguồn database trước khi chạy lệnh. Migration GitHub `0007` tạo bảng `deployment_events`. Bản ZIP Cloud cũ có migration cùng số nhưng cấu trúc khác. Nếu đã chạy bản ZIP đó, hãy đối chiếu schema trên bản sao và lập phương án chuyển đổi riêng trước khi nâng cấp. Không dùng `alembic stamp` để bỏ qua khác biệt.
 
 Tên Compose mặc định là docclassify. Nếu đã chạy phiên bản cũ bằng Docker, dùng cùng tên dự án Compose trước đây để giữ liên kết với volume PostgreSQL. Ví dụ, thêm COMPOSE_PROJECT_NAME=doc-classifier vào .env nếu đó là tên dự án cũ. Kiểm tra bằng docker compose ls -a trước khi khởi động. Giữ nguyên thông tin kết nối và backend/storage.
+
+**Trước khi nâng cấp lên 0012**, đọc [hướng dẫn quyền riêng tư](docs/privacy.md). Các bản gửi và dataset cũ thiếu xác nhận chia sẻ. Dữ liệu được giữ nguyên, nhưng các mô hình dựa trên nguồn này sẽ ngừng phục vụ dự đoán. Hãy chuẩn bị tập mẫu hợp lệ và mô hình thay thế. Cập nhật cả giao diện lẫn API vì yêu cầu gửi duyệt và phản hồi cần `share_for_training: true`.
 
 Hệ thống chỉ có `user` và `admin`. Migration 0010 chuyển tài khoản `reviewer` cũ về `user`, giữ ID, mật khẩu, tài liệu và lịch sử duyệt. Không tự cấp quyền admin. Hạ về 0009 chỉ gỡ ràng buộc, không khôi phục vai trò cũ.
 
@@ -175,7 +179,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0011 (head). Các phiên trước 0011 cần đăng nhập lại.
+Kết quả mong đợi là 0012 (head). Các phiên trước 0011 cần đăng nhập lại.
 
 ## Tra cứu kỹ thuật
 
@@ -198,9 +202,9 @@ curl -X POST http://127.0.0.1:8000/api/documents \
   -H "Authorization: Bearer $TOKEN" -F "file=@sach.pdf"
 ```
 
-- Tác vụ quá hạn chuyển sang `failed` khi khởi động và khi quét mỗi phút. Đặt `EXTRACTION_TIMEOUT_SECONDS` theo thời gian xử lý thực tế, mặc định 1800. Chủ tài liệu hoặc admin yêu cầu thử lại qua API.
+- Tác vụ quá hạn chuyển sang `failed` khi khởi động và khi quét mỗi phút. Đặt `EXTRACTION_TIMEOUT_SECONDS` theo thời gian xử lý thực tế, mặc định 1800. Chủ tài liệu yêu cầu thử lại qua API.
 - Trích xuất chạy nền (FastAPI `BackgroundTasks`), client gọi `GET /api/documents/{id}` để theo dõi.
-- Người dùng chỉ thấy tài liệu của mình; `admin` thấy tất cả.
+- Danh sách, tìm kiếm, hoạt động bảy ngày, thống kê, lịch sử và dự đoán chỉ tính tài liệu của tài khoản đang đăng nhập. Truy cập chéo kho trả về `404`.
 - Giới hạn cấu hình qua `.env`: `MAX_UPLOAD_BYTES` (mặc định 10 MB), `MAX_PDF_PAGES` (300), `MAX_TEXT_CHARS` (2 triệu).
 - PDF scan/ảnh chưa có text sẽ báo `failed` với gợi ý cần OCR (OCR để giai đoạn sau).
 - Production: đặt thêm giới hạn dung lượng ở reverse proxy (vd nginx `client_max_body_size`), vì server phải nhận hết body trước khi kiểm tra.
@@ -208,7 +212,7 @@ curl -X POST http://127.0.0.1:8000/api/documents \
 
 ## Gán nhãn và kiểm duyệt
 
-Bảng `document_labels` chứa nhãn hiện hành. Chỉ dùng bản `approved` của đúng bộ nhãn và tài liệu đã trích xuất cho bước tạo dataset. Nhãn nhập từ CMU và nhãn có trước bản 0006 cần được xác nhận. Xem [hướng dẫn API và ví dụ](docs/annotations.md).
+Bảng `document_labels` chứa nhãn hiện hành. Dataset mới chỉ dùng bản được chủ kho chia sẻ và được Admin độc lập duyệt, với văn bản còn khớp lần gửi. Nhãn nhập từ CMU và nhãn có trước bản 0006 cần được xác nhận. Xem [hướng dẫn API và ví dụ](docs/annotations.md).
 
 | Endpoint | Mô tả |
 |---|---|
@@ -219,7 +223,9 @@ Bảng `document_labels` chứa nhãn hiện hành. Chỉ dùng bản `approved`
 | `GET /api/labels/stats?label_set_id=2` | Đếm theo bộ 2, bao gồm số tài liệu chưa gán trong bộ này |
 | `PUT /api/documents/{id}/labels?label_set_id=2` | Thay thế riêng bộ 2, không ảnh hưởng bộ khác |
 | `GET /api/labels/stats` | Đếm tài liệu theo nhãn, gồm cả bản chưa duyệt (chỉ admin) |
-| `GET /api/annotations?label_set_id=1&status=completed` | Tài liệu đang chờ duyệt trong bộ 1 |
+| `GET /api/annotations?label_set_id=1&status=completed` | Bản của tôi đang chờ duyệt trong bộ 1 |
+| `GET /api/reviews?label_set_id=1` | Danh sách bản gửi huấn luyện cho Admin độc lập |
+| `GET /api/reviews/{id}?label_set_id=1` | Văn bản, nhãn và lần sửa của bản đang chờ duyệt |
 | `GET /api/annotations/stats?label_set_id=1` | Thống kê trạng thái theo bộ và quyền truy cập |
 
 Quy tắc:
@@ -227,7 +233,7 @@ Quy tắc:
 - `PUT` là thay thế toàn bộ, idempotent và nguyên tử: một label sai thì không có thay đổi nào được ghi.
 - Nhãn giữ nguyên qua lần `PUT` mới thì giữ người gán và thời điểm gán ban đầu.
 - Label đã tắt (`is_active=false`) không gán mới được, nhưng nhãn đã gán từ trước vẫn được giữ.
-- Xóa label đang được dùng trả 409; muốn xóa kèm toàn bộ nhãn đã gán phải thêm `?force=true`.
+- Đổi tên hoặc xóa nhãn gắn với tài liệu khác chủ trả về `409`. Với nhãn chỉ dùng trong kho của Admin, xóa liên kết cần `?force=true` và vẫn phải thỏa các ràng buộc trạng thái.
   Nên tắt label thay vì xóa để không mất dữ liệu huấn luyện.
 - Chỉ tài liệu `extracted` mới được tính trong thống kê (vì chỉ chúng có text để huấn luyện).
 

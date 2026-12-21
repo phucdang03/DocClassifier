@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Status = Literal["pending", "in_progress", "completed", "approved", "rejected"]
 
@@ -12,6 +12,18 @@ class Versioned(BaseModel):
 
 
 class Submission(Versioned):
+    share_for_training: bool = Field(
+        strict=True,
+        description="Cho phép Admin duyệt văn bản và nhãn, đưa vào dataset huấn luyện nếu được duyệt.",
+    )
+
+    @field_validator("share_for_training")
+    @classmethod
+    def require_permission(cls, value):
+        if not value:
+            raise ValueError("Hãy lưu nhãn riêng nếu chưa muốn chia sẻ.")
+        return value
+
     confirm_empty: bool = Field(default=False, strict=True)
 
 
@@ -51,6 +63,20 @@ class AnnotationOut(BaseModel):
     updated_at: datetime | None = None
     confirmed_empty: bool = False
     labels: list[LabelSnapshot]
+
+
+class ReviewItem(BaseModel):
+    document_id: int
+    revision: int
+
+
+class ReviewDetail(ReviewItem):
+    text: str
+    labels: list[str]
+
+
+class ReviewResult(ReviewItem):
+    status: Status
 
 
 class EventOut(BaseModel):

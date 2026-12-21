@@ -4,6 +4,11 @@
 
 Chưa gắn tag hay công bố bản phát hành. Phiên bản trong package.json là phiên bản gói frontend.
 
+### Sprint 11 • Quyền riêng tư
+
+- R11.1 và R11.2 giới hạn tài liệu, thống kê và lịch sử theo chủ kho. Admin duyệt các bản gửi được xác nhận qua hàng chờ riêng. Chủ kho tự mở lại để sửa.
+- R11.3 chặn schema Cloud 0007 không tương thích. Migration 0012 giữ dữ liệu cũ và cách ly các nguồn chưa có xác nhận, kể cả mô hình liên quan. Xem [hướng dẫn nâng cấp](docs/privacy.md).
+
 ### Tính năng
 
 - Nhập tài liệu TXT, PDF có văn bản và DOCX. Quản lý nhiều bộ nhãn, kiểm duyệt độc lập và tạo phiên bản dataset.
@@ -14,6 +19,6 @@ Chưa gắn tag hay công bố bản phát hành. Phiên bản trong package.jso
 
 ### Nâng cấp và giới hạn
 
-- Dùng Alembic 0011. Sao lưu đồng bộ PostgreSQL và storage trước khi nâng. Các phiên trước 0011 phải đăng nhập lại.
+- Dùng Alembic 0012. Sao lưu đồng bộ PostgreSQL và storage trước khi nâng. Các phiên trước 0011 phải đăng nhập lại.
 - Từ 0010 chỉ còn user và admin. Tài khoản reviewer cũ chuyển về user.
 - Cần nghiệm thu HTTPS và tải trên máy chủ đích, kiểm tra phục hồi và đánh giá dữ liệu nghiệp vụ trước khi công bố cho người dùng thật.

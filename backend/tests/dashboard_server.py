@@ -76,7 +76,9 @@ def main():
                     base + "/labels?label_set_id=1", headers=owner, json={"label_ids": [i]}
                 ).raise_for_status()
                 client.post(
-                    base + "/annotations/1/submit", headers=owner, json={"expected_revision": 1}
+                    base + "/annotations/1/submit",
+                    headers=owner,
+                    json={"expected_revision": 1, "share_for_training": True},
                 ).raise_for_status()
                 client.post(
                     base + "/annotations/1/review",
@@ -126,7 +128,11 @@ def main():
                         json={"label_ids": [i % 2 + 1]},
                     ).raise_for_status()
                 if i < 5:
-                    post(f"documents/{doc}/annotations/1/submit", {"expected_revision": 1})
+                    client.post(
+                        f"/api/documents/{doc}/annotations/1/submit",
+                        headers=owner,
+                        json={"expected_revision": 1, "share_for_training": True},
+                    ).raise_for_status()
         # Simulate shutdown after commit, before the background task claims the file.
         from io import BytesIO
 

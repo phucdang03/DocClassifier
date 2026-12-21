@@ -58,6 +58,8 @@ def edit(client, c, ids, rev=None):
 
 
 def act(client, c, action, revision, who=None, code=200, **data):
+    if action == "submit":
+        data["share_for_training"] = True
     r = client.post(
         c.path + "/" + action, headers=who or c.owner, json={"expected_revision": revision, **data}
     )
@@ -74,11 +76,14 @@ def test_lifecycle_and_audit(client, case):
     assert act(client, c, "submit", 2)["status"] == "completed"
     act(client, c, "review", 3, c.staff, 422, decision="reject", note="  ")
     rejected = act(client, c, "review", 3, c.staff, decision="reject", note="Thiếu nhãn")
-    assert rejected["status"] == "rejected" and rejected["review_note"] == "Thiếu nhãn"
+    assert rejected["status"] == "rejected"
+    assert client.get(c.path, headers=c.owner).json()["review_note"] == "Thiếu nhãn"
     assert edit(client, c, [c.b], 4).status_code == 200
     assert act(client, c, "submit", 5)["reviewed_by"] is None
     approved = act(client, c, "review", 6, c.staff, decision="approve")
-    assert approved["status"] == "approved" and approved["reviewed_at"]
+    assert approved["status"] == "approved"
+    approved = client.get(c.path, headers=c.owner).json()
+    assert approved["reviewed_at"]
     assert approved["reviewed_by"] != approved["completed_by"]
     history = client.get(c.path + "/history", headers=c.owner).json()
     assert history["total"] == 7
@@ -94,7 +99,7 @@ def test_lifecycle_and_audit(client, case):
     assert history["items"][3]["note"] == "Thiếu nhãn"
     assert history["items"][3]["labels"][0]["name"] == "Drama"
     assert history["items"][0]["labels"][0]["name"] == "History"
-    page = client.get(c.path + "/history?limit=1&offset=1", headers=c.staff).json()
+    page = client.get(c.path + "/history?limit=1&offset=1", headers=c.owner).json()
     assert page["total"] == 7 and page["items"][0]["revision"] == 6
 
 
@@ -121,7 +126,7 @@ def test_explicit_empty_and_pending(client, case):
         ]
         == 2
     )
-    act(client, c, "reopen", 2, c.admin, note="Kiểm tra lại")
+    act(client, c, "reopen", 2, c.owner, note="Kiểm tra lại")
     assert edit(client, c, [c.a], 3).status_code == 200
     act(client, c, "submit", 4, code=422, confirm_empty=True)
 
@@ -147,11 +152,11 @@ def test_locked_label_sets_and_legacy_put_are_atomic(client, case):
         client.patch(f"/api/labels/{c.a}", json={"name": "Changed"}, headers=c.admin).status_code
         == 409
     )
-    act(client, c, "reopen", 3, c.owner, 403, note="owner")
+    act(client, c, "reopen", 3, c.admin, 404, note="admin")
     act(client, c, "reopen", 3, c.staff, 422, note=" ")
     approved = client.get(c.path, headers=c.owner).json()
     assert approved["labels"][0]["name"] == "Drama" and approved["revision"] == 3
-    assert act(client, c, "reopen", 3, c.staff, note="Sửa nhãn")["status"] == "in_progress"
+    assert act(client, c, "reopen", 3, c.owner, note="Sửa nhãn")["status"] == "in_progress"
     assert edit(client, c, [c.b], 4).status_code == 200
 
 
@@ -161,18 +166,19 @@ def test_permissions_self_review_and_stale_requests(client, case):
     for suffix in ("", "/history"):
         assert client.get(c.path + suffix, headers=c.other).status_code == 404
     act(client, c, "submit", 0, c.other, 404, confirm_empty=True)
-    act(client, c, "review", 0, c.staff, 409, decision="approve")
-    assert client.put(c.edit, json={"label_ids": [c.a]}, headers=c.staff).status_code == 200
+    act(client, c, "review", 0, c.staff, 404, decision="approve")
+    assert client.put(c.edit, json={"label_ids": [c.a]}, headers=c.staff).status_code == 404
+    assert edit(client, c, [c.a], 0).status_code == 200
     assert edit(client, c, [c.b], 0).status_code == 409
     act(client, c, "submit", 0, code=409)
-    act(client, c, "submit", 1, c.admin)
+    act(client, c, "submit", 1, c.admin, 404)
+    act(client, c, "submit", 1)
     act(client, c, "review", 2, c.owner, 403, decision="approve")
-    act(client, c, "review", 2, c.admin, 403, decision="approve")
-    act(client, c, "review", 2, c.staff, 403, decision="reject", note="self")
-    act(client, c, "reopen", 2, c.admin, note="Lỗi")
+    act(client, c, "reopen", 2, c.owner, note="Lỗi")
     act(client, c, "submit", 3)
+    act(client, c, "review", 2, c.admin, 409, decision="approve")
     act(client, c, "review", 4, c.admin, decision="approve")
-    act(client, c, "review", 4, c.admin, 409, decision="reject", note="stale")
+    act(client, c, "review", 4, c.admin, 404, decision="reject", note="stale")
     assert client.get(c.path, headers=c.owner).json()["status"] == "approved"
 
 
@@ -194,12 +200,9 @@ def test_queue_filter_ownership_and_failed_documents(client, case):
     url = "/api/annotations?label_set_id=1"
     assert client.get(url, headers=c.owner).json()["total"] == 1
     assert client.get(url + "&status=completed", headers=c.other).json()["total"] == 0
-    assert (
-        client.get(url + "&status=completed", headers=c.staff).json()["items"][0]["document_id"]
-        == c.doc
-    )
-    q = client.get(url + "&limit=1", headers=c.staff).json()
-    assert len(q["items"]) == 1 and q["total"] == 2
+    assert client.get(url + "&status=completed", headers=c.staff).json()["items"] == []
+    q = client.get(url + "&limit=1", headers=c.owner).json()
+    assert len(q["items"]) == 1 and q["total"] == 1
     assert (
         client.get("/api/annotations/stats?label_set_id=1", headers=c.other).json()["completed"]
         == 0
@@ -208,8 +211,18 @@ def test_queue_filter_ownership_and_failed_documents(client, case):
     assert client.get("/api/annotations?label_set_id=999", headers=c.staff).status_code == 404
 
 
-def test_taxonomy_changes_and_document_deletion(client, case, session_factory):
+def admin_owned_case(client, case):
     c = case
+    c.owner = c.admin
+    doc_id = upload(client, c.owner)
+    c.root = f"/api/documents/{doc_id}"
+    c.edit = c.root + "/labels?label_set_id=1"
+    c.path = c.root + "/annotations/1"
+    return c
+
+
+def test_taxonomy_changes_and_document_deletion(client, case, session_factory):
+    c = admin_owned_case(client, case)
     assert edit(client, c, [c.a]).status_code == 200
     assert (
         client.patch(f"/api/labels/{c.a}", headers=c.admin, json={"name": "Updated"}).status_code
@@ -273,7 +286,7 @@ def test_owner_and_admin_submission_boundaries(client, case):
     assert edit(client, c, [c.a], 4).status_code == 200
     act(client, c, "submit", 5)
     act(client, c, "review", 6, c.staff, decision="approve")
-    assert client.get(c.path + "/history", headers=c.staff).json()["total"] == 7
+    assert client.get(c.path + "/history", headers=c.owner).json()["total"] == 7
     assert (
         client.get("/api/annotations/stats?label_set_id=1", headers=c.staff).json()[
             "approved_empty"
@@ -283,7 +296,7 @@ def test_owner_and_admin_submission_boundaries(client, case):
 
 
 def test_rollback_across_multiple_documents_when_one_locked(client, case):
-    c = case
+    c = admin_owned_case(client, case)
     second = upload(client, c.owner, "second")
     assert edit(client, c, [c.a]).status_code == 200
     assert (
@@ -296,7 +309,7 @@ def test_rollback_across_multiple_documents_when_one_locked(client, case):
         client.post(
             f"/api/documents/{second}/annotations/1/submit",
             headers=c.owner,
-            json={"expected_revision": 1},
+            json={"expected_revision": 1, "share_for_training": True},
         ).status_code
         == 200
     )

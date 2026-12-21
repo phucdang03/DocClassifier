@@ -14,7 +14,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend
 ```
 
-Kết quả mong đợi là 0008 (head). Migration tạo bảng predictions. Hạ xuống 0007 sẽ xóa toàn bộ lịch sử dự đoán. Các mô hình và nhãn kiểm duyệt hiện tại được giữ nguyên.
+Kết quả mong đợi là 0012 (head). Migration 0008 tạo bảng predictions. Hạ xuống 0007 sẽ xóa toàn bộ lịch sử dự đoán. Các mô hình và nhãn kiểm duyệt hiện tại được giữ nguyên.
 
 ## Thử bằng Swagger
 
@@ -41,7 +41,7 @@ Mở http://localhost:8000/docs và đăng nhập. Cần có mô hình active c�
 - scores sắp theo probability giảm dần, cùng điểm thì theo label_id tăng dần. Mỗi mục chứa label_id, name, probability, threshold và selected. Xác suất được tính độc lập cho từng nhãn nên tổng có thể vượt 1. Ngưỡng lấy từ mô hình. Nhãn được chọn khi probability lớn hơn hoặc bằng threshold.
 - predicted_label_ids chứa tất cả ID đạt ngưỡng. Danh sách này có thể rỗng dù scores có điểm. Nếu no_features là true thì văn bản không có đặc trưng nào thuộc từ vựng, cả hai danh sách đều rỗng. Đây là quyết định từ chối dự đoán của API. Điểm đánh giá ở bước 4 vẫn bao gồm dự đoán gốc của bộ phân loại khi vector toàn 0.
 - text_sha256 là mã băm SHA-256 của văn bản UTF-8 đã trích xuất lúc dự đoán. Lịch sử giữ nguyên tên nhãn, điểm và ngưỡng kể cả khi chuyển mô hình. Bảng predictions không sao chép toàn văn. Xóa tài liệu thành công sẽ xóa lịch sử tương ứng.
-- Chủ tài liệu và admin có thể dự đoán và đọc lịch sử theo quyền xem tài liệu. Không tự động gán nhãn hoặc cập nhật trạng thái duyệt. Dataset huấn luyện vẫn lấy từ kết quả do con người phê duyệt.
+- Chỉ chủ kho được dự đoán và đọc lịch sử của tài liệu. Không tự động gán nhãn hoặc cập nhật trạng thái duyệt. Dataset huấn luyện vẫn lấy từ kết quả được chia sẻ và phê duyệt độc lập.
 - HTTP 401 khi chưa đăng nhập, 404 khi không truy cập được tài liệu, không có dự đoán tương ứng hoặc chưa có mô hình active. HTTP 409 khi chưa trích xuất được nội dung hoặc mô hình không vượt qua kiểm tra. HTTP 422 nếu body không hợp lệ hoặc văn bản xem thử trống.
 
 ## Kiểm thử

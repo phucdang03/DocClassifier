@@ -124,8 +124,9 @@ def test_user_scope(client, make_user):
     assert client.post(path + "/reextract", headers=other).status_code == 404
     assert client.delete(path, headers=other).status_code == 404
     assert client.post("/api/labels", json={"name": "test"}, headers=other).status_code == 403
-    assert client.get(path + "/content", headers=admin).status_code == 200
-    assert client.delete(path, headers=admin).status_code == 204
+    assert client.get(path + "/content", headers=admin).status_code == 404
+    assert client.delete(path, headers=admin).status_code == 404
+    assert client.delete(path, headers=owner).status_code == 204
 
 
 def test_independent_sets_and_stats(client, make_user):

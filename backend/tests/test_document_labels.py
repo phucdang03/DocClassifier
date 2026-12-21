@@ -1,5 +1,6 @@
 import pytest
 
+from app.models import DocumentLabel
 from tests import samples
 
 
@@ -94,13 +95,18 @@ def test_put_is_idempotent_and_dedupes(client, user, labels):
     assert first == second  # kể cả labeled_at không đổi
 
 
-def test_unchanged_labels_keep_original_labeler(client, user, admin, labels):
+def test_unchanged_labels_keep_original_labeler(client, user, admin, labels, session_factory):
     doc = upload(client, user)
     put_labels(client, user, doc, [labels["Romance"]])
-    r = put_labels(client, admin, doc, [labels["Romance"], labels["Drama"]]).json()
+    # A legacy link could have been assigned by an administrator before 0012.
+    previous = my_id(client, admin)
+    with session_factory() as db:
+        db.get(DocumentLabel, (doc, labels["Romance"])).labeled_by = previous
+        db.commit()
+    r = put_labels(client, user, doc, [labels["Romance"], labels["Drama"]]).json()
     by_name = {label["name"]: label["labeled_by"] for label in r}
-    assert by_name["Romance"] == my_id(client, user)  # giữ người gán đầu tiên
-    assert by_name["Drama"] == my_id(client, admin)
+    assert by_name["Romance"] == previous
+    assert by_name["Drama"] == my_id(client, user)
 
 
 # ---------------------------------------------------------------- kiểm tra đầu vào
@@ -145,10 +151,10 @@ def test_other_user_cannot_see_or_label(client, user, other, labels):
     assert put_labels(client, user, doc, [labels["Romance"]]).status_code == 200
 
 
-def test_staff_can_label_anyones_document(client, user, make_user, labels):
+def test_admin_cannot_label_another_users_document(client, user, make_user, labels):
     admin = make_user("rev@example.com", role="admin")
     doc = upload(client, user)
-    assert put_labels(client, admin, doc, [labels["Drama"]]).status_code == 200
+    assert put_labels(client, admin, doc, [labels["Drama"]]).status_code == 404
 
 
 # ---------------------------------------------------------------- lọc danh sách
@@ -176,21 +182,21 @@ def test_list_filters_by_label_and_labeled(client, user, labels):
 # ---------------------------------------------------------------- xóa label / tài liệu
 
 
-def test_deleting_label_in_use_requires_force(client, user, admin, labels):
-    d1, d2 = upload(client, user, "một"), upload(client, user, "hai")
+def test_deleting_label_in_use_requires_force(client, admin, labels):
+    d1, d2 = upload(client, admin, "một"), upload(client, admin, "hai")
     for d in (d1, d2):
-        put_labels(client, user, d, [labels["Romance"], labels["Drama"]])
+        put_labels(client, admin, d, [labels["Romance"], labels["Drama"]])
 
     r = client.delete(f"/api/labels/{labels['Romance']}", headers=admin)
     assert r.status_code == 409
-    assert "2 tài liệu" in r.json()["detail"]
-    assert len(client.get(f"/api/documents/{d1}/labels", headers=user).json()) == 2  # còn nguyên
+    assert "force=true" in r.json()["detail"]
+    assert len(client.get(f"/api/documents/{d1}/labels", headers=admin).json()) == 2  # còn nguyên
 
     assert (
         client.delete(f"/api/labels/{labels['Romance']}?force=true", headers=admin).status_code
         == 204
     )
-    assert names(client.get(f"/api/documents/{d1}/labels", headers=user)) == ["Drama"]
+    assert names(client.get(f"/api/documents/{d1}/labels", headers=admin)) == ["Drama"]
 
 
 def test_deleting_unused_label_needs_no_force(client, admin, labels):
@@ -208,18 +214,18 @@ def test_deleting_document_removes_its_labels(client, user, admin, labels):
 # ---------------------------------------------------------------- thống kê
 
 
-def test_stats(client, user, admin, labels):
-    a, b = upload(client, user, "a"), upload(client, user, "b")
-    upload(client, user, "c")  # chưa gán nhãn
-    put_labels(client, user, a, [labels["Romance"], labels["Drama"]])
-    put_labels(client, user, b, [labels["Drama"]])
+def test_stats(client, admin, labels):
+    a, b = upload(client, admin, "a"), upload(client, admin, "b")
+    upload(client, admin, "c")  # chưa gán nhãn
+    put_labels(client, admin, a, [labels["Romance"], labels["Drama"]])
+    put_labels(client, admin, b, [labels["Drama"]])
     # PDF scan: trích xuất lỗi, dù có gán nhãn cũng không tính vào dữ liệu huấn luyện
     scan = client.post(
         "/api/documents",
         files={"file": ("scan.pdf", samples.blank_pdf_bytes(), "application/pdf")},
-        headers=user,
+        headers=admin,
     ).json()["id"]
-    put_labels(client, user, scan, [labels["Drama"]])
+    put_labels(client, admin, scan, [labels["Drama"]])
 
     stats = client.get("/api/labels/stats", headers=admin).json()
     assert stats["total_extracted_documents"] == 3

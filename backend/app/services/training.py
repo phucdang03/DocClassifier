@@ -17,6 +17,8 @@ from app.services.datasets import iter_samples
 def train(
     db: Session, version: DatasetVersion, config: TrainConfig, *, retraining: dict | None = None
 ):
+    if not version.source_verified:
+        raise HTTPException(409, "Chưa xác minh nguồn dữ liệu")
     if version.status != "frozen":
         raise HTTPException(409, "Chỉ huấn luyện trên phiên bản frozen")
     sid, vid = version.label_set_id, version.id

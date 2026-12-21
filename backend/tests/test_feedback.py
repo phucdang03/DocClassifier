@@ -21,7 +21,11 @@ def flow(client, case, pair):
     case.url = case.new_root + f"/predictions/{case.pid}/feedback"
     case.retrain = f"/api/models/{pair[0]}/retrain"
     case.correct = dict(
-        decision="correct", label_ids=[case.b], expected_revision=0, note="Đã đọc lại"
+        share_for_training=True,
+        decision="correct",
+        label_ids=[case.b],
+        expected_revision=0,
+        note="Đã đọc lại",
     )
     return case
 
@@ -43,7 +47,7 @@ def test_feedback_retrain(client, flow, pair):
     event = client.get(c.url, headers=c.owner).json()[0]
     assert event["status"] == "approved" and event["removed"] == [c.a]
     assert (
-        client.get(c.ann + "/history", headers=c.staff).json()["items"][1]["prediction_id"] == c.pid
+        client.get(c.ann + "/history", headers=c.owner).json()["items"][1]["prediction_id"] == c.pid
     )
     result = client.post(c.retrain, headers=c.admin, json={})
     assert result.status_code == 201, result.text
@@ -61,18 +65,19 @@ def test_feedback_retrain(client, flow, pair):
 
 def test_rejection_and_resubmit(client, flow):
     c = flow
-    data = dict(decision="accept", expected_revision=0)
-    r = client.post(c.url, headers=c.staff, json=data)
+    data = dict(share_for_training=True, decision="accept", expected_revision=0)
+    assert client.post(c.url, headers=c.staff, json=data).status_code == 404
+    r = client.post(c.url, headers=c.owner, json=data)
     assert r.status_code == 200 and len(r.json()["labels"]) == 2
     review = dict(decision="reject", expected_revision=2, note="Kiểm tra")
-    assert client.post(c.ann + "/review", headers=c.staff, json=review).status_code == 403
+    assert client.post(c.ann + "/review", headers=c.owner, json=review).status_code == 403
     assert client.post(c.ann + "/review", headers=c.admin, json=review).status_code == 200
     assert client.post(c.retrain, headers=c.admin, json={}).status_code == 409
     assert (
         client.post(c.url, headers=c.owner, json={**c.correct, "expected_revision": 3}).status_code
         == 200
     )
-    assert [e["status"] for e in client.get(c.url, headers=c.staff).json()] == [
+    assert [e["status"] for e in client.get(c.url, headers=c.owner).json()] == [
         "completed",
         "rejected",
     ]
@@ -80,6 +85,10 @@ def test_rejection_and_resubmit(client, flow):
 
 def test_guardrails(client, flow, session_factory):
     c = flow
+    private = {key: value for key, value in c.correct.items() if key != "share_for_training"}
+    assert client.post(c.url, headers=c.owner, json=private).status_code == 422
+    assert client.post(c.url, headers=c.admin, json=c.correct).status_code == 404
+    assert client.get(c.url, headers=c.admin).status_code == 404
     assert client.post(c.url, headers=c.other, json=c.correct).status_code == 404
     assert client.get(c.url, headers=c.other).status_code == 404
     assert (

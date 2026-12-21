@@ -165,7 +165,7 @@ def test_users_only_see_their_own_documents(client, user, other, admin):
     assert client.get(f"/api/documents/{doc_id}/content", headers=other).status_code == 404
     assert client.delete(f"/api/documents/{doc_id}", headers=other).status_code == 404
     assert client.get("/api/documents", headers=other).json() == {"items": [], "total": 0}
-    assert client.get(f"/api/documents/{doc_id}", headers=admin).status_code == 200
+    assert client.get(f"/api/documents/{doc_id}", headers=admin).status_code == 404
 
 
 # ---------------------------------------------------------------- danh sách & xóa
@@ -203,9 +203,9 @@ def test_delete_removes_row_content_and_file(client, user, storage_dir, session_
 def test_dashboard_scopes_and_search(client, user, other, admin):
     assert upload(client, user, name="budget_100%.txt").status_code == 201
     assert upload(client, other, name="budgetX100A.txt").status_code == 201
-    for actor, n in [(user, 1), (other, 1), (admin, 2)]:
+    for actor, n in [(user, 1), (other, 1), (admin, 0)]:
         rows = client.get("/api/documents/activity", headers=actor).json()
         assert len(rows) == 7 and rows[-1]["count"] == n
         assert client.get("/api/documents?search=BUDGET", headers=actor).json()["total"] == n
-    result = client.get("/api/documents", params={"search": "_100%"}, headers=admin).json()
+    result = client.get("/api/documents", params={"search": "_100%"}, headers=user).json()
     assert result["total"] == 1 and result["items"][0]["filename"] == "budget_100%.txt"

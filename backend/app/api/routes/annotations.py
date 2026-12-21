@@ -12,6 +12,9 @@ from app.schemas.annotation import (
     Progress,
     Queue,
     Reopen,
+    ReviewDetail,
+    ReviewItem,
+    ReviewResult,
     Status,
     Submission,
     Versioned,
@@ -35,7 +38,7 @@ def queue(
     limit: Limit = 20,
     offset: Offset = 0,
 ):
-    """Danh sách tài liệu đã trích xuất. status=completed là hàng chờ duyệt."""
+    """Danh sách tài liệu đã trích xuất của chính người dùng."""
     service.require_set(db, label_set_id)
     src = service.scoped_documents(label_set_id, user)
     query = select(src)
@@ -108,18 +111,49 @@ def submit(document_id: int, label_set_id: int, data: Submission, db: DbSession,
         "submit",
         data.expected_revision,
         confirm_empty=data.confirm_empty,
+        share_for_training=data.share_for_training,
     )
 
 
-@router.post(base + "/review", response_model=AnnotationOut, dependencies=[staff])
+@router.get("/reviews", response_model=list[ReviewItem], dependencies=[staff])
+def reviews(
+    label_set_id: int, db: DbSession, user: CurrentUser, limit: Limit = 20, offset: Offset = 0
+):
+    service.require_set(db, label_set_id)
+    stmt = service.shared_submissions(label_set_id, user)
+    return (
+        db.execute(
+            stmt.order_by(AnnotationEvent.occurred_at, AnnotationEvent.document_id)
+            .offset(offset)
+            .limit(limit)
+        )
+        .mappings()
+        .all()
+    )
+
+
+@router.get("/reviews/{document_id}", response_model=ReviewDetail, dependencies=[staff])
+def review_detail(document_id: int, label_set_id: int, db: DbSession, user: CurrentUser):
+    doc = service.review_document(db, user, document_id, label_set_id)
+    row = db.get(DocumentAnnotation, (doc.id, label_set_id))
+    submission, text = service.shared_content(db, doc, label_set_id, row.revision)
+    return dict(
+        document_id=doc.id,
+        revision=row.revision,
+        text=text,
+        labels=[entry["name"] for entry in submission.labels],
+    )
+
+
+@router.post(base + "/review", response_model=ReviewResult, dependencies=[staff])
 def review(document_id: int, label_set_id: int, data: Decision, db: DbSession, user: CurrentUser):
-    doc = get_accessible_document(db, user, document_id, for_update=True)
+    doc = service.review_document(db, user, document_id, label_set_id)
     return service.transition(
         db, doc, label_set_id, user, data.decision, data.expected_revision, note=data.note
     )
 
 
-@router.post(base + "/reopen", response_model=AnnotationOut, dependencies=[staff])
+@router.post(base + "/reopen", response_model=AnnotationOut)
 def reopen(document_id: int, label_set_id: int, data: Reopen, db: DbSession, user: CurrentUser):
     doc = get_accessible_document(db, user, document_id, for_update=True)
     return service.transition(

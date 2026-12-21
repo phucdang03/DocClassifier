@@ -24,6 +24,14 @@ def train_model(
     return train(db, row, config)
 
 
+def visible_models():
+    return (
+        select(ModelVersion)
+        .join(DatasetVersion, DatasetVersion.id == ModelVersion.dataset_version_id)
+        .where(DatasetVersion.source_verified)
+    )
+
+
 @router.get("/models", dependencies=read)
 def list_models(
     db: DbSession,
@@ -33,7 +41,7 @@ def list_models(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ) -> list[ModelOut]:
-    stmt = select(ModelVersion)
+    stmt = visible_models()
     if label_set_id is not None:
         stmt = stmt.where(ModelVersion.label_set_id == label_set_id)
     if dataset_version_id is not None:
@@ -45,7 +53,7 @@ def list_models(
 
 @router.get("/models/{model_id}", dependencies=read)
 def get_model(model_id: int, db: DbSession) -> ModelOut:
-    model = db.get(ModelVersion, model_id)
+    model = db.scalar(visible_models().where(ModelVersion.id == model_id))
     if not model:
         raise HTTPException(404, "Không tìm thấy mô hình")
     return model

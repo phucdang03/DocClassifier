@@ -24,7 +24,7 @@ python scripts/check_docker.py --running
 
 init_env.py tạo .env khi chưa có, dùng một mật khẩu ngẫu nhiên đồng nhất cho PostgreSQL và DATABASE_URL cùng SECRET_KEY độc lập. Không ghi đè tệp có sẵn. Không đưa .env vào Git hay gửi kết quả docker compose config chưa lọc vì chứa thông tin bí mật. Tránh đặt biến POSTGRES_* trong shell khác giá trị ở .env.
 
-check_docker.py kiểm tra cấu hình chính, cấu hình tích hợp, cổng cục bộ, thông tin kết nối và proxy. Tùy chọn --running kiểm tra Alembic 0011, /health, /ready, phần tử gốc dashboard và HTTP 401 khi gọi /api/auth/me qua frontend mà chưa đăng nhập.
+check_docker.py kiểm tra cấu hình chính, cấu hình tích hợp, cổng cục bộ, thông tin kết nối và proxy. Tùy chọn --running kiểm tra Alembic 0012, /health, /ready, phần tử gốc dashboard và HTTP 401 khi gọi /api/auth/me qua frontend mà chưa đăng nhập.
 
 | Dịch vụ | Truy cập từ máy cục bộ | Trong mạng Compose |
 |---|---|---|

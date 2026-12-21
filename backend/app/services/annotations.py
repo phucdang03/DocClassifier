@@ -16,7 +16,6 @@ from app.models import (
     DocumentLabel,
     Label,
     LabelSet,
-    Prediction,
     User,
 )
 from app.schemas.annotation import AnnotationOut, Status
@@ -64,6 +63,7 @@ def record(
     labels: list[dict],
     note: str | None = None,
     prediction_id: int | None = None,
+    shared_text_sha256: str | None = None,
 ):
     row.revision += 1
     row.updated_at = datetime.now(timezone.utc)
@@ -74,6 +74,7 @@ def record(
             status=row.status,
             actor_id=actor,
             action=action,
+            shared_text_sha256=shared_text_sha256,
             prediction_id=prediction_id,
             occurred_at=row.updated_at,
             note=note,
@@ -110,6 +111,60 @@ def draft(
     return row
 
 
+def shared_submissions(sid: int, admin: User):
+    """Only the current, explicitly submitted event, never the owner's other sets."""
+    a, e = DocumentAnnotation, AnnotationEvent
+    return (
+        select(e.document_id, e.revision)
+        .join(
+            a,
+            and_(
+                a.document_id == e.document_id,
+                a.label_set_id == e.label_set_id,
+                a.revision == e.revision,
+            ),
+        )
+        .join(Document, Document.id == a.document_id)
+        .where(
+            a.label_set_id == sid,
+            a.status == "completed",
+            e.action == "submitted",
+            e.shared_text_sha256.is_not(None),
+            e.actor_id == Document.owner_id,
+            Document.owner_id != admin.id,
+            Document.status == "extracted",
+        )
+    )
+
+
+def review_document(db: Session, admin: User, doc_id: int, sid: int):
+    """Serialize the read or decision against owner edits. No general admin access."""
+    if admin.role != "admin":
+        raise HTTPException(403, "Cần quyền admin")
+    scope = shared_submissions(sid, admin).where(Document.id == doc_id)
+    doc = db.scalar(
+        scope.with_only_columns(Document, maintain_column_froms=True).with_for_update(of=Document)
+    )
+    if doc is None:
+        raise HTTPException(404, "Không tìm thấy bản gửi duyệt")
+    return doc
+
+
+def shared_content(db: Session, doc: Document, sid: int, revision: int):
+    event = db.get(AnnotationEvent, (doc.id, sid, revision))
+    if (
+        not event
+        or not event.shared_text_sha256
+        or event.actor_id != doc.owner_id
+        or event.action != "submitted"
+    ):
+        raise HTTPException(404, "Không tìm thấy bản gửi duyệt")
+    content = db.get(DocumentContent, doc.id)
+    if not content or sha256(content.text.encode()).hexdigest() != event.shared_text_sha256:
+        raise HTTPException(409, "Văn bản đã thay đổi. Chủ kho cần gửi lại.")
+    return event, content.text
+
+
 def transition(
     db: Session,
     doc: Document,
@@ -120,6 +175,7 @@ def transition(
     *,
     note: str | None = None,
     confirm_empty: bool = False,
+    share_for_training: bool = False,
     prediction_id: int | None = None,
 ):
     require_set(db, sid)
@@ -130,11 +186,16 @@ def transition(
     before = row.status if row else "pending"
     labels = snapshot(db, doc.id, sid, lock=True)
     now = datetime.now(timezone.utc)
-    if action in {"approve", "reject", "reopen"} and user.role != "admin":
-        raise HTTPException(403, "Cần quyền admin")
+    if action in {"approve", "reject"}:
+        if user.role != "admin" or user.id == doc.owner_id:
+            raise HTTPException(403, "Cần Admin độc lập")
+    elif user.id != doc.owner_id:
+        raise HTTPException(404, "Không tìm thấy tài liệu")
     if action == "start" and before in {"pending", "rejected"}:
         row = draft(db, doc.id, sid, user.id, labels, "started")
     elif action == "submit" and before in {"pending", "in_progress", "rejected"}:
+        if not share_for_training:
+            raise HTTPException(422, "Cần đồng ý trước khi gửi duyệt")
         if confirm_empty != (not labels):
             raise HTTPException(
                 422, "Chỉ đặt confirm_empty=true khi đã kiểm tra và không có nhãn phù hợp"
@@ -147,22 +208,27 @@ def transition(
         row.completed_by = user.id
         row.confirmed_empty = confirm_empty
         row.reviewed_at = row.reviewed_by = row.review_note = None
-        record(db, row, "submitted", user.id, labels, note, prediction_id)
+        content = db.get(DocumentContent, doc.id)
+        if not content:
+            raise HTTPException(409, "Thiếu văn bản để gửi duyệt")
+        record(
+            db,
+            row,
+            "submitted",
+            user.id,
+            labels,
+            note,
+            prediction_id,
+            shared_text_sha256=sha256(content.text.encode()).hexdigest(),
+        )
     elif action in {"approve", "reject"} and before == "completed":
         if user.id in {row.completed_by, row.annotated_by} or any(
             x["labeled_by"] == user.id for x in labels
         ):
             raise HTTPException(403, "Người gửi hoặc gán nhãn không thể tự duyệt")
-        if action == "approve":
-            submission = db.get(AnnotationEvent, (doc.id, sid, row.revision))
-            if submission and submission.prediction_id is not None:
-                prediction = db.get(Prediction, submission.prediction_id)
-                content = db.get(DocumentContent, doc.id)
-                if (
-                    not content
-                    or sha256(content.text.encode()).hexdigest() != prediction.text_sha256
-                ):
-                    raise HTTPException(409, "Nội dung đã đổi, cần trả lại và dự đoán lại")
+        submission, _ = shared_content(db, doc, sid, row.revision)
+        if submission.labels != labels:
+            raise HTTPException(409, "Nhãn đã thay đổi. Chủ kho cần gửi lại.")
         row.status = "approved" if action == "approve" else "rejected"
         row.reviewed_by = user.id
         row.reviewed_at = now
@@ -190,10 +256,8 @@ def scoped_documents(sid: int, user: User):
             a.completed_by,
         )
         .outerjoin(a, and_(Document.id == a.document_id, a.label_set_id == sid))
-        .where(Document.status == "extracted")
+        .where(Document.status == "extracted", Document.owner_id == user.id)
     )
-    if user.role != "admin":
-        stmt = stmt.where(Document.owner_id == user.id)
     return stmt.subquery()
 
 

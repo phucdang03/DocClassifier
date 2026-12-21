@@ -63,9 +63,7 @@ def list_documents(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    conditions = []
-    if user.role != "admin":
-        conditions.append(Document.owner_id == user.id)
+    conditions = [Document.owner_id == user.id]
     if status_filter:
         conditions.append(Document.status == status_filter)
     if search:
@@ -103,9 +101,7 @@ def activity(db: DbSession, user: CurrentUser):
             func.count(case((Document.created_at < start + timedelta(days=1), 1)))
             for start in starts
         ]
-    ).where(Document.created_at >= starts[0])
-    if user.role != "admin":
-        stmt = stmt.where(Document.owner_id == user.id)
+    ).where(Document.created_at >= starts[0], Document.owner_id == user.id)
     counts = db.execute(stmt).one()
     return [
         {"day": day.date(), "count": counts[i] - (counts[i - 1] if i else 0)}
@@ -139,7 +135,7 @@ def reextract_document(
     session_factory: SessionFactory,
 ):
     """Nhận lại tài liệu lỗi, chưa xử lý hoặc đang trích xuất quá hạn."""
-    document = service.get_managed_document(db, user, document_id)
+    document = service.get_accessible_document(db, user, document_id, for_update=True)
     token = service.claim_extraction(db, document_id)
     if token is None:
         raise HTTPException(
@@ -153,5 +149,7 @@ def reextract_document(
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_document(document_id: int, db: DbSession, user: CurrentUser):
-    service.delete_document(db, service.get_managed_document(db, user, document_id))
+    service.delete_document(
+        db, service.get_accessible_document(db, user, document_id, for_update=True)
+    )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
