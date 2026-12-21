@@ -6,7 +6,10 @@ ExtractionError với thông điệp hiển thị được cho người dùng.
 """
 
 import logging
+import os
 import re
+import subprocess
+import time
 import unicodedata
 import zipfile
 from dataclasses import dataclass, field
@@ -83,6 +86,41 @@ def _clean_title(value: str | None) -> str | None:
 # ---------------------------------------------------------------- từng định dạng
 
 
+def ocr_page(path, page):
+    # Bound raster size even for unusually large PDF page dimensions.
+    try:
+        image = subprocess.run(
+            [
+                "pdftoppm",
+                "-f",
+                str(page),
+                "-l",
+                str(page),
+                "-singlefile",
+                "-scale-to",
+                "2400",
+                "-gray",
+                str(path.resolve()),
+            ],
+            capture_output=True,
+            timeout=15,
+            check=True,
+        )
+        text = subprocess.run(
+            ["tesseract", "stdin", "stdout", "-l", "vie", "--psm", "6"],
+            input=image.stdout,
+            capture_output=True,
+            timeout=25,
+            check=True,
+            env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+        )
+        return normalize_text(text.stdout.decode("utf8"))
+    except (OSError, subprocess.SubprocessError, UnicodeError) as exc:
+        raise ExtractionError(
+            f"OCR trang {page} thất bại. Kiểm tra Poppler và Tesseract vie."
+        ) from exc
+
+
 def _extract_pdf(path: Path) -> tuple[str, str | None, dict]:
     reader = PdfReader(path)
     if reader.is_encrypted:
@@ -94,8 +132,18 @@ def _extract_pdf(path: Path) -> tuple[str, str | None, dict]:
     pages_read = min(total_pages, settings.max_pdf_pages)
     parts: list[str] = []
     size = 0
-    for page in reader.pages[:pages_read]:
+    ocr_pages = []
+    unreadable = []
+    deadline = time.monotonic() + min(600, settings.extraction_timeout_seconds * 0.8)
+    for number, page in enumerate(reader.pages[:pages_read], 1):
         page_text = page.extract_text() or ""
+        if not normalize_text(page_text):
+            if time.monotonic() > deadline:
+                raise ExtractionError("OCR vượt thời gian cho phép, hãy chia nhỏ PDF.")
+            ocr_pages.append(number)
+            page_text = ocr_page(path, number)
+            if not page_text:
+                unreadable.append(number)
         parts.append(page_text)
         size += len(page_text)
         if size > settings.max_text_chars * 2:  # đã đủ nhiều, khỏi đọc tiếp
@@ -104,6 +152,10 @@ def _extract_pdf(path: Path) -> tuple[str, str | None, dict]:
     info = reader.metadata
     title = _clean_title(info.title) if info else None
     meta = {"pages": total_pages, "pages_read": len(parts)}
+    if ocr_pages:
+        meta.update(ocr_pages=ocr_pages, unreadable_pages=unreadable, ocr_language="vie")
+    if len(parts) < total_pages:
+        meta["truncated"] = True
     if info and info.author:
         meta["author"] = _clean_title(info.author)
     return "\n\n".join(parts), title, meta
@@ -182,6 +234,10 @@ def extract(path: Path, file_type: str) -> ExtractionResult:
         text = text[: settings.max_text_chars]
         meta["truncated"] = True
 
+    if meta.get("ocr_pages"):
+        from hashlib import sha256
+
+        meta["text_revision"] = sha256(text.encode()).hexdigest()
     meta["char_count"] = len(text)
     meta["word_count"] = len(text.split())
     return ExtractionResult(text=text, title=title or _first_line(text), metadata=meta)

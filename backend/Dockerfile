@@ -5,6 +5,9 @@ FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-vie && rm -rf /var/lib/apt/lists/*
+ENV OMP_THREAD_LIMIT=1
+
 FROM base AS dependencies
 COPY requirements.txt .
 RUN --mount=type=bind,from=wheelhouse,target=/wheels \
@@ -12,6 +15,8 @@ RUN --mount=type=bind,from=wheelhouse,target=/wheels \
     pip install --no-cache-dir --disable-pip-version-check --timeout 90 --find-links=/wheels -r requirements.txt && pip check
 
 FROM dependencies AS tests
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+ENV REQUIRE_VIE_OCR=1
 COPY requirements-dev.txt .
 RUN --mount=type=bind,from=wheelhouse,target=/wheels \
     if [ -n "$(ls -A /wheels)" ]; then export PIP_NO_INDEX=1; fi; \

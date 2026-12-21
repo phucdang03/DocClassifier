@@ -1,3 +1,4 @@
+import { Batch } from "./jobs";
 import { Trash } from "./lifecycle";
 import { useState } from "react";
 import {
@@ -33,6 +34,7 @@ import {
   pct,
 } from "./ui";
 export function UploadButton() {
+  const [files, pick] = useState([]);
   const [open, set] = useState(false),
     { run } = useApp();
   return (
@@ -42,25 +44,37 @@ export function UploadButton() {
         Tải tài liệu
       </button>
       {open && (
-        <Modal title="Tải tài liệu" close={() => set(false)}>
-          <Form
-            label="Tải lên"
-            submit={({ file }) =>
-              run(async () => {
-                const form = new FormData();
-                form.append("file", file);
-                const d = await post("/documents", form);
-                return "doc/" + d.id;
-              }, "Đã tải tài liệu")
-            }
-          >
-            <Field
-              label="Chọn tệp PDF, DOCX hoặc TXT"
-              type="file"
-              name="file"
-              accept=".pdf,.docx,.txt"
-            />
-          </Form>
+        <Modal
+          title="Tải tài liệu"
+          close={() => {
+            pick([]);
+            set(false);
+          }}
+        >
+          {files.length > 1 ? (
+            <Batch files={files} />
+          ) : (
+            <Form
+              label="Tải lên"
+              submit={({ file }) =>
+                run(async () => {
+                  const form = new FormData();
+                  form.append("file", file);
+                  const d = await post("/documents", form);
+                  return "doc/" + d.id;
+                }, "Đã tải tài liệu")
+              }
+            >
+              <Field
+                label="Chọn tệp PDF, DOCX hoặc TXT"
+                type="file"
+                multiple
+                onChange={(e) => pick(Array.from(e.target.files))}
+                name="file"
+                accept=".pdf,.docx,.txt"
+              />
+            </Form>
+          )}
         </Modal>
       )}
     </>

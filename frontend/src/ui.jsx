@@ -71,7 +71,7 @@ export async function api(
   }
   if (!res.ok) {
     const { detail } = await res.json().catch(() => ({}));
-    throw Error(
+    const error = Error(
       Array.isArray(detail)
         ? detail.map((d) => d.msg).join(" · ")
         : detail?.message ||
@@ -79,6 +79,8 @@ export async function api(
               ? detail
               : "Yêu cầu thất bại (" + res.status + ")"),
     );
+    error.documentId = detail?.document_id;
+    throw error;
   }
   return download ? res.blob() : res.status === 204 ? null : res.json();
 }

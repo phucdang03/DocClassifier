@@ -5,6 +5,7 @@ from app.models.dataset import Dataset, DatasetItem, DatasetItemLabel, DatasetVe
 from app.models.deployment import DeploymentEvent
 from app.models.document import Document, DocumentContent  # noqa: F401
 from app.models.document_label import DocumentLabel  # noqa: F401
+from app.models.job import TrainingJob
 from app.models.label import Label  # noqa: F401
 from app.models.label_set import LabelSet
 from app.models.model_version import ModelVersion, ModelVersionLabel
@@ -21,6 +22,7 @@ __all__ = [
     "DocumentContent",
     "DocumentLabel",
     "Label",
+    "TrainingJob",
     "User",
     "LabelSet",
     "Dataset",

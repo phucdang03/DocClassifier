@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import joblib
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from app.models import (
     LabelSet,
     ModelVersion,
     ModelVersionLabel,
+    TrainingJob,
 )
 from app.schemas.training import TrainConfig
 from app.services.datasets import iter_samples
@@ -97,6 +98,19 @@ def train(
                 for index, key in enumerate(bundle["label_ids"])
             ]
         )
+        if lease := db.info.get("training_lease"):
+            number, token = lease
+            result = db.execute(
+                update(TrainingJob)
+                .where(
+                    TrainingJob.id == number,
+                    TrainingJob.token == token,
+                    TrainingJob.state == "running",
+                )
+                .values(state="done", model_id=model.id, token=None)
+            )
+            if result.rowcount != 1:
+                raise HTTPException(409, "Tác vụ đã được nhận lại")
         db.commit()
         return model
     except Exception as exc:

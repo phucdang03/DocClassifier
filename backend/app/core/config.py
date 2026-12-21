@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    inline_extraction: bool = False
     extraction_timeout_seconds: int = Field(default=1800, ge=1)
 
     # Upload & trích xuất

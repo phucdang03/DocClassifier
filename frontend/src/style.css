@@ -1242,3 +1242,33 @@ dialog strong {
 .trash-item .actions {
   flex-wrap: wrap;
 }
+
+dialog:has(.batch) {
+  width: min(610px, 94vw);
+}
+.batch .line {
+  align-items: center;
+  gap: 10px;
+}
+.batch .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.batch [role="status"] {
+  color: var(--accent);
+  font-weight: 500;
+}
+.ocr-edit {
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.ocr-edit button {
+  justify-self: start;
+}
+.ocr-edit textarea {
+  width: 100%;
+  resize: vertical;
+}

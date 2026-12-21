@@ -54,6 +54,9 @@ def main():
                 )
             db.add_all([Label(name="Kinh tế"), Label(name="Giáo dục")])
             db.commit()
+        from app.core.config import settings
+
+        settings.inline_extraction = True
         with TestClient(app) as client:
 
             def login(role):
@@ -147,6 +150,7 @@ def main():
             interrupted = save_upload(db, user, source)
             interrupted.created_at = datetime.now(timezone.utc) - timedelta(days=1)
             db.commit()
+        settings.inline_extraction = False
         server = uvicorn.Server(
             uvicorn.Config(
                 app, host="127.0.0.1", port=int(os.environ["TEST_API_PORT"]), access_log=False

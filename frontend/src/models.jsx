@@ -35,7 +35,23 @@ function Training({ url, retrain = false, close }) {
               ngram_max: +v.ngram_max,
               balanced: !!v.balanced,
             };
-            await post(url, retrain ? { include_empty: !!v.empty } : config);
+            let job = await post(
+              url + "/jobs",
+              retrain ? { include_empty: !!v.empty } : config,
+            );
+            const deadline = Date.now() + 60000;
+            while (["running", "queued"].includes(job.state)) {
+              if (Date.now() >= deadline)
+                throw Error(
+                  "Tác vụ #" +
+                    job.id +
+                    " tiếp tục chạy nền. Kiểm tra lại danh sách mô hình sau.",
+                );
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+              job = await api("/training-jobs/" + job.id);
+            }
+            if (job.state !== "done")
+              throw Error(job.error || "Không hoàn tất huấn luyện");
             location.hash = "models";
           }, "Đã tạo mô hình ứng viên")
         }

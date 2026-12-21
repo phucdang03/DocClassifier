@@ -25,6 +25,7 @@ class DocumentOut(BaseModel):
     file_type: str
     file_size: int
     status: str
+    extraction_attempts: int | None = None
     error_message: str | None
     created_at: datetime
     labels: list[LabelBrief] = []

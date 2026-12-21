@@ -340,3 +340,31 @@ test("TC16 PDF gốc, thùng rác, khôi phục và xóa có xác nhận", async
   await click("Xác nhận xóa khỏi kho trực tuyến");
   await expect(page.getByText("Thùng rác trống")).toBeVisible();
 });
+
+test("TC17.2 Nhập theo lô, hủy và thử lại riêng", async ({ page }) => {
+  await login(page, "user");
+  await page.getByRole("button", { name: "Tải tài liệu" }).click();
+  const txt = (name, text) => ({
+    name,
+    mimeType: "text/plain",
+    buffer: Buffer.from(text),
+  });
+  await page
+    .locator("input[type=file]")
+    .setInputFiles([
+      txt("a17.txt", "Batch 17"),
+      txt("b17.txt", "Batch 17"),
+      txt("fail17.pdf", "invalid"),
+      txt("stop17.txt", "Cancel 17"),
+    ]);
+  const modal = page.getByRole("dialog");
+  await modal.getByRole("button", { name: "Hủy stop17.txt" }).click();
+  await modal.getByRole("button", { name: "Tải lên" }).click();
+  for (const status of ["Hoàn tất", "Trùng", "Lỗi", "Đã hủy"])
+    await expect(modal.getByText(status, { exact: true })).toBeVisible({
+      timeout: 15000,
+    });
+  const row = modal.locator(".line").filter({ hasText: "stop17.txt" });
+  await row.getByRole("button", { name: "Thử lại" }).click();
+  await expect(row.getByText("Hoàn tất")).toBeVisible({ timeout: 15000 });
+});
