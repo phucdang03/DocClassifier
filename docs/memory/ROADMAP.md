@@ -1,6 +1,249 @@
-# Kế hoạch sau Sprint 10.8
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 28
 
-Các sprint sau là đề xuất. Mã R là yêu cầu, TC là ca thử tương ứng. Ưu tiên P0 trước thử nghiệm hoặc trước phát hành theo từng mốc, P1 theo phản hồi.
+## Kế hoạch Sprint 19–28
+
+Mốc cơ sở là main 5fb492a. Toàn bộ yêu cầu từ R19 đến R28 đang ở trạng thái **đề xuất**. P0 là ưu tiên chính, P1 là hạng mục củng cố. Thứ tự phụ thuộc quyết định khi nào bắt đầu. Nếu hoãn một hạng mục, ghi rõ phạm vi bị loại khi nghiệm thu. Không suy ra thời hạn hoặc ngân sách từ số sprint.
+
+[Thiết kế và chính sách](../ai-platform.md) · [Bằng chứng S18](../acceptance.md) · [Hồ sơ Word và Excel](https://drive.google.com/drive/folders/1fxUNxGEt0TsLxYgy55hIXexTA7wF3XdY)
+
+| Sprint | Mục tiêu | Phụ thuộc | Công nghệ dự kiến |
+|---|---|---|---|
+| 19 · P0 | Tiến độ và trải nghiệm phân loại | S18 | React, FastAPI, SQLAlchemy |
+| 20 · P0 | Phân tích tài liệu bằng LLM | S19 | FastAPI, Pydantic, API mô hình |
+| 21 · P0 | Tìm kiếm ngữ nghĩa | S19 và dữ liệu mẫu | E5, PostgreSQL, pgvector |
+| 22 · P0 | Hỏi đáp có nguồn | S20 và S21 | RAG, SQL, LLM |
+| 23 · P0 | Trợ lý gọi công cụ | S22 | FastAPI, Function Calling |
+| 24 · P0 | Xác nhận và thực thi kế hoạch | S23 | Máy trạng thái, PostgreSQL |
+| 25 · P0 | Môi trường AWS thử nghiệm | S24 và duyệt chi phí | EC2, S3, IAM, Docker |
+| 26 · P1 | Vận hành và phục hồi trên AWS | S25 | RDS, CloudWatch, GitHub Actions |
+| 27 · P1 | Trải nghiệm và chất lượng giao diện | S19 và S24 | React, TypeScript, Playwright |
+| 28 · P0 | Nghiệm thu và hồ sơ sản phẩm | S19–27 và TC18 còn mở | UAT, CI, báo cáo đánh giá |
+
+Mỗi PR ghi mã R, TC tương ứng, SHA, kết quả thực tế và giới hạn. Trước khi đánh dấu hoàn thành, kiểm tra cả ca đúng và ca bị từ chối. Dùng dữ liệu tổng hợp cho CI. Giữ bằng chứng nhạy cảm ngoài Git.
+
+## S19 • Tiến độ và trải nghiệm phân loại • P0
+
+Một người tự gán nhãn rồi tìm lại hợp đồng ngay trong bộ mình chọn. Phụ thuộc S18. Dự kiến dùng React, FastAPI, SQLAlchemy.
+
+### R19.1 • Đếm tài liệu có nhãn theo bộ, chỉ tính tệp đã trích xuất ngoài thùng rác. Tách duyệt huấn luyện khỏi tiến độ cá nhân.
+
+TC19.1 • Gán 3/3 tệp, bỏ nhãn cuối của một tệp rồi đưa tệp đó vào thùng rác. Hiện 100%, 2/3 rồi 2/2. Đổi sang bộ trống hiện 0/2. Mẫu số 0 hiện chưa có tài liệu.
+
+Bằng chứng cần lưu — Ảnh và kiểm thử API.
+
+### R19.2 • Giữ cụm từ đã sửa khi chọn bộ cá nhân đích trong hộp lưu. Kiểm tra quyền và phiên bản tại thời điểm ghi.
+
+TC19.2 • Chọn một cụm từ trong bộ chung, sửa tên, đổi đích và thử lưu sau khi văn bản thay đổi. Lưu hợp lệ đúng một lần. Khi dữ liệu cũ, yêu cầu xem lại và giữ bản nháp, không ghi nhãn.
+
+Bằng chứng cần lưu — Playwright và lỗi 409.
+
+### R19.3 • Giảm trọng số quốc hiệu và tiêu ngữ đầu trang khi khám phá cụm từ.
+
+TC19.3 • So sánh hai hợp đồng giống nhau có và không có tiêu ngữ. Kiểm tra thêm bài viết về độc lập. Cả hai hợp đồng giữ nhãn thuê nhà, không gợi ý Hạnh phúc. Không loại từ độc lập trong thân bài.
+
+Bằng chứng cần lưu — Bộ mẫu hồi quy.
+
+## S20 • Phân tích tài liệu bằng LLM • P0
+
+Người dùng kiểm tra từng trường trích xuất và bằng chứng trước khi lưu. Phụ thuộc S19. Dự kiến dùng FastAPI, Pydantic, API mô hình.
+
+### R20.1 • Cho người dùng xem phạm vi gửi, nhà cung cấp và chi phí ước tính trước khi cho phép xử lý bên ngoài.
+
+TC20.1 • Tắt tích hợp hoặc từ chối gửi hợp đồng. Thử lại với sự đồng ý cho đúng phiên bản. Không gửi khi thiếu quyền. Khi được phép, chỉ gửi đoạn đã chọn. Không tự bật chia sẻ huấn luyện.
+
+Bằng chứng cần lưu — Nhật ký giả lập đã ẩn dữ liệu.
+
+### R20.2 • Trả loại văn bản, nhãn, số tiền, tiền tệ và ngày hết hạn theo schema. Mỗi giá trị cần trích đoạn đối chiếu.
+
+TC20.2 • Dùng hợp đồng có tiền cọc nhưng thiếu ngày hết hạn. Thử JSON sai và đoạn dẫn không có trong tài liệu. Trường thiếu trả null. Từ chối dữ liệu sai. Không tự lưu hoặc suy diễn ngày hết hạn.
+
+Bằng chứng cần lưu — Kiểm thử hợp đồng API.
+
+### R20.3 • Giới hạn thời gian, lượt gọi và chi phí. Giữ đường xử lý cục bộ khi nhà cung cấp lỗi.
+
+TC20.3 • Giả lập 429, hết thời gian, vượt ngân sách và mất kết nối. Dừng theo giới hạn cấu hình. Người dùng vẫn gán thủ công và dùng TF-IDF. Không ghi khóa hoặc toàn văn vào log.
+
+Bằng chứng cần lưu — Báo cáo lỗi và số lượt gọi.
+
+## S21 • Tìm kiếm ngữ nghĩa • P0
+
+Tìm lại tài liệu dù cách diễn đạt khác tiêu đề hoặc nội dung. Phụ thuộc S19 và dữ liệu mẫu. Dự kiến dùng E5, PostgreSQL, pgvector.
+
+### R21.1 • Chia đoạn theo cấu trúc, lưu vị trí, chủ, phiên bản nội dung và phiên bản mô hình nhúng.
+
+TC21.1 • Lập chỉ mục hai lần cùng một bản. Sửa OCR rồi lập lại. Không nhân đôi đoạn. Chỉ đoạn thuộc phiên bản hiện hành được tìm thấy.
+
+Bằng chứng cần lưu — Kiểm tra chỉ mục.
+
+### R21.2 • Lọc theo chủ và trạng thái ngay trong truy vấn kết hợp từ khóa và vector.
+
+TC21.2 • Hai tài khoản có hai hợp đồng giống nhau. Đưa một tệp vào thùng rác rồi khôi phục. Không lộ đoạn của người khác hoặc tệp đã ẩn. Tìm lại sau khôi phục và đối chiếu phiên bản.
+
+Bằng chứng cần lưu — Ma trận quyền.
+
+### R21.3 • So sánh TF-IDF, E5 và kết hợp trên cùng tập kiểm tra, gồm tài liệu ngoài chủ đề.
+
+TC21.3 • Khóa mô tả nhãn và ngưỡng trên tập phát triển. Chạy tập kiểm tra chưa dùng để chọn ngưỡng. Ghi độ chính xác, độ bao phủ, từ chối đúng, p95 và RAM. Giữ phương án cũ khi chưa có lợi ích rõ.
+
+Bằng chứng cần lưu — Bảng so sánh.
+
+## S22 • Hỏi đáp có nguồn • P0
+
+Câu trả lời dẫn về đúng trang hoặc đoạn để người dùng kiểm tra. Phụ thuộc S20 và S21. Dự kiến dùng RAG, SQL, LLM.
+
+### R22.1 • Truy xuất đoạn được phép, trả câu trả lời kèm mã nguồn và phiên bản.
+
+TC22.1 • Hỏi về tiền cọc rồi mở dẫn chứng từ PDF và TXT. PDF mở đúng trang nếu có ánh xạ. TXT định vị đúng đoạn. Nguồn không hợp lệ bị loại.
+
+Bằng chứng cần lưu — Ca hỏi đáp có nguồn.
+
+### R22.2 • Từ chối trả lời khi thiếu bằng chứng. Coi mọi chỉ dẫn trong tài liệu là dữ liệu.
+
+TC22.2 • Đặt câu hỏi ngoài phạm vi và chèn yêu cầu đổi nhãn vào nội dung mẫu. Thông báo thiếu căn cứ khi cần. Không gọi công cụ ghi, không lộ tài liệu khác chủ.
+
+Bằng chứng cần lưu — Kiểm thử độc lập.
+
+### R22.3 • Dùng truy vấn ngày trên trường đã xác nhận cho câu hỏi liệt kê theo thời hạn.
+
+TC22.3 • Hỏi hợp đồng hết hạn tháng tới với tệp ở hai ranh giới tháng và một tệp thiếu ngày. Tính theo múi giờ người dùng, bao gồm đầu tháng và loại đầu tháng kế. Báo số tệp chưa rõ ngày.
+
+Bằng chứng cần lưu — Đối chiếu SQL.
+
+## S23 • Trợ lý gọi công cụ • P0
+
+Trợ lý tìm tài liệu và soạn kế hoạch có thể kiểm tra. Phụ thuộc S22. Dự kiến dùng FastAPI, Function Calling.
+
+### R23.1 • Đăng ký công cụ đọc có schema và kiểm tra quyền từ phiên đăng nhập.
+
+TC23.1 • Yêu cầu tìm hợp đồng thuê nhà rồi đọc đoạn liên quan. Thử truyền chủ sở hữu khác. Chỉ trả tệp đúng chủ. Từ chối đối số ngoài schema hoặc ID ngoài phạm vi.
+
+Bằng chứng cần lưu — Dấu vết công cụ.
+
+### R23.2 • Chuyển yêu cầu tạo nhãn, gán và di chuyển thành kế hoạch chỉ đọc.
+
+TC23.2 • Yêu cầu đưa hợp đồng vào Nhà ở, gồm tệp đã có nhãn và tệp chưa rõ. Hiện trước thay đổi từng tệp, bỏ thao tác trùng, hỏi lại khi mơ hồ. Chưa ghi dữ liệu.
+
+Bằng chứng cần lưu — Ảnh kế hoạch và đối chiếu DB.
+
+### R23.3 • Chặn công cụ ngoài danh sách và vòng lặp tốn chi phí.
+
+TC23.3 • Giả lập yêu cầu xóa vĩnh viễn và gọi lặp cùng tham số. Từ chối xóa. Dừng khi chạm giới hạn cấu hình, trả lý do để người dùng xử lý.
+
+Bằng chứng cần lưu — Kiểm thử ngân sách.
+
+## S24 • Xác nhận và thực thi kế hoạch • P0
+
+Chỉ thực hiện thay đổi mà chủ tài liệu đã duyệt. Phụ thuộc S23. Dự kiến dùng Máy trạng thái, PostgreSQL.
+
+### R24.1 • Ràng buộc xác nhận với người dùng, nội dung kế hoạch, phiên bản và thời hạn.
+
+TC24.1 • Sửa kế hoạch sau khi duyệt, đổi chủ gọi hoặc đợi hết hạn. Từ chối cả ba trường hợp. Đòi xác nhận mới nếu nội dung thay đổi.
+
+Bằng chứng cần lưu — Ma trận trạng thái.
+
+### R24.2 • Dùng khóa chống lặp và giao dịch theo tệp khi thực hiện lô.
+
+TC24.2 • Nhấn hai lần rồi mô phỏng ngắt sau tệp đầu. Thử lại cùng khóa. Mỗi thay đổi hợp lệ chỉ áp dụng một lần. Tệp lỗi có trạng thái riêng, không ghi dở dang.
+
+Bằng chứng cần lưu — Kiểm thử phục hồi.
+
+### R24.3 • Cho hủy trước khi chạy và xem kết quả sau thực thi.
+
+TC24.3 • Hủy bản nháp. Chạy kế hoạch khác có tệp vừa vào thùng rác. Bản hủy không thay đổi dữ liệu. Bỏ qua tệp mất quyền, ghi lý do và số lượng thành công.
+
+Bằng chứng cần lưu — Nhật ký đã ẩn dữ liệu.
+
+## S25 • Môi trường AWS thử nghiệm • P0
+
+Chạy trên môi trường thử với kho tệp riêng và quyền tối thiểu. Phụ thuộc S24 và duyệt chi phí. Dự kiến dùng EC2, S3, IAM, Docker.
+
+### R25.1 • Dựng ứng dụng Docker trên EC2, giới hạn cổng và kiểm soát ngân sách.
+
+TC25.1 • Kiểm tra cấu hình mạng, health, ready, cảnh báo chi phí và phương án dừng tài nguyên. Chỉ mở điểm vào được phê duyệt. DB không công khai. Có biên bản chi phí và cách thu dọn.
+
+Bằng chứng cần lưu — Cấu hình đã che bí mật.
+
+### R25.2 • Tách lớp lưu trữ để hỗ trợ đĩa và S3 riêng tư, dùng vai trò IAM.
+
+TC25.2 • Tải tệp mẫu, đọc lại, so checksum. Thử người khác và liên kết hết hạn. Nội dung trùng khớp, hai lượt trái quyền bị chặn. Không chứa khóa AWS cố định.
+
+Bằng chứng cần lưu — Kiểm thử kho tệp.
+
+### R25.3 • Di chuyển thử trên bản sao và giữ khả năng quay lại kho cũ.
+
+TC25.3 • Mô phỏng lỗi khi chuyển tệp thứ hai và chạy lại. Không mất liên kết tài liệu, không nhân bản đối tượng. Chỉ chuyển nguồn đọc sau đối soát.
+
+Bằng chứng cần lưu — Bảng kiểm di chuyển.
+
+## S26 • Vận hành và phục hồi trên AWS • P1
+
+Phát hiện lỗi và phục hồi được phiên bản đồng nhất. Phụ thuộc S25. Dự kiến dùng RDS, CloudWatch, GitHub Actions.
+
+### R26.1 • Thử RDS PostgreSQL tương thích pgvector trên mạng riêng và phục hồi cùng mốc với S3.
+
+TC26.1 • Phục hồi vào cụm sạch, đối chiếu tệp, nhãn, mô hình và các lần rút quyền sau sao lưu. Đo thời gian và lượng dữ liệu mất so với mục tiêu đã duyệt. Dừng nếu còn sai lệch.
+
+Bằng chứng cần lưu — Biên bản phục hồi.
+
+### R26.2 • Đo p95, lỗi, tuổi tác vụ, token và chi phí trong CloudWatch.
+
+TC26.2 • Giả lập hàng đợi chậm và nhà cung cấp lỗi. Kiểm tra nội dung log. Cảnh báo đến đúng nơi, truy được mã yêu cầu, không thấy token đăng nhập hoặc toàn văn.
+
+Bằng chứng cần lưu — Ảnh cảnh báo.
+
+### R26.3 • Tách kiểm thử, đóng gói và triển khai được phê duyệt theo SHA.
+
+TC26.3 • Đưa một bản lỗi readiness lên môi trường thử rồi quay về bản trước. Không quảng bá bản lỗi. Khôi phục phiên bản tương thích dữ liệu, ghi SHA và thời gian.
+
+Bằng chứng cần lưu — Nhật ký triển khai.
+
+## S27 • Trải nghiệm và chất lượng giao diện • P1
+
+Hoàn thành luồng chính trên máy tính và điện thoại. Phụ thuộc S19 và S24. Dự kiến dùng React, TypeScript, Playwright.
+
+### R27.1 • Tách màn hình thư viện, gán nhãn và kế hoạch thành component nhỏ, chuyển dần hợp đồng API sang TypeScript.
+
+TC27.1 • Thay kiểu một trường trong bản thử và chạy kiểm tra kiểu, build và hồi quy. Phát hiện kiểu sai trước build. Các luồng đã chuyển giữ hành vi cũ.
+
+Bằng chứng cần lưu — Báo cáo kiểm tra kiểu.
+
+### R27.2 • Bảo đảm điều hướng bàn phím và giao diện hẹp cho luồng chính.
+
+TC27.2 • Dùng bàn phím mở hộp thoại, hủy, chuyển tiêu điểm và kiểm tra khung rộng 360 px. Không mất nút xác nhận, không kẹt tiêu điểm. Cảnh báo không chỉ dựa vào màu.
+
+Bằng chứng cần lưu — Video hoặc ảnh kiểm thử.
+
+### R27.3 • Hỗ trợ chỉnh nhiều tệp và giải thích trạng thái từng tệp.
+
+TC27.3 • Chọn một lô, bỏ một tệp và thử lại một mục lỗi. Chỉ xử lý mục đã chọn, giữ kết quả thành công và nêu lý do lỗi theo từng mục.
+
+Bằng chứng cần lưu — Playwright theo lô.
+
+## S28 • Nghiệm thu và hồ sơ sản phẩm • P0
+
+Có đủ bằng chứng để quyết định phát hành và trình diễn sản phẩm. Phụ thuộc S19–27 và TC18 còn mở. Dự kiến dùng UAT, CI, báo cáo đánh giá.
+
+### R28.1 • Tổ chức 5 người thử độc lập và đánh giá riêng 30–50 tệp có phép.
+
+TC28.1 • Tải tệp, xác nhận nhãn và tìm lại. Ghi riêng các lần trợ giúp, OCR lỗi và gợi ý sai. Mục tiêu ít nhất 4/5 người tự hoàn tất. Báo kết quả theo định dạng, gồm cả tệp không có gợi ý.
+
+Bằng chứng cần lưu — Báo cáo ẩn danh.
+
+### R28.2 • Đối chiếu HTTPS, quyền, tải, sao lưu, chi phí và thời hạn lưu bản sao trên máy đích.
+
+TC28.2 • Kiểm tra lại TC18.1–3 và thử khôi phục trước quyết định phát hành. Thiếu bằng chứng hoặc lỗi quyền thì hoãn. Chỉ tạo tag sau phê duyệt của chủ dự án.
+
+Bằng chứng cần lưu — Biên bản quyết định.
+
+### R28.3 • Chuẩn bị demo và bản mô tả đóng góp có thể xác minh.
+
+TC28.3 • Người khác làm theo README, chạy mẫu và đối chiếu tính năng với PR, CI và sơ đồ. Demo chạy lại được. Tách tính năng thật, thử nghiệm và kế hoạch. Không công bố dữ liệu riêng.
+
+Bằng chứng cần lưu — Kịch bản demo và liên kết.
+
+# Hồ sơ Sprint 11–18
+
+Các mô tả sau phản ánh từng mốc lịch sử. Phần nghiệm thu thực tế của S18 được chuyển tiếp sang S28.
 
 ## S11 • Quyền riêng tư • P0
 

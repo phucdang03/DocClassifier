@@ -1,5 +1,7 @@
 # Quyết định
 
+- Hồ sơ 3.0 giữ TF-IDF và gán thủ công. Thử tích hợp bên ngoài sau khi có đồng ý theo phạm vi. Tách truy xuất, lập kế hoạch chỉ đọc và thực thi có xác nhận. Kiến trúc đích được mô tả trong [thiết kế](../ai-platform.md). Chưa phê duyệt nhà cung cấp hoặc chi phí AWS.
+
 - S18 tách bằng chứng localhost và dữ liệu tổng hợp khỏi nghiệm thu trên máy đích và tài liệu thật. Chỉ phát hành khi có phê duyệt. Giữ schema 0017.
 
 - S16 giữ tài liệu khi dataset hoặc mô hình còn tham chiếu để đối chiếu. Chưa có ngày xóa, không tự xóa bản sao lưu. Thùng rác không thay thế rút quyền. Xác nhận riêng trước khi xóa trực tuyến.

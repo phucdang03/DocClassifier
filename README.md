@@ -126,15 +126,22 @@ git log -3 --oneline
 
 Nếu đang ở `main` và thư mục làm việc sạch, chạy `git pull --ff-only origin main`. Nếu công việc chưa hợp nhất, chuyển sang đúng nhánh đã đẩy lên GitHub. Trước khi đổi máy, ghi lại kết quả kiểm thử và việc còn dở trong [docs/memory](docs/memory/), commit và push cùng thay đổi. Lịch sử chat, cơ sở dữ liệu và tệp tải lên cần được quản lý riêng.
 
-## Lộ trình Sprint 13–18
+## Lộ trình Sprint 19–28
 
-| Sprint đề xuất | Kết quả mong đợi |
-|---|---|
-| 13–14 | Tạo bộ nhãn riêng và khám phá nhãn khi chưa có mô hình |
-| 15–16 | Tìm kiếm toàn văn, thư mục, xem bản gốc và thùng rác |
-| 17–18 | Xử lý theo lô, OCR, thử tải và nghiệm thu máy chủ đích |
+| Sprint | Mục tiêu | Phụ thuộc | Công nghệ dự kiến |
+|---|---|---|---|
+| 19 · P0 | Tiến độ và trải nghiệm phân loại | S18 | React, FastAPI, SQLAlchemy |
+| 20 · P0 | Phân tích tài liệu bằng LLM | S19 | FastAPI, Pydantic, API mô hình |
+| 21 · P0 | Tìm kiếm ngữ nghĩa | S19 và dữ liệu mẫu | E5, PostgreSQL, pgvector |
+| 22 · P0 | Hỏi đáp có nguồn | S20 và S21 | RAG, SQL, LLM |
+| 23 · P0 | Trợ lý gọi công cụ | S22 | FastAPI, Function Calling |
+| 24 · P0 | Xác nhận và thực thi kế hoạch | S23 | Máy trạng thái, PostgreSQL |
+| 25 · P0 | Môi trường AWS thử nghiệm | S24 và duyệt chi phí | EC2, S3, IAM, Docker |
+| 26 · P1 | Vận hành và phục hồi trên AWS | S25 | RDS, CloudWatch, GitHub Actions |
+| 27 · P1 | Trải nghiệm và chất lượng giao diện | S19 và S24 | React, TypeScript, Playwright |
+| 28 · P0 | Nghiệm thu và hồ sơ sản phẩm | S19–27 và TC18 còn mở | UAT, CI, báo cáo đánh giá |
 
-Xem [đánh giá hiện trạng](docs/memory/REVIEW.md), [giới hạn đã biết](docs/memory/KNOWN_ISSUES.md) và [yêu cầu kèm ca kiểm thử](docs/memory/ROADMAP.md).
+[30 yêu cầu và ca nghiệm thu](docs/memory/ROADMAP.md) · [Hồ sơ dự án 3.0](https://drive.google.com/drive/folders/1fxUNxGEt0TsLxYgy55hIXexTA7wF3XdY) · [Giới hạn đã biết](docs/memory/KNOWN_ISSUES.md)
 
 ## Kiểm thử
 
