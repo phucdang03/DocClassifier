@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile, status
-from sqlalchemy import or_, select, update
+from sqlalchemy import case, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -83,7 +83,7 @@ def _matches_signature(path: Path, file_type: str) -> bool:
 # ---------------------------------------------------------------- upload
 
 
-def save_upload(db: Session, owner: User, upload: UploadFile) -> Document:
+def save_upload(db: Session, owner: User, upload: UploadFile, *, queued=False) -> Document:
     display_name = clean_filename(upload.filename)
     file_type = Path(display_name).suffix.lower().lstrip(".")
     if file_type not in ALLOWED_TYPES:
@@ -133,6 +133,7 @@ def save_upload(db: Session, owner: User, upload: UploadFile) -> Document:
             file_size=size,
             storage_path=relative,
             content_hash=digest,
+            extraction_attempts=0 if queued else None,
         )
         db.add(document)
         try:
@@ -185,7 +186,11 @@ def recover_expired(db: Session) -> int:
     abandoned = (Document.status == "uploaded") & (Document.created_at <= cutoff)
     result = db.execute(
         update(Document)
-        .where(Document.trashed_at.is_(None), or_(abandoned, _expired_extraction(cutoff)))
+        .where(
+            Document.trashed_at.is_(None),
+            Document.extraction_attempts.is_(None),
+            or_(abandoned, _expired_extraction(cutoff)),
+        )
         .values(
             status="failed",
             extraction_token=None,
@@ -198,7 +203,7 @@ def recover_expired(db: Session) -> int:
     return result.rowcount
 
 
-def claim_extraction(db: Session, document_id: int) -> str | None:
+def claim_extraction(db: Session, document_id: int, *, automatic=False) -> str | None:
     """Một UPDATE có điều kiện để chỉ một tác vụ nhận được quyền ghi."""
     token = uuid.uuid4().hex
     claimed = db.scalar(
@@ -206,10 +211,15 @@ def claim_extraction(db: Session, document_id: int) -> str | None:
         .where(
             Document.id == document_id,
             Document.trashed_at.is_(None),
-            or_(Document.status.in_(["failed", "uploaded"]), _expired_extraction(_cutoff())),
+            (Document.extraction_attempts < 3) if automatic else True,
+            or_(
+                Document.status.in_(["uploaded"] if automatic else ["failed", "uploaded"]),
+                _expired_extraction(_cutoff()),
+            ),
         )
         .values(
             status="extracting",
+            extraction_attempts=Document.extraction_attempts + 1,
             extraction_started_at=datetime.now(timezone.utc),
             extraction_token=token,
             error_message=None,
@@ -219,6 +229,35 @@ def claim_extraction(db: Session, document_id: int) -> str | None:
     )
     db.commit()
     return token if claimed is not None else None
+
+
+def run_extraction(factory):
+    with factory() as db:
+        eligible = (
+            Document.trashed_at.is_(None),
+            Document.extraction_attempts.is_not(None),
+            or_(Document.status == "uploaded", _expired_extraction(_cutoff())),
+        )
+        doc = db.scalar(
+            select(Document)
+            .where(*eligible)
+            .order_by(Document.extraction_attempts, Document.id)
+            .limit(1)
+            .with_for_update(skip_locked=True)
+        )
+        if doc is None:
+            return False
+        if doc.extraction_attempts >= 3:
+            doc.status = "failed"
+            doc.error_message = "Đã hết 3 lượt tự động. Hãy thử lại thủ công."
+            doc.extraction_token = doc.extraction_started_at = None
+            db.commit()
+            return True
+        doc_id = doc.id
+        token = claim_extraction(db, doc_id, automatic=True)
+    if token:
+        process_document(doc_id, factory, token)
+    return True
 
 
 def process_document(
@@ -240,11 +279,13 @@ def process_document(
         if row is None:
             return
         db.rollback()
+        transient = False
         try:
             result = extract(settings.storage_dir / row.storage_path, row.file_type)
         except ExtractionError as exc:
             error = str(exc)
         except Exception:
+            transient = True
             logger.exception("Trích xuất thất bại, document_id=%s", document_id)
             error = "Lỗi không xác định khi trích xuất"
         else:
@@ -255,7 +296,9 @@ def process_document(
             update(Document)
             .where(current)
             .values(
-                status="failed" if error is not None else "extracted",
+                status=case((Document.extraction_attempts < 3, "uploaded"), else_="failed")
+                if transient
+                else ("failed" if error is not None else "extracted"),
                 error_message=error,
                 extraction_token=None,
                 extraction_started_at=None,

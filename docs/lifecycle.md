@@ -2,7 +2,7 @@
 
 ## Đọc và tải bản gốc
 
-Chủ tài liệu mở chi tiết và chọn **Đọc PDF** để chuyển trang trong PDF.js hoặc **Tải bản gốc** cho PDF, TXT và DOCX. API dùng phiên đăng nhập, đối chiếu SHA-256 trước khi trả dữ liệu và yêu cầu không lưu cache. Bản PDF được vẽ từng trang trong trình duyệt. Với tệp mã hóa hoặc lỗi hiển thị, tải bản gốc để mở bằng phần mềm thích hợp. Không hỗ trợ OCR ở bước này.
+Chủ tài liệu mở chi tiết và chọn **Đọc PDF** để chuyển trang trong PDF.js hoặc **Tải bản gốc** cho PDF, TXT và DOCX. API dùng phiên đăng nhập, đối chiếu SHA-256 trước khi trả dữ liệu và yêu cầu không lưu cache. Bản PDF được vẽ từng trang trong trình duyệt. Với tệp mã hóa hoặc lỗi hiển thị, tải bản gốc để mở bằng phần mềm thích hợp. Xem [OCR khi nhập PDF](jobs.md).
 
 ## Chuyển vào thùng rác và khôi phục
 
@@ -24,4 +24,4 @@ Chọn **Xóa hẳn** để xem số lần đóng góp, phiên bản dữ liệu
 
 ## Vận hành
 
-Sao lưu đồng bộ DB, storage và cấu hình, thử nâng trên bản sao theo [README](../README.md#nâng-cấp-lên-schema-0016). 0016 thêm trashed_at và purge_pending, không di chuyển tệp cũ. Kiểm tra alembic current và alembic check. Không hạ khi thùng rác còn dữ liệu. Khôi phục bản sao cũ có thể làm xuất hiện lại dữ liệu đã xóa. Đối chiếu các lần xóa, rút quyền và tệp đang chờ xử lý trước khi cho phép truy cập lại.
+Sao lưu đồng bộ DB, storage và cấu hình, thử nâng trên bản sao theo [README](../README.md#nâng-cấp-lên-schema-0017). 0016 thêm trashed_at và purge_pending, không di chuyển tệp cũ. Kiểm tra alembic current và alembic check. Không hạ khi thùng rác còn dữ liệu. Khôi phục bản sao cũ có thể làm xuất hiện lại dữ liệu đã xóa. Đối chiếu các lần xóa, rút quyền và tệp đang chờ xử lý trước khi cho phép truy cập lại.

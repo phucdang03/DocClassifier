@@ -11,10 +11,10 @@
 - GET /api/documents?search=hop%20dong&label_id=1&label_id=2&label_mode=all nhận tối đa 100 giá trị label_id, loại trùng, mặc định any. Bộ lọc label_id đơn cũ vẫn dùng được. Lọc trước khi phân trang, sắp theo thời gian tạo rồi mã giảm dần. Offset ổn định khi dữ liệu không đổi.
 - GET /api/documents/folders trả các tên thư mục của chủ tài khoản. Lọc bằng folder và favorite=true. Truyền folder rỗng để lấy tài liệu chưa xếp.
 - PATCH /api/documents/{id} nhận các trường filename, folder và favorite. Gửi folder bằng null để chuyển ra ngoài. Chỉ chủ tài liệu được sửa, kể cả khi có Admin đang duyệt bản gửi.
-- Tên tệp tối đa 255 ký tự, tên thư mục tối đa 100. Từ khóa tối đa 255 ký tự. Tìm theo cụm liên tiếp, chuẩn hóa NFC, khoảng trắng và dấu tiếng Việt. Dấu % và _ được hiểu theo nghĩa đen. Không tìm gần đúng hoặc OCR. Đoạn trích dài tối đa độ dài cụm đã chuẩn hóa cộng 110 ký tự.
+- Tên tệp tối đa 255 ký tự, tên thư mục tối đa 100. Từ khóa tối đa 255 ký tự. Tìm theo cụm liên tiếp, chuẩn hóa NFC, khoảng trắng và dấu tiếng Việt. Dấu % và _ được hiểu theo nghĩa đen. Tìm trên văn bản đã trích xuất, kể cả kết quả OCR. Đoạn trích dài tối đa độ dài cụm đã chuẩn hóa cộng 110 ký tự.
 
 ## Nâng cấp và giới hạn
 
-Sao lưu đồng bộ DB và storage. Thử trên bản sao riêng theo [README](../README.md#nâng-cấp-lên-schema-0016). Kiểm tra alembic current đạt 0016 và alembic check không có sai khác. Tệp cũ chưa có thư mục và chưa được đánh dấu. Downgrade bị chặn khi có thư mục hoặc yêu thích để tránh mất thông tin. Khi cần khôi phục, dùng bản sao nhất quán và đối chiếu các lần rút quyền.
+Sao lưu đồng bộ DB và storage. Thử trên bản sao riêng theo [README](../README.md#nâng-cấp-lên-schema-0017). Kiểm tra alembic current đạt 0017 và alembic check không có sai khác. Tệp cũ chưa có thư mục và chưa được đánh dấu. Downgrade bị chặn khi có thư mục hoặc yêu thích để tránh mất thông tin. Khi cần khôi phục, dùng bản sao nhất quán và đối chiếu các lần rút quyền.
 
 PostgreSQL UTF-8 dùng normalize, regexp_replace, translate và strpos. SQLite thử nghiệm dùng hàm tương ứng. Không cần cài extension. Tìm cụm từ phải quét nội dung phù hợp với bộ lọc. Đo thời gian trên kho đại diện trước khi cân nhắc chỉ mục pg_trgm. Không lưu thêm bản sao văn bản chuẩn hóa.

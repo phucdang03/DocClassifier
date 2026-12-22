@@ -14,3 +14,7 @@
 - 0013 lưu phản hồi AI riêng mặc định. TrainingContribution tham chiếu sự kiện chia sẻ bất biến. Mỗi cặp tài liệu và bộ nhãn có tối đa một bản gửi đang chờ hoặc đã duyệt. Sửa nhãn cá nhân giữ nguyên bản gửi.
 - Rút quyền áp dụng cho mọi lần gửi của cặp tài liệu và bộ nhãn, kể cả mẫu cũ chưa lưu revision. Giữ lịch sử và cách ly toàn bộ phiên bản dataset có chứa mẫu, chặn sử dụng mô hình liên quan. Gửi lại không khôi phục các phiên bản cũ.
 - Giữ TF-IDF và Logistic Regression làm đối chứng. Chỉ thay sau đánh giá độc lập trên tài liệu có phép.
+
+## Sprint 17
+
+Dùng DB để giữ hàng đợi và token theo lượt nhận việc, tránh thêm broker. Hai worker dùng chung tiến trình API. OCR theo trang để giữ văn bản gốc.

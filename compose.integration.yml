@@ -22,4 +22,4 @@ services:
     depends_on:
       postgres-test:
         condition: service_healthy
-    command: ["sh", "-c", "python -m pytest -q && python -m pytest -q tests/verify_postgres.py"]
+    command: ["sh", "-c", "python -m pytest -q -s tests/test_ocr_quality.py && python -m pytest -q --ignore=tests/test_ocr_quality.py && python -m pytest -q tests/verify_postgres.py"]

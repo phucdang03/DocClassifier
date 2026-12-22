@@ -1,5 +1,6 @@
 import unicodedata
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from typing import Annotated, Literal
 
 from fastapi import (
@@ -21,11 +22,13 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.api.deps import CurrentUser, DbSession
 from app.core.config import settings
 from app.core.database import get_session_factory
+from app.models import DatasetItem, TrainingContribution
 from app.models.document import Document, DocumentContent
 from app.models.document_label import DocumentLabel
 from app.schemas.document import DocumentContentOut, DocumentList, DocumentOut
 from app.services import documents as service
 from app.services import lifecycle
+from app.services.extraction import normalize_text
 from app.services.library import matching_documents, search_clause
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -49,8 +52,9 @@ def upload_document(
     if content_length and content_length > settings.max_upload_bytes + MULTIPART_OVERHEAD:
         raise HTTPException(413, "File quá lớn")
 
-    document = service.save_upload(db, user, file)
-    background.add_task(service.process_document, document.id, session_factory)
+    document = service.save_upload(db, user, file, queued=not settings.inline_extraction)
+    if settings.inline_extraction:
+        background.add_task(service.process_document, document.id, session_factory)
     return document  # status "uploaded"; client theo dõi qua GET /documents/{id}
 
 
@@ -250,6 +254,15 @@ def reextract_document(
 ):
     """Nhận lại tài liệu lỗi, chưa xử lý hoặc đang trích xuất quá hạn."""
     document = service.get_accessible_document(db, user, document_id, for_update=True)
+    if not settings.inline_extraction:
+        if document.status != "failed":
+            raise HTTPException(409, "Chỉ thử lại tác vụ đã dừng")
+        document.extraction_attempts = 0
+        document.status = "uploaded"
+        document.error_message = None
+        db.commit()
+        db.refresh(document)
+        return document
     token = service.claim_extraction(db, document_id)
     if token is None:
         raise HTTPException(
@@ -259,6 +272,60 @@ def reextract_document(
     db.refresh(document)
     background.add_task(service.process_document, document.id, session_factory, token)
     return document
+
+
+class Correction(BaseModel):
+    text: str = Field(min_length=1, max_length=settings.max_text_chars)
+    expected_revision: str = Field(min_length=64, max_length=64)
+
+
+@router.patch("/{document_id}/content", response_model=DocumentContentOut)
+def correct(document_id: int, data: Correction, db: DbSession, user: CurrentUser):
+    doc = service.get_accessible_document(db, user, document_id, for_update=True)
+    content = db.get(DocumentContent, document_id)
+    if doc.status != "extracted" or not content or not content.meta.get("ocr_pages"):
+        raise HTTPException(409, "Chỉ sửa văn bản đã nhận dạng OCR")
+    if sha256(content.text.encode()).hexdigest() != data.expected_revision:
+        raise HTTPException(409, "Nội dung đã thay đổi, vui lòng tải lại")
+    if db.scalar(
+        select(DatasetItem.id).where(DatasetItem.document_id == document_id).limit(1)
+    ) or db.scalar(
+        select(TrainingContribution.revision)
+        .where(
+            TrainingContribution.document_id == document_id,
+            TrainingContribution.withdrawn_at.is_(None),
+            TrainingContribution.status.in_(["approved", "completed"]),
+        )
+        .limit(1)
+    ):
+        raise HTTPException(409, "Không sửa khi còn bản gửi duyệt hoặc tham chiếu dataset")
+    text = normalize_text(data.text)
+    if not text:
+        raise HTTPException(422, "Không được để trống văn bản")
+    content.text = text
+    content.meta = {
+        **content.meta,
+        "text_revision": sha256(text.encode()).hexdigest(),
+        "corrected": True,
+        "char_count": len(text),
+        "word_count": len(text.split()),
+    }
+    db.commit()
+    db.refresh(content)
+    return content
+
+
+@router.post("/{document_id}/cancel", response_model=DocumentOut)
+def cancel(document_id: int, db: DbSession, user: CurrentUser):
+    doc = service.get_accessible_document(db, user, document_id, for_update=True)
+    if doc.status not in ("uploaded", "extracting"):
+        raise HTTPException(409, "Tác vụ không còn chạy")
+    doc.status = "failed"
+    doc.extraction_token = doc.extraction_started_at = None
+    doc.error_message = "Đã hủy"
+    db.commit()
+    db.refresh(doc)
+    return doc
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -5,7 +5,7 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 16 · Alembic 0016 · Đang chuẩn bị v1.0.0**
+**Sprint 17 · Alembic 0017 · Đang chuẩn bị v1.0.0**
 
 **[Đọc PDF và khôi phục tài liệu](docs/lifecycle.md)** · Mở tài liệu để đọc PDF hoặc tải tệp gốc. Trong **Tài liệu → Thùng rác**, chọn khôi phục hoặc kiểm tra các tham chiếu trước khi xóa hẳn.
 
@@ -22,7 +22,7 @@ DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài li�
 
 ## Chạy lần đầu với Docker
 
-Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0016) trước khi khởi động.
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0017) trước khi khởi động.
 
 Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
@@ -168,9 +168,9 @@ Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
 - [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
 
-## Nâng cấp lên schema 0016
+## Nâng cấp lên schema 0017
 
-0016 thêm thùng rác. Không hạ phiên bản khi còn tệp trong thùng rác. Không chạy API cũ trên dữ liệu mới vì có thể hiển thị lại tài liệu đã ẩn.
+0017 bổ sung [hàng đợi và OCR](docs/jobs.md). Cần dựng lại image backend. 0016 thêm thùng rác. Không hạ phiên bản khi còn tệp trong thùng rác. Không chạy API cũ trên dữ liệu mới vì có thể hiển thị lại tài liệu đã ẩn.
 
 Sao lưu và thử trên bản sao trước. 0015 thêm thư mục và yêu thích. Không hạ xuống 0014 khi đã có dữ liệu thư viện. Xem [hướng dẫn](docs/library.md).
 
@@ -196,7 +196,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0016 (head). Các phiên trước 0011 cần đăng nhập lại.
+Kết quả mong đợi là 0017 (head). Các phiên trước 0011 cần đăng nhập lại.
 
 ## Tra cứu kỹ thuật
 
@@ -225,10 +225,10 @@ curl -X POST http://127.0.0.1:8000/api/documents \
 ```
 
 - Tác vụ quá hạn chuyển sang `failed` khi khởi động và khi quét mỗi phút. Đặt `EXTRACTION_TIMEOUT_SECONDS` theo thời gian xử lý thực tế, mặc định 1800. Chủ tài liệu yêu cầu thử lại qua API.
-- Trích xuất chạy nền (FastAPI `BackgroundTasks`), client gọi `GET /api/documents/{id}` để theo dõi.
+- Worker nhận việc từ cơ sở dữ liệu. Theo dõi qua GET /api/documents/{id}.
 - Danh sách, tìm kiếm, hoạt động bảy ngày, thống kê, lịch sử và dự đoán chỉ tính tài liệu của tài khoản đang đăng nhập. Truy cập chéo kho trả về `404`.
 - Giới hạn cấu hình qua `.env`: `MAX_UPLOAD_BYTES` (mặc định 10 MB), `MAX_PDF_PAGES` (300), `MAX_TEXT_CHARS` (2 triệu).
-- PDF scan/ảnh chưa có text sẽ báo `failed` với gợi ý cần OCR (OCR để giai đoạn sau).
+- Trang PDF thiếu văn bản dùng OCR tiếng Việt. Xem [nhập theo lô và sửa OCR](docs/jobs.md).
 - Production: đặt thêm giới hạn dung lượng ở reverse proxy (vd nginx `client_max_body_size`), vì server phải nhận hết body trước khi kiểm tra.
 - File lưu ở `backend/storage/uploads/` dưới tên ngẫu nhiên; tên gốc chỉ lưu trong DB để hiển thị.
 

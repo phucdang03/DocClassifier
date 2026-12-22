@@ -2,6 +2,8 @@
 
 ## 1.0.0 — Đang chuẩn bị
 
+Sprint 17 bổ sung [tác vụ nền, nhập theo lô và OCR tiếng Việt](docs/jobs.md). Dựng lại backend và nâng Alembic lên 0017.
+
 Sprint 14 (R14.1–3) bổ sung [Khám phá](docs/discovery.md), gợi ý có trích đoạn, xếp hạng nhãn theo bộ và lưu lựa chọn sau khi kiểm tra phiên bản. Giữ schema 0014.
 
 Sprint 16 (R16.1–3) bổ sung [đọc bản gốc và thùng rác](docs/lifecycle.md). DELETE tài liệu chuyển vào thùng rác. Xóa hẳn cần xác nhận riêng. Yêu cầu Alembic 0016.

@@ -64,7 +64,7 @@ def test_upgrade_rollback_and_claim(storage_dir):
         source = storage_dir / "example.txt"
         source.write_bytes(b"sample")
         checks = [
-            "SELECT to_jsonb(d) - 'folder' - 'favorite' - 'trashed_at' - 'purge_pending' FROM documents d",
+            "SELECT to_jsonb(d) - 'folder' - 'favorite' - 'trashed_at' - 'purge_pending' - 'extraction_attempts' FROM documents d",
             "SELECT * FROM document_contents",
             "SELECT * FROM document_annotations ORDER BY label_set_id",
             "SELECT document_id,label_set_id,revision,action,status,labels,occurred_at FROM annotation_events ORDER BY label_set_id",
@@ -74,7 +74,10 @@ def test_upgrade_rollback_and_claim(storage_dir):
         before = [sql(query) for query in checks]
         alembic("upgrade", "head")
         alembic("check")
-        assert sql("SELECT version_num FROM alembic_version") == [("0016",)]
+        assert sql("SELECT version_num FROM alembic_version") == [("0017",)]
+        sql("UPDATE documents SET extraction_attempts=1")
+        alembic("downgrade", "0016", fail="Job history or pending work exists")
+        sql("UPDATE documents SET extraction_attempts=NULL")
         assert sql("SELECT trashed_at,purge_pending FROM documents") == [(None, False)]
         sql("UPDATE documents SET trashed_at=now()")
         alembic("downgrade", "0015", fail="Trash is not empty")

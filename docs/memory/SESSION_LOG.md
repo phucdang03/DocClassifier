@@ -57,3 +57,7 @@ Cơ sở d3b6e5c. Đọc mã, đối chiếu CI, chạy lại backend, build, tr
 
 ## Mẫu ghi phiên mới
 Ngày và môi trường • nhánh và commit cơ sở • mã việc • tệp và quyết định • test đạt hoặc lỗi • phần chưa đẩy • bước tiếp theo.
+
+## Sprint 17
+
+Nhánh sprint/17-background-jobs-ocr từ f7d12af. Xem docs/jobs.md, backend/app/services/jobs.py, extraction.py và frontend/src/jobs.jsx. Chạy pytest -q trên SQLite đạt 205, bỏ qua 2 ca OCR Linux. Chạy lại CI sau khi chỉnh thử lại và thời gian theo dõi. Kiểm tra Docker, PostgreSQL, Chromium và CER trong GitHub Actions. Chưa nâng môi trường thật. Tiếp theo xem NEXT_TASKS.md.

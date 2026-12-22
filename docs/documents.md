@@ -39,7 +39,7 @@ Mỗi lượt trích xuất có thời điểm bắt đầu và mã riêng. Mộ
 
 Khi khởi động và mỗi 60 giây, ứng dụng tìm bản ghi `uploaded` đã quá hạn nhận việc, bản ghi `extracting` quá hạn hoặc bản ghi cũ thiếu thời gian bắt đầu và chuyển sang `failed`. Chủ tài liệu hoặc admin thử lại bằng `POST /api/documents/{id}/reextract`. Có thể yêu cầu ngay khi hết hạn, không phải chờ lần quét kế tiếp. Đang chạy hợp lệ hoặc đã hoàn tất trả 409. Sau khi nhận việc, phản hồi cho biết trạng thái `extracting`.
 
-`EXTRACTION_TIMEOUT_SECONDS` mặc định 1800. Với `uploaded`, thời hạn tính từ khi tạo bản ghi. Với `extracting`, thời hạn tính lại từ khi nhận việc. Sau khi trạng thái chuyển sang `failed`, chủ tài liệu hoặc admin có thể bấm Trích xuất lại trên dashboard. Chọn mức lớn hơn thời gian xử lý bình thường của tệp dài. Quá hạn làm mất quyền ghi của lượt cũ, không cưỡng bức dừng tiến trình hoặc tự chạy lại. Ứng dụng vẫn dùng BackgroundTasks.
+Xem [hàng đợi và OCR](jobs.md) để cấu hình thời gian xử lý, thử lại và hủy.
 
 ### 4. Tách quyền duyệt khỏi quyền quản lý tài liệu
 

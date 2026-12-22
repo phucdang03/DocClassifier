@@ -4,7 +4,7 @@
 
 **Bộ nhãn → Tạo bộ nhãn** tạo bộ cá nhân. Admin có thể chọn **Chung** cho danh mục dùng chung. Nhìn hậu tố ở đầu trang để phân biệt khi hai bộ trùng tên. Trong bộ của mình, dùng **Sửa**, **Ẩn nhãn** hoặc **Khôi phục**. Nhãn đã ẩn không gán mới được, các tài liệu đã gán vẫn giữ liên kết. Các bước dự đoán, chia sẻ và huấn luyện bên dưới chỉ áp dụng cho bộ chung.
 
-Giao diện React và Vite tích hợp với FastAPI. Dùng schema 0016 với hai vai trò user và admin. Xem [hướng dẫn nâng cấp](../README.md) trước khi chạy với dữ liệu cũ.
+Giao diện React và Vite tích hợp với FastAPI. Dùng schema 0017 với hai vai trò user và admin. Xem [hướng dẫn nâng cấp](../README.md) trước khi chạy với dữ liệu cũ.
 
 ![Dashboard với dữ liệu kiểm thử](dashboard.png)
 

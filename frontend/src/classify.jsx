@@ -1,3 +1,4 @@
+import { Correction } from "./jobs";
 import { Original } from "./lifecycle";
 import { Discovery } from "./discovery";
 import { useState, useEffect } from "react";
@@ -428,6 +429,9 @@ function Extracted({ root }) {
     <div className="split">
       <section className="card">
         <h2>Nội dung trích xuất</h2>
+        {content.metadata?.ocr_pages?.length > 0 && (
+          <Correction root={root} content={content} />
+        )}
         <article>{content.text}</article>
       </section>
       <section className="card">
@@ -509,6 +513,13 @@ export function DocumentView({ id }) {
       ) : (
         <section className="card">
           <p>{doc.error_message || "Đang chờ trích xuất…"}</p>
+          {manage && waiting && (
+            <button
+              onClick={() => run(() => post(root + "/cancel"), "Đã hủy tác vụ")}
+            >
+              Hủy trích xuất
+            </button>
+          )}
           {manage && !waiting && (
             <button onClick={() => run(() => post(root + "/reextract"))}>
               Trích xuất lại

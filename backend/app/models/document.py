@@ -45,6 +45,7 @@ class Document(Base):
     content_hash: Mapped[str] = mapped_column(String(64))  # SHA-256, chống upload trùng
     status: Mapped[str] = mapped_column(String(20), default="uploaded", server_default="uploaded")
     extraction_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    extraction_attempts: Mapped[int | None]
     extraction_token: Mapped[str | None] = mapped_column(String(32))
     error_message: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

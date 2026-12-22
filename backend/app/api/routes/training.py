@@ -3,10 +3,12 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 
-from app.api.deps import DbSession, require_role
+from app.api.deps import CurrentUser, DbSession, require_role
 from app.api.routes.datasets import get_version
-from app.models import DatasetVersion, ModelVersion
+from app.models import DatasetVersion, ModelVersion, TrainingJob
+from app.schemas.feedback import Retrain
 from app.schemas.training import ModelOut, TrainConfig
+from app.services import jobs
 from app.services.training import train
 
 router = APIRouter(tags=["training"])
@@ -57,3 +59,31 @@ def get_model(model_id: int, db: DbSession) -> ModelOut:
     if not model:
         raise HTTPException(404, "Không tìm thấy mô hình")
     return model
+
+
+@router.post(
+    "/datasets/{dataset_id}/versions/{version}/train/jobs", dependencies=read, status_code=202
+)
+def queue_training(
+    db: DbSession,
+    user: CurrentUser,
+    config: TrainConfig,
+    row: DatasetVersion = Depends(get_version),
+):
+    if row.status != "frozen":
+        raise HTTPException(409, "Cần khóa phiên bản trước")
+    return jobs.enqueue(db, user, "train", row.id, config)
+
+
+@router.post("/models/{model_id}/retrain/jobs", dependencies=read, status_code=202)
+def queue_retraining(model_id: int, db: DbSession, user: CurrentUser, data: Retrain):
+    get_model(model_id, db)
+    return jobs.enqueue(db, user, "retrain", model_id, data)
+
+
+@router.get("/training-jobs/{job_id}", dependencies=read)
+def job_status(job_id: int, db: DbSession):
+    job = db.get(TrainingJob, job_id)
+    if not job:
+        raise HTTPException(404, "Không tìm thấy tác vụ")
+    return jobs.public(job)

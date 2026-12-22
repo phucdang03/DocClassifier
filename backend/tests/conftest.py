@@ -63,7 +63,9 @@ def session_factory():
 
 
 @pytest.fixture()
-def client(session_factory):
+def client(session_factory, monkeypatch):
+    monkeypatch.setattr(settings, "inline_extraction", True)
+
     def override_get_db():
         with session_factory() as db:
             yield db

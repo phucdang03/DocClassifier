@@ -27,7 +27,8 @@ from app.api.routes import (
 )
 from app.core.config import settings
 from app.core.database import get_session_factory
-from app.services.documents import recover_expired
+from app.services.documents import recover_expired, run_extraction
+from app.services.jobs import run_training
 
 
 def _recover(factory):
@@ -56,12 +57,27 @@ async def lifespan(app: FastAPI):
                 logging.getLogger(__name__).exception("Không thể kiểm tra tác vụ quá hạn")
 
     await asyncio.to_thread(_recover, factory)
-    task = asyncio.create_task(monitor())
+
+    async def worker(step):
+        while not stop.is_set():
+            try:
+                if await asyncio.to_thread(step, factory):
+                    continue
+            except Exception:
+                logging.getLogger(__name__).exception("Worker chưa hoàn tất tác vụ")
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=1)
+            except TimeoutError:
+                pass
+
+    tasks = [asyncio.create_task(monitor())]
+    if not settings.inline_extraction:
+        tasks.extend(asyncio.create_task(worker(step)) for step in (run_extraction, run_training))
     try:
         yield
     finally:
         stop.set()
-        await task
+        await asyncio.gather(*tasks)
 
 
 app = FastAPI(title="DocClassifier API", lifespan=lifespan)
@@ -107,7 +123,7 @@ def health():
 def ready(db: DbSession):
     """Check database connectivity and the schema used by feedback."""
     try:
-        db.execute(select(models.User.auth_version).limit(0))
+        db.execute(select(models.TrainingJob.id).limit(0))
     except SQLAlchemyError as exc:
         raise HTTPException(503, "Cơ sở dữ liệu chưa sẵn sàng") from exc
     return {"status": "ready"}
