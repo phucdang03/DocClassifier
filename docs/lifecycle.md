@@ -24,4 +24,4 @@ Chọn **Xóa hẳn** để xem số lần đóng góp, phiên bản dữ liệu
 
 ## Vận hành
 
-Sao lưu đồng bộ DB, storage và cấu hình, thử nâng trên bản sao theo [README](../README.md#nâng-cấp-lên-schema-0017). 0016 thêm trashed_at và purge_pending, không di chuyển tệp cũ. Kiểm tra alembic current và alembic check. Không hạ khi thùng rác còn dữ liệu. Khôi phục bản sao cũ có thể làm xuất hiện lại dữ liệu đã xóa. Đối chiếu các lần xóa, rút quyền và tệp đang chờ xử lý trước khi cho phép truy cập lại.
+Sao lưu đồng bộ DB, storage và cấu hình, thử nâng trên bản sao theo [README](../README.md#nâng-cấp-lên-schema-0018). 0016 thêm trashed_at và purge_pending, không di chuyển tệp cũ. Kiểm tra alembic current và alembic check. Không hạ khi thùng rác còn dữ liệu. Khôi phục bản sao cũ có thể làm xuất hiện lại dữ liệu đã xóa. Đối chiếu các lần xóa, rút quyền và tệp đang chờ xử lý trước khi cho phép truy cập lại.

@@ -47,13 +47,17 @@ h11==0.16.0
     #   httpcore2
     #   uvicorn
 httpcore2==2.18.1 ; sys_platform != 'emscripten'
-    # via httpx2
+    # via
+    #   -r requirements.txt
+    #   httpx2
 httptools==0.9.0
     # via -r requirements.txt
 httpx2==2.18.1
-    # via -r requirements-dev.in
+    # via -r requirements.txt
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
-    # via httpx2
+    # via
+    #   -r requirements.txt
+    #   httpx2
 idna==3.22
     # via
     #   -r requirements.txt
@@ -154,6 +158,7 @@ threadpoolctl==3.8.0
     #   scikit-learn
 truststore==0.10.5 ; sys_platform != 'emscripten'
     # via
+    #   -r requirements.txt
     #   httpcore2
     #   httpx2
 typing-extensions==4.16.0

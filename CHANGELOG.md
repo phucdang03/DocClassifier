@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 20
+
+Thêm [phân tích có xác nhận](docs/analysis.md), kiểm tra bằng chứng và giới hạn theo ngày. Mặc định tắt. Nâng backend và Alembic đến 0018.
+
 ## Sprint 19
 
 - Đếm tệp có nhãn theo bộ hiện tại, độc lập với duyệt huấn luyện.

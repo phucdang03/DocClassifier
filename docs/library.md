@@ -15,6 +15,6 @@
 
 ## Nâng cấp và giới hạn
 
-Sao lưu đồng bộ DB và storage. Thử trên bản sao riêng theo [README](../README.md#nâng-cấp-lên-schema-0017). Kiểm tra alembic current đạt 0017 và alembic check không có sai khác. Tệp cũ chưa có thư mục và chưa được đánh dấu. Downgrade bị chặn khi có thư mục hoặc yêu thích để tránh mất thông tin. Khi cần khôi phục, dùng bản sao nhất quán và đối chiếu các lần rút quyền.
+Sao lưu đồng bộ DB và storage. Thử trên bản sao riêng theo [README](../README.md#nâng-cấp-lên-schema-0018). Kiểm tra alembic current đạt 0018 và alembic check không có sai khác. Tệp cũ chưa có thư mục và chưa được đánh dấu. Downgrade bị chặn khi có thư mục hoặc yêu thích để tránh mất thông tin. Khi cần khôi phục, dùng bản sao nhất quán và đối chiếu các lần rút quyền.
 
 PostgreSQL UTF-8 dùng normalize, regexp_replace, translate và strpos. SQLite thử nghiệm dùng hàm tương ứng. Không cần cài extension. Tìm cụm từ phải quét nội dung phù hợp với bộ lọc. Đo thời gian trên kho đại diện trước khi cân nhắc chỉ mục pg_trgm. Không lưu thêm bản sao văn bản chuẩn hóa.

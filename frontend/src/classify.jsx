@@ -1,3 +1,4 @@
+import { Analysis } from "./analysis";
 import { Correction } from "./jobs";
 import { Original } from "./lifecycle";
 import { Discovery } from "./discovery";
@@ -436,7 +437,7 @@ function Extracted({ root }) {
       </section>
       <section className="card">
         <div className="tabs">
-          {["Gán nhãn", "Dự đoán AI", "Lịch sử"].map((s, i) => (
+          {["Gán nhãn", "Dự đoán AI", "Lịch sử", "Phân tích"].map((s, i) => (
             <button
               key={s}
               disabled={personal && i === 1}
@@ -457,6 +458,9 @@ function Extracted({ root }) {
         </div>
         {tab === 1 && <Predictions {...{ ann, labels, root }} />}
         {tab === 2 && <History path={path} />}
+        {tab === 3 && (
+          <Analysis root={root} text={content.text} local={() => change(0)} />
+        )}
       </section>
     </div>
   );

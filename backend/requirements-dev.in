@@ -1,5 +1,4 @@
 -r requirements.txt
 pytest>=8
-httpx2>=2.0
 reportlab>=4.0
 ruff

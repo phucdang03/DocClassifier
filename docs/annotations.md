@@ -20,7 +20,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend
 ```
 
-Kết quả cần thấy là `0017 (head)`. Nếu cài mới, dùng `.env.example` theo README, cấu hình thông tin kết nối và khóa bí mật trước khi khởi động. Khi chạy Python trực tiếp, dùng Python 3.12 từ thư mục backend, cấu hình `DATABASE_URL` và `SECRET_KEY`, cài `requirements.txt`, chạy `alembic upgrade head`, `alembic check` và `uvicorn app.main:app`.
+Kết quả cần thấy là `0018 (head)`. Nếu cài mới, dùng `.env.example` theo README, cấu hình thông tin kết nối và khóa bí mật trước khi khởi động. Khi chạy Python trực tiếp, dùng Python 3.12 từ thư mục backend, cấu hình `DATABASE_URL` và `SECRET_KEY`, cài `requirements.txt`, chạy `alembic upgrade head`, `alembic check` và `uvicorn app.main:app`.
 
 **Chuyển đổi dữ liệu.** Migration thêm cột `source` cho từng liên kết nhãn, tạo bảng `document_annotations` với khóa ghép tài liệu và bộ nhãn, cùng bảng `annotation_events` lưu lịch sử theo số phiên bản. Nhãn cũ giữ nguyên ID, người gán và thời điểm. Mỗi bộ đã có nhãn bắt đầu ở `in_progress`, phiên bản 1, với một sự kiện `migrated`. Không tự phê duyệt. Lịch sử trước lúc nâng cấp không thể tái tạo ngoài ảnh chụp này. Không tạo sẵn mọi tổ hợp tài liệu và bộ nhãn.
 

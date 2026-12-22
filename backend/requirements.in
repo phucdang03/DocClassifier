@@ -14,3 +14,4 @@ charset-normalizer>=3.3
 scikit-learn>=1.6,<2
 joblib>=1.4
 numpy>=1.26
+httpx2>=2.0

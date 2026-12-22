@@ -8,6 +8,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str
+    llm_enabled: bool = False
+    llm_api_key: str = Field(default="", repr=False)
+    llm_input_usd_per_million: float = Field(default=0, ge=0, le=1000)
+    llm_output_usd_per_million: float = Field(default=0, ge=0, le=1000)
+    llm_daily_micro_usd: int = Field(default=0, ge=0, le=1000000000)
+    llm_daily_calls: int = Field(default=0, ge=0, le=100000)
+    llm_timeout_seconds: int = Field(default=15, ge=1, le=60)
     secret_key: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
