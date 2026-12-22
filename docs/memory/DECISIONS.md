@@ -1,5 +1,7 @@
 # Quyết định
 
+- S18 tách bằng chứng localhost và dữ liệu tổng hợp khỏi nghiệm thu trên máy đích và tài liệu thật. Chỉ phát hành khi có phê duyệt. Giữ schema 0017.
+
 - S16 giữ tài liệu khi dataset hoặc mô hình còn tham chiếu để đối chiếu. Chưa có ngày xóa, không tự xóa bản sao lưu. Thùng rác không thay thế rút quyền. Xác nhận riêng trước khi xóa trực tuyến.
 - S15 lưu thư mục một cấp và yêu thích trên tài liệu. Dùng phép tìm cụm từ trong DB, không yêu cầu unaccent hoặc lưu thêm bản sao văn bản. Lọc nhãn bằng truy vấn con để mỗi mã tài liệu chỉ xuất hiện một lần.
 - S14 dùng TF-IDF cục bộ với nhãn đang bật và trích cụm từ theo quy tắc. E5 chỉ dùng trong [thử nghiệm](../discovery.md). Xác nhận kiểm tra toàn văn, danh mục và revision, chỉ thêm lựa chọn và giữ lịch sử. Không thay đổi dự đoán có mô hình.

@@ -1,5 +1,7 @@
 # DocClassifier • Quy trình chuẩn bị bản phát hành
 
+Xem [biên bản Sprint 18](acceptance.md) trước khi duyệt. CI chạy diễn tập phục hồi tổng hợp và kiểm tra phiên qua Caddy localhost. Bất kỳ lỗi nào ở hai bước này đều chặn đóng gói ứng viên. Chưa đủ điều kiện triển khai công khai nếu chưa kiểm tra trên máy đích hoặc thiếu thử nghiệm người dùng.
+
 ## Khi nào pipeline chạy
 
 GitHub Actions chạy trên push tới main, sprint/**, release/** và pull request vào main hoặc release/**. Nút chạy thủ công dùng được khi workflow đã có trên nhánh mặc định. Ba công việc chạy độc lập trên máy ảo tạm.

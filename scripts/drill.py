@@ -34,7 +34,7 @@ with SessionLocal() as db:
     active=list(db.scalars(select(ModelVersion).where(ModelVersion.status=="active")))
     for model in active:
         load_active(db,model.label_set_id)
-    sid=db.scalar(select(LabelSet.id).where(LabelSet.name=="DEMO · Tiếng Việt 10.4"))
+    sid=db.scalar(select(LabelSet.id).where(LabelSet.name=="DEMO · Tiếng Việt 10.4",LabelSet.owner_id.is_(None)))
     if not sid or not any(m.label_set_id==sid for m in active):
         raise ValueError("Missing DEMO")
     print(json.dumps(dict(documents=count,active_models=len(active),sid=sid)))

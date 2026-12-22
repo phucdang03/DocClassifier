@@ -5,7 +5,9 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 17 · Alembic 0017 · Đang chuẩn bị v1.0.0**
+**Sprint 18 · Alembic 0017 · Chưa phát hành v1.0.0**
+
+[Biên bản nghiệm thu và cách chạy lại](docs/acceptance.md) gồm HTTPS cục bộ, tải, phục hồi PostgreSQL và mẫu thử người dùng. Cần nghiệm thu trên máy đích và với người dùng thật trước khi phát hành.
 
 **[Đọc PDF và khôi phục tài liệu](docs/lifecycle.md)** · Mở tài liệu để đọc PDF hoặc tải tệp gốc. Trong **Tài liệu → Thùng rác**, chọn khôi phục hoặc kiểm tra các tham chiếu trước khi xóa hẳn.
 
@@ -124,7 +126,7 @@ git log -3 --oneline
 
 Nếu đang ở `main` và thư mục làm việc sạch, chạy `git pull --ff-only origin main`. Nếu công việc chưa hợp nhất, chuyển sang đúng nhánh đã đẩy lên GitHub. Trước khi đổi máy, ghi lại kết quả kiểm thử và việc còn dở trong [docs/memory](docs/memory/), commit và push cùng thay đổi. Lịch sử chat, cơ sở dữ liệu và tệp tải lên cần được quản lý riêng.
 
-## Kế hoạch sau Sprint 12
+## Lộ trình Sprint 13–18
 
 | Sprint đề xuất | Kết quả mong đợi |
 |---|---|

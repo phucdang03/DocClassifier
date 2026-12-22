@@ -1,5 +1,7 @@
 # Điểm cần theo dõi
 
+- R18.1 chưa có tên miền staging. R18.3 chưa có thử nghiệm người dùng và tệp có phép. Đối chứng vi94 chỉ dùng tên nhãn có 25/40 câu không gợi ý. Xem [báo cáo](../acceptance.md).
+
 - S16 không tự thu hồi bản đã xuất hoặc sao lưu. Tệp xóa dở cần thử lại trong thùng rác. Không dùng API cũ với schema 0016 vì có thể làm lộ lại tệp trong thùng rác.
 - R15.1 chưa có chỉ mục cho cụm từ trong nội dung. Cần đo tải kho lớn. R15.3 không lưu thư mục rỗng.
 - Không chạy backend trước S13 với dữ liệu 0014 vì mã cũ không lọc chủ bộ nhãn.

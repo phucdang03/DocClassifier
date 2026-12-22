@@ -1,5 +1,7 @@
 # DocClassifier • Triển khai HTTPS trên một máy chủ
 
+Lệnh backup tạo manifest.json cho hai tệp sao lưu. Đối chiếu checksum trước khi diễn tập. Xem [kiểm tra phiên, quyền và tải](acceptance.md).
+
 Dùng một bản checkout riêng cho máy chủ Linux, Docker Compose hiện đại hỗ trợ !reset và Python 3.10 trở lên. Cụm docclassify-server có volume riêng. Không sao chép .env.production của máy phát triển. Dùng cùng tài khoản vận hành trong suốt vòng đời cụm.
 
 ## Chuẩn bị
