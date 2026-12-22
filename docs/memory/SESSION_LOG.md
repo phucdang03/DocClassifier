@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Hồ sơ 3.0 • Cloud • docs/ai-platform-19-28
+
+Cơ sở main 5fb492a sau PR #12. Chỉ cập nhật README, CHANGELOG, docs/ai-platform.md và docs/memory. Hồ sơ riêng trên Drive gồm SRS, SAD, QA, Excel, đánh giá và sơ đồ. Đối chiếu mã R19.1–R28.3 với TC và kiểm tra liên kết bằng Python, git diff --check. Không chạy lại ứng dụng vì không thay mã. Tiếp tục TC19.1. Không có thay đổi hạ tầng, schema hoặc phát hành.
+
 ## Sprint 18 • Cloud • sprint/18-release-validation
 
 Cơ sở main cad4669 sau PR #11. R18.1–3 cập nhật scripts, frontend/edge.conf, CI, backend/app/scripts/pilot_baseline.py, tài liệu và mẫu CSV. Giữ Alembic 0017. npm ci và npm run build đạt. Docker cục bộ hết dung lượng khi dựng lớp image nên dùng PostgreSQL 16, Caddy và Nginx chạy trực tiếp trên loopback. scripts/acceptance.py đạt 200 lượt đọc. scripts/recovery_lab.py phục hồi 80 tệp và dự đoán. python -m unittest discover -s scripts đạt 27. Ruff và git diff --check đạt. Chi tiết [nghiệm thu](../acceptance.md). Chưa có tên miền staging, người thử hay dữ liệu thực. Kiểm tra CI và tiếp tục TC18.1–3 trước khi duyệt phát hành.

@@ -1,5 +1,7 @@
 # Điểm cần theo dõi
 
+- R19.1 chỉ số chính đang tính tỷ lệ duyệt đối với cả bộ riêng. R19.2 chuyển bộ làm mất lựa chọn gợi ý. R19.3 tiêu ngữ có thể chiếm chỗ cụm nghiệp vụ. Với vi94 bốn nhãn, Hit@3 cần đọc cùng độ chính xác từng gợi ý và tỷ lệ từ chối.
+
 - R18.1 chưa có tên miền staging. R18.3 chưa có thử nghiệm người dùng và tệp có phép. Đối chứng vi94 chỉ dùng tên nhãn có 25/40 câu không gợi ý. Xem [báo cáo](../acceptance.md).
 
 - S16 không tự thu hồi bản đã xuất hoặc sao lưu. Tệp xóa dở cần thử lại trong thùng rác. Không dùng API cũ với schema 0016 vì có thể làm lộ lại tệp trong thùng rác.

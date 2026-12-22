@@ -1,5 +1,7 @@
 # Đánh giá DocClassifier tại d3b6e5c
 
+**Mốc lịch sử.** Đọc [đánh giá sau S18 và thiết kế đích](../ai-platform.md) trước khi lập kế hoạch mới.
+
 ## Kết luận
 Ứng dụng đã chạy trọn chu trình huấn luyện và phản hồi. Tình huống người dùng mới tự tổ chức hợp đồng chưa hoàn chỉnh. Ưu tiên quyền riêng tư, sau đó tới nhãn riêng và gợi ý không phụ thuộc mô hình đã kích hoạt.
 

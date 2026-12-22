@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Tài liệu kế hoạch
+
+Hồ sơ 3.0 bổ sung [thiết kế đích](docs/ai-platform.md) và [Sprint 19–28](docs/memory/ROADMAP.md) dựa trên Sprint 18. Chưa thay đổi chức năng hoặc schema.
+
 ## 1.0.0 — Đang chuẩn bị
 
 Sprint 18 bổ sung [kiểm tra nghiệm thu](docs/acceptance.md), cookie Secure trên lớp HTTPS, manifest sao lưu máy chủ và phép thử phục hồi độc lập. Chưa phát hành.

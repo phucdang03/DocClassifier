@@ -1,5 +1,5 @@
 # Trạng thái bàn giao
 
-Sprint 18 trên sprint/18-release-validation từ main cad4669 sau PR #11. Alembic 0017. Chưa phát hành 1.0.0.
+Sprint 18 đã gộp vào main tại 5fb492a. Nhánh docs/ai-platform-19-28 cập nhật tài liệu 3.0. Giữ Alembic 0017 và hai vai trò User, Admin. Sprint 19–28 chưa triển khai.
 
-[Biên bản nghiệm thu](../acceptance.md) ghi kết quả thử HTTPS trên localhost, khôi phục hai cụm PostgreSQL và đối chứng tổng hợp. Còn nghiệm thu máy đích và người dùng thật. Kiểm tra PR và CI trước khi đồng bộ.
+[Thiết kế đề xuất](../ai-platform.md) · [Lộ trình và tiêu chí](ROADMAP.md) · [Nghiệm thu còn mở](../acceptance.md). Chưa có tên miền staging, chưa có kết quả người dùng thật. Chưa phát hành.
