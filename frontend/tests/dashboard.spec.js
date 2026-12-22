@@ -368,3 +368,99 @@ test("TC17.2 Nhập theo lô, hủy và thử lại riêng", async ({ page }) =>
   await row.getByRole("button", { name: "Thử lại" }).click();
   await expect(row.getByText("Hoàn tất")).toBeVisible({ timeout: 15000 });
 });
+
+test("TC19 Lưu cụm từ vào bộ có sẵn và giữ tên khi xung đột", async ({
+  page,
+}) => {
+  await login(page, "user");
+  const id = await page.evaluate(async () => {
+    const response = await fetch("/api/label-sets", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name: "Hồ sơ thuê nhà 19" }),
+    });
+    return (await response.json()).id;
+  });
+  await page.reload();
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Tải tài liệu");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "tc19.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc\nHỢP ĐỒNG THUÊ NHÀ\nĐịa chỉ căn hộ số 19",
+    ),
+  });
+  await click("Tải lên");
+  await click("Khám phá");
+  await page
+    .getByRole("checkbox", { name: "HỢP ĐỒNG THUÊ NHÀ", exact: true })
+    .check();
+  const name = page.getByLabel("Tên nhãn 1", { exact: true });
+  await name.fill("Thuê căn hộ 19");
+  await page.getByLabel("Lưu vào bộ cá nhân").selectOption(String(id));
+  await page.route(
+    "**/discovery/1",
+    (route) =>
+      route.fulfill({
+        status: 409,
+        json: { detail: "Văn bản đã thay đổi. Hãy kiểm tra lại." },
+      }),
+    { times: 1 },
+  );
+  await click("Lưu gợi ý đã chọn (1)");
+  await expect(page.getByRole("alert")).toContainText("Văn bản đã thay đổi");
+  await expect(name).toHaveValue("Thuê căn hộ 19");
+  await click("Lưu gợi ý đã chọn (1)");
+  await expect(page.locator(".choices input:checked")).toHaveCount(1);
+  await expect(page.locator(".choices")).toContainText("Thuê căn hộ 19");
+  await page.goto("/#home");
+  await expect(page.locator(".ring")).toContainText(/1\/\d+ có nhãn/);
+});
+
+test("TC19.1 Vòng tiến độ độc lập với duyệt huấn luyện", async ({
+  page,
+}, testInfo) => {
+  let labeled = 3,
+    total = 3;
+  await page.route("**/annotations/stats?*", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({
+      response,
+      json: {
+        ...data,
+        labeled,
+        total,
+        approved: 0,
+        completed: 0,
+        rejected: 0,
+        in_progress: labeled,
+        pending: total - labeled,
+      },
+    });
+  });
+  await login(page, "user");
+  const ring = page.locator(".ring");
+  await expect(ring).toContainText("100%");
+  await expect(ring).toContainText("3/3 có nhãn");
+  await testInfo.attach("TC19.1", {
+    body: await page.locator(".progress").screenshot(),
+    contentType: "image/png",
+  });
+  for (const [count, size, label] of [
+    [2, 3, "2/3 có nhãn"],
+    [2, 2, "2/2 có nhãn"],
+    [0, 2, "0/2 có nhãn"],
+    [0, 0, "Chưa có tài liệu"],
+  ]) {
+    labeled = count;
+    total = size;
+    await page.reload();
+    await expect(ring).toContainText(label);
+  }
+});

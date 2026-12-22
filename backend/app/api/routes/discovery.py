@@ -41,9 +41,11 @@ def explore(
     document_id: int, label_set_id: int, db: DbSession, user: CurrentUser, response: Response
 ):
     _, _, text, version, labels = snapshot(db, user, document_id, label_set_id)
+    annotation = db.get(DocumentAnnotation, (document_id, label_set_id))
     response.headers["Cache-Control"] = "no-store"
     return dict(
         version=version,
+        revision=annotation.revision if annotation else 0,
         phrases=discovery.phrases(text),
         matches=discovery.rank(text, labels),
         truncated=len(text) > discovery.LIMIT,
@@ -53,6 +55,13 @@ def explore(
 Name = Annotated[str, Field(min_length=1, max_length=100)]
 
 
+class Destination(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: PositiveInt
+    version: str = Field(min_length=64, max_length=64)
+    revision: int = Field(ge=0)
+
+
 class Confirmation(BaseModel):
     model_config = ConfigDict(extra="forbid")
     version: str = Field(min_length=64, max_length=64)
@@ -60,6 +69,7 @@ class Confirmation(BaseModel):
     label_ids: list[PositiveInt] = Field(default_factory=list, max_length=3)
     names: list[Name] = Field(default_factory=list, max_length=3)
     new_set: Name | None = None
+    destination: Destination | None = None
 
 
 def valid_name(value):
@@ -87,7 +97,22 @@ def confirm(
     }:
         raise HTTPException(409, "Danh sách nhãn đã thay đổi. Hãy khám phá lại.")
     try:
-        if data.new_set is not None:
+        if dest := data.destination:
+            if (
+                data.new_set is not None
+                or data.label_ids
+                or not data.names
+                or group.owner_id is not None
+            ):
+                raise HTTPException(422, "Chỉ chuyển cụm từ từ bộ chung sang bộ cá nhân.")
+            sid = dest.id
+            _, target, _, target_version, _ = snapshot(db, user, doc.id, sid, lock=True)
+            if target.owner_id != user.id:
+                raise HTTPException(403, "Hãy chọn bộ cá nhân của bạn.")
+            if target_version != dest.version:
+                raise HTTPException(409, "Bộ đích đã thay đổi. Hãy kiểm tra và chọn lại bộ đích.")
+            annotations.check_revision(db.get(DocumentAnnotation, (doc.id, sid)), dest.revision)
+        elif data.new_set is not None:
             if not data.names or data.label_ids or group.owner_id is not None:
                 raise HTTPException(422, "Chỉ lưu cụm từ vào bộ cá nhân mới.")
             name = valid_name(data.new_set)

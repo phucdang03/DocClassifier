@@ -3,19 +3,34 @@ import { Sparkles } from "lucide-react";
 import { api, post, useApp } from "./ui";
 
 export function Discovery({ root, ann, unchanged }) {
-  const { personal, sid, run } = useApp();
+  const { personal, sid, run, sets, busy } = useApp();
   const [result, setResult] = useState(null),
     [names, edit] = useState({}),
     [ids, select] = useState([]),
+    [destination, setDestination] = useState(null),
     [group, rename] = useState("");
   const url = root + "/discovery/" + sid;
   const words = Object.values(names);
-  const creating = !personal && words.length > 0;
+  const transferring = !personal && words.length > 0;
+  const creating = transferring && !destination;
+  function chooseTarget(id) {
+    setDestination(id ? { id: Number(id) } : null);
+    if (!id) return;
+    run(
+      async () => {
+        const { version, revision } = await api(root + "/discovery/" + id);
+        setDestination({ id: Number(id), version, revision });
+      },
+      "",
+      false,
+    );
+  }
   function clear() {
     setResult(null);
     edit({});
     select([]);
     rename("");
+    setDestination(null);
   }
   if (!result)
     return (
@@ -58,7 +73,7 @@ export function Discovery({ root, ann, unchanged }) {
               <label className="suggestion">
                 <input
                   type="checkbox"
-                  disabled={creating}
+                  disabled={transferring}
                   checked={ids.includes(m.label_id)}
                   onChange={(e) =>
                     select(
@@ -111,10 +126,27 @@ export function Discovery({ root, ann, unchanged }) {
           ))}
           {!personal && (
             <p>
-              Trong bộ chung, chọn nhãn có sẵn hoặc tạo bộ cá nhân mới cho các
-              cụm từ. Để thêm vào bộ cá nhân đã có, chuyển bộ ở đầu trang rồi
-              khám phá lại.
+              Chọn nhãn có sẵn trong bộ chung hoặc lưu cụm từ vào bộ cá nhân.
             </p>
+          )}
+          {transferring && (
+            <label>
+              Lưu vào bộ cá nhân
+              <select
+                disabled={busy}
+                value={destination?.id ?? ""}
+                onChange={(e) => chooseTarget(e.target.value)}
+              >
+                <option value="">Tạo bộ mới</option>
+                {sets
+                  .filter((s) => s.scope === "personal")
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
           )}
           {creating && (
             <label>
@@ -133,6 +165,8 @@ export function Discovery({ root, ann, unchanged }) {
           <button
             className="primary"
             disabled={
+              busy ||
+              (transferring && destination && !destination.version) ||
               !unchanged ||
               !(ids.length + words.length) ||
               words.some((x) => !x.trim()) ||
@@ -145,6 +179,7 @@ export function Discovery({ root, ann, unchanged }) {
                   expected_revision: ann.revision,
                   label_ids: ids,
                   names: words,
+                  destination: transferring ? destination : null,
                   new_set: creating ? group : null,
                 });
                 if (saved.label_set_id !== sid) {

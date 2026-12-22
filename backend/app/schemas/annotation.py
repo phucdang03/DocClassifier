@@ -122,6 +122,7 @@ class Queue(BaseModel):
 
 
 class Progress(BaseModel):
+    labeled: int
     label_set_id: int
     total: int
     pending: int

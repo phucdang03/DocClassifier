@@ -1,5 +1,11 @@
 # Nhật ký bàn giao
 
+## Sprint 19 • Cloud • feat/sprint-19
+
+Cơ sở main 583acc3 sau PR #13. R19.1 thêm labeled vào annotations/stats và sửa vòng tiến độ trong workspace.jsx. R19.2 cập nhật discovery.py và discovery.jsx để giữ tên, kiểm tra nguồn và đích, ghi trong một giao dịch. R19.3 nhận diện quốc hiệu, tiêu ngữ ở đầu văn bản trong services/discovery.py. Không đổi schema.
+
+TC19.1–3 dùng dữ liệu tổng hợp. Chạy ruff check, ruff format --check, python -m pytest -q tests/test_annotations.py tests/test_discovery.py (18 đạt trên SQLite và PostgreSQL), npm ci, npm run build, Prettier và Playwright trên Chromium (hai ca TC19 đạt). Giao diện mô phỏng 409 và các tỷ lệ để kiểm tra hiển thị, API kiểm tra thay đổi văn bản, quyền, ghi lặp và số đếm thật. Xem CI của PR để xác nhận toàn bộ hồi quy. Chưa nghiệm thu người dùng thật hoặc máy đích. Tiếp tục S20 sau khi gộp.
+
 ## Hồ sơ 3.0 • Cloud • docs/ai-platform-19-28
 
 Cơ sở main 5fb492a sau PR #12. Chỉ cập nhật README, CHANGELOG, docs/ai-platform.md và docs/memory. Hồ sơ riêng trên Drive gồm SRS, SAD, QA, Excel, đánh giá và sơ đồ. Đối chiếu mã R19.1–R28.3 với TC và kiểm tra liên kết bằng Python, git diff --check. Không chạy lại ứng dụng vì không thay mã. Tiếp tục TC19.1. Không có thay đổi hạ tầng, schema hoặc phát hành.

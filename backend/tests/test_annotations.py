@@ -115,6 +115,7 @@ def test_explicit_empty_and_pending(client, case):
         total=2,
         approved=1,
         approved_empty=1,
+        labeled=0,
         pending=1,
         completed=0,
         in_progress=0,
@@ -317,3 +318,28 @@ def test_rollback_across_multiple_documents_when_one_locked(client, case):
     assert client.delete(f"/api/labels/{c.a}?force=true", headers=c.admin).status_code == 409
     assert client.get(c.path + "/history", headers=c.owner).json()["total"] == 1
     assert client.get(c.path, headers=c.owner).json()["labels"][0]["label_id"] == c.a
+
+
+def test_tc19_progress_counts_documents_once(client, case):
+    c = case
+
+    def progress(sid=1, user=c.owner):
+        data = client.get(f"/api/annotations/stats?label_set_id={sid}", headers=user).json()
+        return data["labeled"], data["total"]
+
+    assert progress(user=c.other) == (0, 0)
+    for doc in [c.doc, upload(client, c.owner, "a"), upload(client, c.owner, "b")]:
+        response = client.put(
+            f"/api/documents/{doc}/labels?label_set_id=1",
+            headers=c.owner,
+            json={"label_ids": [c.a, c.b], "expected_revision": 0},
+        )
+        assert response.status_code == 200, response.text
+    assert progress() == (3, 3)
+    assert edit(client, c, [c.a], 1).is_success
+    assert progress() == (3, 3)
+    assert edit(client, c, [], 2).is_success
+    assert progress() == (2, 3)
+    assert client.delete(c.root, headers=c.owner).status_code == 204
+    assert progress() == (2, 2)
+    assert progress(c.sid) == (0, 2)

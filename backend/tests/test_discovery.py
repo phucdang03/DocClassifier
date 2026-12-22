@@ -99,3 +99,46 @@ def test_changed_catalog_requires_new_search(client, case):
     body = dict(version=data["version"], expected_revision=0, label_ids=[c.a])
     assert client.post(url, headers=c.owner, json=body).status_code == 409
     assert client.get(f"/api/documents/{doc}/labels", headers=c.owner).json() == []
+
+
+def test_tc19_header_only_at_start():
+    for header in [
+        "CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM\n",
+        "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc\n",
+        "Độc lập – Tự do – Hạnh phúc\r\n",
+    ]:
+        assert phrases(header + TEXT) == phrases(TEXT)
+    assert any("độc lập" in p["name"] for p in phrases("Bài viết\nQuyền độc lập dân tộc"))
+
+
+def test_tc19_destination(client, case, session_factory):
+    c = case
+    doc = upload(client, c.owner, TEXT)
+    root = f"/api/documents/{doc}"
+    url = root + "/discovery/1"
+    sid = client.post("/api/label-sets", headers=c.owner, json={"name": "Nhà ở"}).json()["id"]
+    foreign = client.post("/api/label-sets", headers=c.other, json={"name": "Riêng"}).json()["id"]
+    target = client.get(root + f"/discovery/{sid}", headers=c.owner).json()
+    dest = dict(id=sid, version=target["version"], revision=target["revision"])
+    source = client.get(url, headers=c.owner).json()
+    body = dict(expected_revision=0, version=source["version"], names=["Thuê nhà"])
+
+    def save(**changes):
+        return client.post(url, headers=c.owner, json=dict(body, destination=dest | changes))
+
+    assert save(id=foreign).status_code == 404
+    assert save(id=c.sid).status_code == 403
+    assert save(revision=1).status_code == 409
+    assert save(version="0" * 64).status_code == 409
+    with session_factory() as db:
+        db.get(DocumentContent, doc).text = TEXT + " mới"
+        db.commit()
+    assert save().status_code == 409
+    assert not client.get(root + "/labels", headers=c.owner).json()
+    with session_factory() as db:
+        db.get(DocumentContent, doc).text = TEXT
+        db.commit()
+    assert save().json() == {"label_set_id": sid}
+    assert save().status_code == 409
+    labels = client.get(root + "/labels", headers=c.owner).json()
+    assert [(x["label_set_id"], x["name"]) for x in labels] == [(sid, "Thuê nhà")]

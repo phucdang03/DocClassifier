@@ -317,11 +317,26 @@ def scoped_documents(sid: int, user: User):
 def progress(db: Session, sid: int, user: User) -> dict:
     q = scoped_documents(sid, user).c
     counts = dict.fromkeys(get_args(Status), 0)
-    empty = 0
-    for state, confirmed, count in db.execute(
-        select(q.status, q.confirmed_empty, func.count()).group_by(q.status, q.confirmed_empty)
+    has_label = (
+        select(DocumentLabel.document_id)
+        .join(Label, Label.id == DocumentLabel.label_id)
+        .where(DocumentLabel.document_id == q.document_id, Label.label_set_id == sid)
+        .exists()
+    )
+    empty = labeled = 0
+    for state, confirmed, count, assigned in db.execute(
+        select(q.status, q.confirmed_empty, func.count(), func.count().filter(has_label)).group_by(
+            q.status, q.confirmed_empty
+        )
     ):
+        labeled += assigned
         counts[state] += count
         if state == "approved" and confirmed:
             empty += count
-    return dict(label_set_id=sid, total=sum(counts.values()), approved_empty=empty, **counts)
+    return dict(
+        label_set_id=sid,
+        total=sum(counts.values()),
+        approved_empty=empty,
+        labeled=labeled,
+        **counts,
+    )

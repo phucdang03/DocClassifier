@@ -168,14 +168,7 @@ export function Home() {
   const [docs, s, days] = data,
     max = Math.max(4, ...days.map((d) => d.count)),
     step = Math.ceil(max / 4);
-  let pos = 0;
-  const gradient = stages
-    .map((k, i) => {
-      let start = pos;
-      pos += (s[k] / (s.total || 1)) * 100;
-      return colors[i] + " " + start + "% " + pos + "%";
-    })
-    .join(",");
+  const percent = s.total ? (100 * s.labeled) / s.total : 0;
   return (
     <>
       <Title title="Tổng quan" sub="Theo dõi tài liệu và tiến độ gán nhãn.">
@@ -186,7 +179,7 @@ export function Home() {
           [Files, "Tổng tài liệu", docs.total, "docs"],
           [FileCheck2, "Đã trích xuất", s.total, "docs/extracted"],
           [Clock3, "Chờ duyệt", s.completed, "queue/completed"],
-          [CheckCheck, "Đã duyệt", s.approved, "queue/approved"],
+          [CheckCheck, "Đã duyệt huấn luyện", s.approved, "queue/approved"],
         ].map(([I, t, n, path]) => (
           <a key={t} className="card stat" href={"#" + path}>
             <i>
@@ -235,16 +228,19 @@ export function Home() {
               className="ring"
               style={{
                 background: s.total
-                  ? "conic-gradient(" + gradient + ")"
+                  ? `conic-gradient(#6554e9 ${percent}%, #edf0f6 0)`
                   : "#edf0f6",
               }}
             >
               <div>
-                <strong>{s.total ? pct(s.approved / s.total) : "0%"}</strong>Đã
-                duyệt
+                <strong>{s.total ? pct(s.labeled / s.total) : "—"}</strong>
+                {s.total
+                  ? `${s.labeled}/${s.total} có nhãn`
+                  : "Chưa có tài liệu"}
               </div>
             </div>
             <div>
+              <small>Trạng thái xử lý</small>
               {stages.map((k, i) => (
                 <a key={k} href={"#queue/" + k}>
                   <i style={{ background: colors[i] }} />

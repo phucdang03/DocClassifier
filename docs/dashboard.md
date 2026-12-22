@@ -34,7 +34,7 @@ docker compose exec backend python -m app.scripts.make_admin admin@example.org
 
 ## Quy trình gợi ý
 
-1. **Tổng quan** hiển thị số tài liệu đang có, hoạt động tải lên của 7 ngày theo giờ Việt Nam và tiến độ gán nhãn trên tài liệu đã trích xuất. Chọn bộ nhãn ở đầu trang. Bấm vào số liệu để mở danh sách tương ứng.
+1. **Tổng quan** hiển thị số tài liệu đang có, hoạt động tải lên của 7 ngày theo giờ Việt Nam và tiến độ gán nhãn trên tài liệu đã trích xuất. Chọn bộ nhãn ở đầu trang. Vòng tiến độ tính mỗi tài liệu có ít nhất một nhãn trong bộ này một lần, chia cho tổng tài liệu đã trích xuất của bạn ngoài thùng rác. Trạng thái duyệt huấn luyện được thống kê riêng. Bấm vào số liệu để mở danh sách tương ứng.
 2. **Bộ nhãn** cho phép tạo bộ, thêm và sửa nhãn, tắt nhãn hoặc xóa nhãn chưa dùng.
 3. Xem [đọc PDF, tải bản gốc và thùng rác](lifecycle.md). **Tài liệu** hỗ trợ [tìm tên và nội dung, lọc nhiều nhãn và sắp xếp thư viện](library.md), lọc trạng thái và tải PDF, DOCX hoặc TXT. Mở một tài liệu, chọn nhãn rồi lưu riêng. Nếu muốn đóng góp, chọn **Chia sẻ để huấn luyện** và xác nhận sau khi kiểm tra nội dung.
 4. **Gán nhãn & duyệt** tách kho riêng và hàng chờ của Admin. Chủ kho xem bản gửi trong phần **Đóng góp huấn luyện** của tài liệu. **Rút quyền huấn luyện** ngừng sử dụng mẫu và cách ly các phiên bản liên quan.
