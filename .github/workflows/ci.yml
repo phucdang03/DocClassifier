@@ -57,6 +57,10 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: python -m pip install -r backend/requirements-dev.txt
+      - name: TC18.2 Restore synthetic database, storage and model
+        run: |
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          python scripts/recovery_lab.py
       - name: Build and test compiled UI
         working-directory: frontend
         env:
@@ -95,6 +99,8 @@ jobs:
           python scripts/check_production.py --running
       - name: Verify effective port and client isolation through Caddy
         run: python scripts/check_edge.py
+      - name: TC18.1 Verify TLS, session rotation, permissions and read latency
+        run: python scripts/ci_acceptance.py
       - name: Remove staging
         if: always()
         run: |

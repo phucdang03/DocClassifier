@@ -2,6 +2,8 @@
 
 ## 1.0.0 — Đang chuẩn bị
 
+Sprint 18 bổ sung [kiểm tra nghiệm thu](docs/acceptance.md), cookie Secure trên lớp HTTPS, manifest sao lưu máy chủ và phép thử phục hồi độc lập. Chưa phát hành.
+
 Sprint 17 bổ sung [tác vụ nền, nhập theo lô và OCR tiếng Việt](docs/jobs.md). Dựng lại backend và nâng Alembic lên 0017.
 
 Sprint 14 (R14.1–3) bổ sung [Khám phá](docs/discovery.md), gợi ý có trích đoạn, xếp hạng nhãn theo bộ và lưu lựa chọn sau khi kiểm tra phiên bản. Giữ schema 0014.

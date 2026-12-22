@@ -158,7 +158,7 @@ TC17.3 • Dùng PDF có cả trang chữ và trang scan tiếng Việt. Chỉ O
 
 ## S18 • Nghiệm thu phát hành • P0
 
-Cần S11–15 và phần bật thêm. Dự kiến dùng GitHub Actions, Caddy và Docker.
+Đã bổ sung công cụ và [biên bản kỹ thuật](../acceptance.md). Còn nghiệm thu máy đích và thử người dùng. Không tự phát hành.
 
 ### R18.1 • Kiểm tra máy chủ đích
 

@@ -1,3 +1,5 @@
 # Trạng thái bàn giao
 
-Sprint 17 trên sprint/17-background-jobs-ocr từ main f7d12af sau PR #10. Alembic 0017. Xem [tác vụ nền, nhập theo lô và OCR](../jobs.md). Đối chiếu GitHub Actions trước khi triển khai. Chưa phát hành 1.0.0.
+Sprint 18 trên sprint/18-release-validation từ main cad4669 sau PR #11. Alembic 0017. Chưa phát hành 1.0.0.
+
+[Biên bản nghiệm thu](../acceptance.md) ghi kết quả thử HTTPS trên localhost, khôi phục hai cụm PostgreSQL và đối chứng tổng hợp. Còn nghiệm thu máy đích và người dùng thật. Kiểm tra PR và CI trước khi đồng bộ.

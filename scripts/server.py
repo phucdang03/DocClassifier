@@ -1,6 +1,7 @@
 """Operate the isolated HTTPS Compose project from a trusted server checkout."""
 
 import argparse
+import json
 import os
 import subprocess
 import tarfile
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from check_https import validate_domain
 from init_production import initialize
+from operations import hashes, verify
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSE = [
@@ -78,6 +80,8 @@ def backup(directory):
             content.getmembers()
     finally:
         dc("start", "backend")
+    (target / "manifest.json").write_text(json.dumps(hashes(target)), encoding="ascii")
+    verify(target)
     print(target.rename(target.with_name(target.name.replace("partial-", "backup-", 1))))
 
 

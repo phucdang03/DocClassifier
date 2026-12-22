@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 18 • Cloud • sprint/18-release-validation
+
+Cơ sở main cad4669 sau PR #11. R18.1–3 cập nhật scripts, frontend/edge.conf, CI, backend/app/scripts/pilot_baseline.py, tài liệu và mẫu CSV. Giữ Alembic 0017. npm ci và npm run build đạt. Docker cục bộ hết dung lượng khi dựng lớp image nên dùng PostgreSQL 16, Caddy và Nginx chạy trực tiếp trên loopback. scripts/acceptance.py đạt 200 lượt đọc. scripts/recovery_lab.py phục hồi 80 tệp và dự đoán. python -m unittest discover -s scripts đạt 27. Ruff và git diff --check đạt. Chi tiết [nghiệm thu](../acceptance.md). Chưa có tên miền staging, người thử hay dữ liệu thực. Kiểm tra CI và tiếp tục TC18.1–3 trước khi duyệt phát hành.
+
 ## Sprint 16 • Desktop • sprint/16-document-lifecycle
 
 Cơ sở main 7b7a060 sau PR #9. R16.1–3 cập nhật routes/documents, services/lifecycle, quyền, dataset và training, Alembic 0016, PDF.js, giao diện, Nginx, kiểm thử, scripts, README và CHANGELOG. Xóa mềm giữ tài liệu và liên kết. Xóa trực tuyến chặn khi còn tham chiếu, có thể thử lại nếu lỗi lưu trữ.
