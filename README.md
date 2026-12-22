@@ -5,7 +5,7 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 18 · Alembic 0017 · Chưa phát hành v1.0.0**
+**Sprint 19 · Alembic 0017 · Chưa phát hành v1.0.0**
 
 [Biên bản nghiệm thu và cách chạy lại](docs/acceptance.md) gồm HTTPS cục bộ, tải, phục hồi PostgreSQL và mẫu thử người dùng. Cần nghiệm thu trên máy đích và với người dùng thật trước khi phát hành.
 
@@ -13,7 +13,7 @@ DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài li�
 
 **Thử [Thư viện](docs/library.md)** · Trong Tài liệu, tìm “hop dong” để xem đoạn trích có dấu, lọc nhiều nhãn rồi dùng nút bút chì để đổi tên, xếp thư mục và đánh dấu yêu thích.
 
-**Thử [Khám phá](docs/discovery.md)** · Tải hợp đồng có chữ, mở **Gán nhãn → Khám phá**, đọc đoạn nguồn và chọn nhãn. Bạn có thể sửa cụm từ rồi lưu vào bộ cá nhân ngay cả khi chưa có mô hình.
+**Thử [Khám phá](docs/discovery.md)** · Tải hợp đồng có chữ, mở **Gán nhãn → Khám phá**, đọc đoạn nguồn và chọn nhãn. Bạn có thể sửa cụm từ rồi lưu vào bộ cá nhân mới hoặc đã có. Trên Tổng quan, vòng tiến độ đếm tài liệu đã gán nhãn theo bộ đang chọn.
 
 **Thử bộ riêng** · Mở **Bộ nhãn → Tạo bộ nhãn**, đặt tên “Công việc” rồi chọn **Thêm nhãn** để tạo “Hợp đồng”. Kiểm tra dòng “Công việc · Cá nhân” ở đầu trang. Chỉ bạn thấy bộ này. Có thể đổi tên, ẩn và khôi phục nhãn.
 

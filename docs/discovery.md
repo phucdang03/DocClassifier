@@ -4,18 +4,18 @@
 
 1. Tải tệp TXT chứa hai dòng “HỢP ĐỒNG THUÊ NHÀ” và “Tiền đặt cọc được thanh toán”. Mở tài liệu khi trích xuất xong. Trong **Gán nhãn**, chọn **Khám phá**.
 2. Đọc đoạn nguồn. Chọn cụm từ đầu tiên, sửa thành “Thuê căn hộ”. Bỏ chọn các cụm khác. Nếu đang ở bộ chung, nhập tên bộ cá nhân mới, ví dụ “Nhà ở”. Chọn **Tạo bộ và lưu nhãn**. Trang sẽ chuyển sang bộ vừa tạo.
-3. Để dùng lại bộ riêng đã có, chọn bộ đó ở đầu trang trước khi khám phá. Có thể chọn cả nhãn có sẵn lẫn cụm từ mới trong bộ cá nhân. Trong bộ chung, lưu nhãn có sẵn và tạo bộ riêng là hai thao tác tách biệt.
-4. Chọn **Bỏ qua tất cả** để đóng gợi ý. Nếu văn bản hoặc bộ nhãn bị sửa ở tab khác, tải lại trang và khám phá lại.
+3. Để dùng lại bộ riêng đã có, chọn tên trong **Lưu vào bộ cá nhân** sau khi sửa cụm từ ở bộ chung, rồi bấm **Lưu gợi ý đã chọn**. Không cần đổi bộ ở đầu trang. Có thể chọn cả nhãn có sẵn lẫn cụm từ mới trong bộ cá nhân. Trong bộ chung, lưu nhãn có sẵn và tạo bộ riêng là hai thao tác tách biệt.
+4. Chọn **Bỏ qua tất cả** để đóng gợi ý. Nếu văn bản hoặc bộ nhãn bị sửa ở tab khác, máy chủ từ chối lưu và ô nhập vẫn giữ tên đã sửa. Kiểm tra lại bộ đích. Nếu cần tải lại trang để xem văn bản mới, hãy sao chép tên trước vì bản nháp chỉ nằm trong trang hiện tại.
 
 ## Hoạt động và quyền riêng tư
 
-- R14.1 lấy tối đa ba cụm 2–5 từ, ưu tiên đầu văn bản, ranh giới cụm và số lần lặp. Các cụm được kèm trích đoạn. Văn bản ít thông tin có thể không có gợi ý. Kiểm tra lại tên riêng và thông tin nhạy cảm trước khi lưu.
+- R14.1 lấy tối đa ba cụm 2–5 từ, ưu tiên đầu văn bản, ranh giới cụm và số lần lặp. Khi tìm cụm từ, bỏ qua quốc hiệu và tiêu ngữ chuẩn ở đầu văn bản. Giữ nguyên nội dung nguồn và đầu vào TF-IDF. Các cụm được kèm trích đoạn. Văn bản ít thông tin có thể không có gợi ý. Kiểm tra lại tên riêng và thông tin nhạy cảm trước khi lưu.
 - R14.2 dùng TF-IDF và cosine trên từ đơn và cặp từ. Tên nhãn được lặp hai lần để tăng trọng số so với mô tả. Chỉ xếp hạng nhãn đang bật trong bộ được phép. Trả tối đa ba nhãn có điểm dương. Điểm thể hiện mức trùng từ vựng, không phải xác suất đúng. Giao diện bỏ qua nhãn đã gán. Chỉ phân tích 24.000 ký tự đầu và 600 ký tự đầu mỗi mô tả, nên có thể bỏ sót nội dung hoặc từ đồng nghĩa.
 - R14.3 không lưu nội dung gợi ý khi xem. Khi xác nhận, hệ thống giữ các liên kết cũ và thêm lựa chọn vào lịch sử gán nhãn. Tên mới chỉ tạo trong bộ cá nhân. Khi một tên bị trùng, toàn bộ lần lưu bị hủy. Không gửi dữ liệu cho dịch vụ bên ngoài hoặc vào tập huấn luyện.
 
 ## API
 
-GET `/api/documents/{document_id}/discovery/{label_set_id}` trả `version`, `phrases`, `matches`, `truncated`. Lấy revision hiện hành từ chi tiết gán nhãn. POST cùng đường dẫn với dữ liệu đã xác nhận, ví dụ khi đang ở bộ chung chưa có nhãn phù hợp.
+GET `/api/documents/{document_id}/discovery/{label_set_id}` trả `version`, `revision`, `phrases`, `matches`, `truncated`. Lấy revision hiện hành từ chi tiết gán nhãn. POST cùng đường dẫn với dữ liệu đã xác nhận, ví dụ khi đang ở bộ chung chưa có nhãn phù hợp.
 
 ```json
 {
@@ -27,7 +27,9 @@ GET `/api/documents/{document_id}/discovery/{label_set_id}` trả `version`, `ph
 }
 ```
 
-Bỏ new_set nếu đang lưu vào bộ đã chọn. POST trả label_set_id đích. Máy chủ khóa tài liệu và đối chiếu revision, dấu kiểm tra toàn văn cùng danh mục nhãn đang bật. Trả 409 khi dữ liệu cũ, 404 khi tài liệu hoặc bộ không thuộc phạm vi truy cập. Riêng Khám phá không thêm migration. Thư viện yêu cầu 0015.
+Để lưu cụm từ từ bộ chung sang bộ cá nhân đã có, gọi GET cùng tài liệu với ID bộ đích. Thay `new_set` bằng `destination` gồm `id`, `version` và `revision` của bộ đích. POST đến bộ nguồn với `version` và `expected_revision` của nguồn. Chỉ gửi `names`, không chuyển ID nhãn giữa các bộ.
+
+Bỏ cả hai trường đích nếu đang lưu vào bộ đã chọn. POST trả label_set_id đích. Máy chủ khóa tài liệu và đối chiếu revision, dấu kiểm tra toàn văn cùng danh mục nhãn đang bật. Trả 409 khi dữ liệu cũ, 404 khi tài liệu hoặc bộ không thuộc phạm vi truy cập. Riêng Khám phá không thêm migration. Thư viện yêu cầu 0015.
 
 ## TC14.2 · Đo trên Linux CPU
 

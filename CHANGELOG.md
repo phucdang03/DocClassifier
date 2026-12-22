@@ -1,5 +1,11 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 19
+
+- Đếm tệp có nhãn theo bộ hiện tại, độc lập với duyệt huấn luyện.
+- Lưu cụm từ đã sửa từ bộ chung vào bộ cá nhân có sẵn. Kiểm tra quyền và phiên bản hai bộ trước khi ghi.
+- Bỏ qua quốc hiệu và tiêu ngữ chuẩn đầu văn bản khi tìm cụm từ.
+
 ## Tài liệu kế hoạch
 
 Hồ sơ 3.0 bổ sung [thiết kế đích](docs/ai-platform.md) và [Sprint 19–28](docs/memory/ROADMAP.md) dựa trên Sprint 18. Chưa thay đổi chức năng hoặc schema.

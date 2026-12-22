@@ -10,6 +10,16 @@ STOP = set(
 )
 WORD = re.compile(r"[^\W\d_]{2,}", re.UNICODE)
 LIMIT = 24000
+# Match only complete opening lines, never remove individual words in the body.
+NATIONAL_TITLE = re.compile(
+    r"\A[\s\ufeff]*cộng\s+h(?:[oò]a|oà)\s+xã\s+hội\s+chủ\s+nghĩa\s+việt\s+nam"
+    r"[ \t\r]*(?:\n|$|(?=độc\s+lập))",
+    re.IGNORECASE,
+)
+MOTTO = re.compile(
+    r"\A[\s\ufeff]*độc\s+lập[\s–—−-]+tự\s+do[\s–—−-]+hạnh\s+phúc[ \t.\r_-]*(?:\n|$)",
+    re.IGNORECASE,
+)
 
 
 def excerpt(text, start, end):
@@ -19,6 +29,7 @@ def excerpt(text, start, end):
 def phrases(text):
     """Prefer titles, repeated phrases and complete runs between stop words."""
     text = text[:LIMIT]
+    text = MOTTO.sub("", NATIONAL_TITLE.sub("", text))
     counts = Counter()
     candidates = {}
     for line in re.finditer(r"[^\n.!?:;,]+", text):

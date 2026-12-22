@@ -2,7 +2,7 @@
 
 ## Kế hoạch Sprint 19–28
 
-Mốc cơ sở là main 5fb492a. Toàn bộ yêu cầu từ R19 đến R28 đang ở trạng thái **đề xuất**. P0 là ưu tiên chính, P1 là hạng mục củng cố. Thứ tự phụ thuộc quyết định khi nào bắt đầu. Nếu hoãn một hạng mục, ghi rõ phạm vi bị loại khi nghiệm thu. Không suy ra thời hạn hoặc ngân sách từ số sprint.
+Mốc cơ sở là main 5fb492a. S19 đã có mã và kiểm thử trên nhánh feat/sprint-19. R20 đến R28 là đề xuất. P0 là ưu tiên chính, P1 là hạng mục củng cố. Thứ tự phụ thuộc quyết định khi nào bắt đầu. Nếu hoãn một hạng mục, ghi rõ phạm vi bị loại khi nghiệm thu. Không suy ra thời hạn hoặc ngân sách từ số sprint.
 
 [Thiết kế và chính sách](../ai-platform.md) · [Bằng chứng S18](../acceptance.md) · [Hồ sơ Word và Excel](https://drive.google.com/drive/folders/1fxUNxGEt0TsLxYgy55hIXexTA7wF3XdY)
 
