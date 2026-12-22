@@ -17,6 +17,12 @@ def main():
             DATABASE_URL="sqlite:///" + (Path(tmp) / "test.db").as_posix(),
             SECRET_KEY=secrets.token_hex(32),
             STORAGE_DIR=tmp,
+            LLM_ENABLED="true",
+            LLM_API_KEY="fake-key",
+            LLM_INPUT_USD_PER_MILLION="1",
+            LLM_OUTPUT_USD_PER_MILLION="2",
+            LLM_DAILY_CALLS="5",
+            LLM_DAILY_MICRO_USD="50000",
         )
         import uvicorn
         from fastapi.testclient import TestClient
@@ -26,8 +32,25 @@ def main():
         from app.core.security import hash_password
         from app.main import app
         from app.models import Document, Label, User
+        from app.services import analysis
         from tests.conftest import postgres_schema
         from tests.test_document_labels import upload
+
+        async def simulate(excerpt):
+            import json
+
+            assert excerpt == "Hợp đồng thuê căn hộ"
+            return json.dumps(
+                dict(
+                    document_type=dict(value="Hợp đồng", quote=excerpt),
+                    labels=None,
+                    amount=None,
+                    currency=None,
+                    expiry=None,
+                )
+            )
+
+        analysis.request_model = simulate
 
         if url := os.getenv("TEST_POSTGRES_URL"):
             pg = stack.enter_context(postgres_schema(url))

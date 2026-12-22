@@ -47,7 +47,9 @@ flowchart LR
 
 Chỉ gửi nội dung tới nhà cung cấp khi người dùng đã biết phạm vi, đích gửi và chi phí. Đồng ý xử lý bên ngoài và đồng ý huấn luyện là hai quyết định độc lập. Bản dùng cục bộ vẫn phải hoạt động khi cả hai đều tắt.
 
-###Hợp đồng dữ liệu đề xuất cho S20
+### Hợp đồng dữ liệu S20
+
+Xem [phạm vi đã triển khai và cách kiểm thử](analysis.md). Chưa bật dịch vụ bên ngoài.
 
 Analysis gắn với document_id, text_revision, model_version và prompt_version. Mỗi trường có value, source_id, vị trí và trích đoạn. Thiếu dữ kiện trả null. Số tiền có đơn vị, ngày có định dạng thống nhất. Pydantic kiểm tra kiểu, dịch vụ đối chiếu nguồn. Người dùng duyệt trước khi lưu.
 

@@ -464,3 +464,60 @@ test("TC19.1 Vòng tiến độ độc lập với duyệt huấn luyện", asyn
     await expect(ring).toContainText(label);
   }
 });
+
+test("TC20 Xem trước, từ chối, xác nhận và chỉ lưu trường đã chọn", async ({
+  page,
+}) => {
+  await login(page, "user");
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Tải tài liệu");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "tc20.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "🏠 Hồ sơ riêng\nHợp đồng thuê căn hộ\nThông tin cá nhân",
+    ),
+  });
+  await click("Tải lên");
+  await click("Phân tích");
+  let sent = 0;
+  page.on("request", (req) => {
+    if (req.method() === "POST" && req.url().endsWith("/analysis")) sent++;
+  });
+  const preview = async () => {
+    const area = page.getByLabel("Bôi đen đoạn cần phân tích");
+    await area.focus();
+    await area.evaluate((el) =>
+      el.setSelectionRange(
+        el.value.indexOf("Hợp đồng"),
+        el.value.lastIndexOf("\n"),
+      ),
+    );
+    await click("Xem trước chi phí");
+    await expect(page.locator(".analysis-excerpt")).toHaveText(
+      "Hợp đồng thuê căn hộ",
+    );
+    await expect(page.getByText(/OpenAI ·/)).toBeVisible();
+    await expect(page.getByText(/USD/)).toBeVisible();
+  };
+  await preview();
+  await click("Hủy");
+  expect(sent).toBe(0);
+  await preview();
+  await click("Đồng ý gửi đoạn này");
+  const save = page.getByRole("button", { name: "Lưu trường đã chọn" });
+  await expect(save).toBeDisabled();
+  expect(sent).toBe(1);
+  await page.getByRole("checkbox", { name: "Loại văn bản" }).check();
+  await save.click();
+  await expect(page.getByText("Bản phân tích đã lưu")).toBeVisible();
+  await page.reload();
+  await click("Phân tích");
+  await expect(page.getByText("Bản phân tích đã lưu")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Phân tích tài liệu" }),
+  ).not.toContainText("Ngày hết hạn");
+  await click("Gán nhãn cục bộ");
+  await expect(page.getByRole("button", { name: "Khám phá" })).toBeVisible();
+});

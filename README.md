@@ -5,13 +5,15 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 19 · Alembic 0017 · Chưa phát hành v1.0.0**
+**Sprint 20 · Alembic 0018 · Chưa phát hành v1.0.0**
 
 [Biên bản nghiệm thu và cách chạy lại](docs/acceptance.md) gồm HTTPS cục bộ, tải, phục hồi PostgreSQL và mẫu thử người dùng. Cần nghiệm thu trên máy đích và với người dùng thật trước khi phát hành.
 
 **[Đọc PDF và khôi phục tài liệu](docs/lifecycle.md)** · Mở tài liệu để đọc PDF hoặc tải tệp gốc. Trong **Tài liệu → Thùng rác**, chọn khôi phục hoặc kiểm tra các tham chiếu trước khi xóa hẳn.
 
 **Thử [Thư viện](docs/library.md)** · Trong Tài liệu, tìm “hop dong” để xem đoạn trích có dấu, lọc nhiều nhãn rồi dùng nút bút chì để đổi tên, xếp thư mục và đánh dấu yêu thích.
+
+**[Phân tích tài liệu](docs/analysis.md)** · Bôi đen đoạn cần gửi, kiểm tra chi phí và trích dẫn trước khi lưu. Mặc định tắt tích hợp bên ngoài.
 
 **Thử [Khám phá](docs/discovery.md)** · Tải hợp đồng có chữ, mở **Gán nhãn → Khám phá**, đọc đoạn nguồn và chọn nhãn. Bạn có thể sửa cụm từ rồi lưu vào bộ cá nhân mới hoặc đã có. Trên Tổng quan, vòng tiến độ đếm tài liệu đã gán nhãn theo bộ đang chọn.
 
@@ -24,7 +26,7 @@ DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài li�
 
 ## Chạy lần đầu với Docker
 
-Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0017) trước khi khởi động.
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0018) trước khi khởi động.
 
 Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
@@ -177,9 +179,9 @@ Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
 - [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
 
-## Nâng cấp lên schema 0017
+## Nâng cấp lên schema 0018
 
-0017 bổ sung [hàng đợi và OCR](docs/jobs.md). Cần dựng lại image backend. 0016 thêm thùng rác. Không hạ phiên bản khi còn tệp trong thùng rác. Không chạy API cũ trên dữ liệu mới vì có thể hiển thị lại tài liệu đã ẩn.
+0018 bổ sung ngân sách và bản phân tích được người dùng xác nhận. Không hạ schema khi hai bảng mới có dữ liệu. 0017 bổ sung [hàng đợi và OCR](docs/jobs.md). Cần dựng lại image backend. 0016 thêm thùng rác. Không hạ phiên bản khi còn tệp trong thùng rác. Không chạy API cũ trên dữ liệu mới vì có thể hiển thị lại tài liệu đã ẩn.
 
 Sao lưu và thử trên bản sao trước. 0015 thêm thư mục và yêu thích. Không hạ xuống 0014 khi đã có dữ liệu thư viện. Xem [hướng dẫn](docs/library.md).
 
@@ -205,7 +207,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0017 (head). Các phiên trước 0011 cần đăng nhập lại.
+Kết quả mong đợi là 0018 (head). Các phiên trước 0011 cần đăng nhập lại.
 
 ## Tra cứu kỹ thuật
 

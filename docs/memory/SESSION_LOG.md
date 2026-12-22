@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 20 • Cloud • feat/sprint-20
+
+Cơ sở main 3255999. R20.1–3 thêm analysis trong models, services, API và React, Alembic 0018, cấu hình và kiểm tra phát hành. Chạy Ruff, Prettier, npm ci, npm run build, Playwright TC20, python -m unittest discover -s scripts (27 đạt), pytest trên PostgreSQL với tests/test_analysis.py (15 đạt) và tests/verify_postgres.py (4 đạt). Kiểm tra CI của PR cho toàn bộ hồi quy. Không dùng khóa thật, tài liệu riêng hoặc dịch vụ tính phí. Chưa kiểm chứng nhà cung cấp thực hay nghiệm thu máy đích. Sau khi gộp, tiếp tục S21.
+
 ## Sprint 19 • Cloud • feat/sprint-19
 
 Cơ sở main 583acc3 sau PR #13. R19.1 thêm labeled vào annotations/stats và sửa vòng tiến độ trong workspace.jsx. R19.2 cập nhật discovery.py và discovery.jsx để giữ tên, kiểm tra nguồn và đích, ghi trong một giao dịch. R19.3 nhận diện quốc hiệu, tiêu ngữ ở đầu văn bản trong services/discovery.py. Không đổi schema.

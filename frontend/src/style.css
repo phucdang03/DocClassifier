@@ -1272,3 +1272,13 @@ dialog:has(.batch) {
   width: 100%;
   resize: vertical;
 }
+
+.analysis-excerpt {
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 18rem;
+  padding: 14px;
+  background: white;
+  border-radius: 8px;
+  line-height: 1.6;
+}

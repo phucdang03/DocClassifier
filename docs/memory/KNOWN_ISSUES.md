@@ -1,5 +1,7 @@
 # Điểm cần theo dõi
 
+- S20 chỉ kiểm thử bằng nhà cung cấp giả lập. Chi phí là dự trù theo cấu hình. Trích dẫn khớp không bảo đảm diễn giải đúng. Cần đối chiếu thủ công.
+
 - S19 chỉ giữ bản nháp trong hộp lưu hiện tại. Tải lại trang hoặc đổi bộ trên thanh điều hướng sẽ bỏ bản nháp. Chỉ nhận diện dòng đầu chuẩn, chưa bao phủ lỗi OCR hay tiêu ngữ lặp giữa các trang.
 
 - R18.1 chưa có tên miền staging. R18.3 chưa có thử nghiệm người dùng và tệp có phép. Đối chứng vi94 chỉ dùng tên nhãn có 25/40 câu không gợi ý. Xem [báo cáo](../acceptance.md).

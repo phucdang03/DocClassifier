@@ -74,7 +74,7 @@ def test_upgrade_rollback_and_claim(storage_dir):
         before = [sql(query) for query in checks]
         alembic("upgrade", "head")
         alembic("check")
-        assert sql("SELECT version_num FROM alembic_version") == [("0017",)]
+        assert sql("SELECT version_num FROM alembic_version") == [("0018",)]
         sql("UPDATE documents SET extraction_attempts=1")
         alembic("downgrade", "0016", fail="Job history or pending work exists")
         sql("UPDATE documents SET extraction_attempts=NULL")
