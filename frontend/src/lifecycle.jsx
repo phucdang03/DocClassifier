@@ -12,10 +12,10 @@ import {
   useData,
 } from "./ui";
 
-function PdfReader({ url, close }) {
+export function PdfReader({ url, close, initialPage = 1 }) {
   const canvas = useRef(null);
   const [pdf, open] = useState(null),
-    [page, go] = useState(1),
+    [page, go] = useState(initialPage),
     [error, fail] = useState(""),
     [ready, show] = useState(false);
   useEffect(() => {

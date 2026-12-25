@@ -152,7 +152,7 @@ class Vector(UserDefinedType):
         return "public.vector"
 
 
-def search(db, owner, query, mode, encode):
+def search(db, owner, query, mode, encode, *, document_id=None):
     pg = db.get_bind().dialect.name == "postgresql"
     vector = encode(["query: " + query])[0]
     score = Chunk.embedding
@@ -180,6 +180,7 @@ def search(db, owner, query, mode, encode):
         .join(Chunk, Chunk.document_id == Document.id)
         .where(
             Document.owner_id == owner,
+            Document.id == document_id if document_id is not None else True,
             Chunk.owner_id == owner,
             *available(),
             *current(Chunk),

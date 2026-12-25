@@ -36,9 +36,12 @@ def main():
         from tests.conftest import postgres_schema
         from tests.test_document_labels import upload
 
-        async def simulate(excerpt):
+        async def simulate(excerpt, prompt=None):
             import json
 
+            if prompt:
+                request = json.loads(excerpt)
+                return json.dumps({"sources": request["sources"][:1]})
             assert excerpt == "Hợp đồng thuê căn hộ"
             return json.dumps(
                 dict(

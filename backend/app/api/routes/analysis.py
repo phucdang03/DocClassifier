@@ -1,21 +1,17 @@
-import asyncio
 import hmac
 import secrets
 import time
-from datetime import UTC, datetime
 from hashlib import sha256
 
-import httpx2
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import Field
-from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
-from app.core.config import settings
-from app.models import AnalysisCall, DocumentContent, SavedAnalysis
+from app.models import DocumentContent, SavedAnalysis
 from app.services import analysis as ai
 from app.services.documents import get_accessible_document
+from app.services.provider import invoke
 
 router = APIRouter(prefix="/{document_id}/analysis", tags=["analysis"])
 
@@ -90,28 +86,6 @@ def preview(
     return dict(**details, token=ai.sign(user.id, "send", details))
 
 
-def reserve(db, token, cost):
-    # Serialize the global daily ceiling across API workers. Never hold locks over HTTP.
-    if db.get_bind().dialect.name == "postgresql":
-        db.execute(select(func.pg_advisory_xact_lock(2018001)))
-    today = datetime.now(UTC).date()
-    if db.get(AnalysisCall, token):
-        raise HTTPException(409, "Yêu cầu đã được sử dụng. Hãy xem trước lại.")
-    count, used = db.execute(
-        select(func.count(), func.sum(AnalysisCall.micro_usd)).where(AnalysisCall.day == today)
-    ).one()
-    if count >= settings.llm_daily_calls or (used or 0) + cost > settings.llm_daily_micro_usd:
-        raise HTTPException(429, "Đã đạt giới hạn lượt hoặc ngân sách. Hãy dùng Khám phá.")
-    call = AnalysisCall(token=token, day=today, micro_usd=cost, outcome="reserved")
-    db.add(call)
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(409, "Yêu cầu đã được sử dụng.")
-    return call
-
-
 @router.post("")
 def analyze(document_id: int, data: Consent, db: DbSession, user: CurrentUser, response: Response):
     if not data.consent:
@@ -121,26 +95,14 @@ def analyze(document_id: int, data: Consent, db: DbSession, user: CurrentUser, r
         data.token, ai.sign(user.id, "send", details)
     ):
         raise HTTPException(409, "Nội dung hoặc báo giá đã đổi. Hãy xem trước lại.")
-    call = reserve(db, data.token, details["micro_usd"])
-    excerpt = details.pop("excerpt")
-    try:
-        raw = asyncio.run(ai.request_model(excerpt))
-        fields = ai.verify(raw, excerpt, data.start, document_id)
-        call.outcome = "ok"
-    except (TimeoutError, httpx2.TimeoutException):
-        call.outcome = "timeout"
-    except httpx2.HTTPStatusError as exc:
-        call.outcome = "rate_limit" if exc.response.status_code == 429 else "provider"
-    except (httpx2.HTTPError, OSError):
-        call.outcome = "connection"
-    except (ValueError, KeyError, IndexError, TypeError, RecursionError):
-        call.outcome = "invalid"
-    db.commit()
-    if call.outcome != "ok":
-        code = {"timeout": 504, "rate_limit": 429}.get(call.outcome, 502)
-        raise HTTPException(
-            code, "Không thể xác minh kết quả AI. Hãy dùng Khám phá hoặc gán thủ công."
-        )
+    excerpt = details["excerpt"]
+    fields = invoke(
+        db,
+        data.token,
+        details["micro_usd"],
+        lambda: ai.request_model(excerpt),
+        lambda raw: ai.verify(raw, excerpt, data.start, document_id),
+    )
     _, revision = source(db, user, document_id)
     if revision != details["text_revision"]:
         raise HTTPException(409, "Tài liệu đã thay đổi. Hãy xem trước lại.")

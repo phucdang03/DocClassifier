@@ -1,3 +1,4 @@
+import { Answers } from "./answers";
 import { SemanticSearch } from "./semantic";
 import { Batch } from "./jobs";
 import { Trash } from "./lifecycle";
@@ -269,6 +270,7 @@ export function Documents() {
   return location.hash === "#docs/trash" ? <Trash /> : <Library />;
 }
 function Library() {
+  const [asking, setAsking] = useState(false);
   const [semantic, toggleSemantic] = useState(false);
   const [term, setTerm] = useState(""),
     [q, search] = useState(""),
@@ -330,6 +332,9 @@ function Library() {
     <>
       <Title title="Tài liệu">
         <div className="actions">
+          <button aria-expanded={asking} onClick={() => setAsking(!asking)}>
+            {asking ? "Đóng hỏi đáp" : "Hỏi đáp"}
+          </button>
           <button
             aria-expanded={semantic}
             onClick={() => toggleSemantic(!semantic)}
@@ -342,6 +347,11 @@ function Library() {
           <UploadButton />
         </div>
       </Title>
+      {asking && (
+        <div className="card">
+          <Answers />
+        </div>
+      )}
       {semantic && <SemanticSearch />}
       <section className="card">
         <div className="row">

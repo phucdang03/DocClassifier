@@ -1,5 +1,7 @@
 # Điểm cần theo dõi
 
+- S22 tìm nội dung tối đa 40 tệp ứng viên và trả 4 trích dẫn. Nhận diện hợp đồng khi thiếu loại đã xác nhận có thể sai. Chưa kiểm chứng với nhà cung cấp thật.
+
 - S21 dùng tập tổng hợp nhỏ. E5 cần khoảng 1,3 GiB RAM trong phép đo, quét chính xác và chưa có chỉ mục gần đúng. Chưa đánh giá trên kho lớn. PDF cũ và bản sửa OCR có thể thiếu số trang.
 
 - S20 chỉ kiểm thử bằng nhà cung cấp giả lập. Chi phí là dự trù theo cấu hình. Trích dẫn khớp không bảo đảm diễn giải đúng. Cần đối chiếu thủ công.

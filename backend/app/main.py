@@ -14,6 +14,7 @@ from app import models  # noqa: F401  (đăng ký model vào metadata)
 from app.api.deps import DbSession
 from app.api.routes import (
     annotations,
+    answers,
     auth,
     datasets,
     deployment,
@@ -120,6 +121,7 @@ app.add_middleware(
 )
 
 app.include_router(annotations.router, prefix="/api")
+app.include_router(answers.router, prefix="/api")
 app.include_router(datasets.router, prefix="/api")
 app.include_router(deployment.router, prefix="/api")
 app.include_router(predictions.router, prefix="/api")

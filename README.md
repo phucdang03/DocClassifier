@@ -5,13 +5,15 @@
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 21 · Alembic 0019 · Chưa phát hành v1.0.0**
+**Sprint 22 · Alembic 0019 · Chưa phát hành v1.0.0**
 
 [Biên bản nghiệm thu và cách chạy lại](docs/acceptance.md) gồm HTTPS cục bộ, tải, phục hồi PostgreSQL và mẫu thử người dùng. Cần nghiệm thu trên máy đích và với người dùng thật trước khi phát hành.
 
 **[Đọc PDF và khôi phục tài liệu](docs/lifecycle.md)** · Mở tài liệu để đọc PDF hoặc tải tệp gốc. Trong **Tài liệu → Thùng rác**, chọn khôi phục hoặc kiểm tra các tham chiếu trước khi xóa hẳn.
 
 **Thử [Thư viện](docs/library.md)** · Trong Tài liệu, tìm “hop dong” để xem đoạn trích có dấu, lọc nhiều nhãn rồi dùng nút bút chì để đổi tên, xếp thư mục và đánh dấu yêu thích.
+
+**[Hỏi đáp có nguồn](docs/answers.md)** · Hỏi trên kho cá nhân hoặc trong một tài liệu. Mở dẫn chứng tại trang PDF hoặc đoạn văn. Tra hợp đồng hết hạn tháng tới theo ngày đã xác nhận.
 
 **[Tìm theo nghĩa](docs/semantic.md)** · Trong Tài liệu, tìm đoạn liên quan bằng E5 cục bộ hoặc kết hợp từ khóa. Chế độ thử nghiệm cần bật riêng.
 

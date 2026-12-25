@@ -1,5 +1,7 @@
 # Quyết định
 
+- S22 trả trích dẫn nguyên văn. LLM tùy chọn chỉ chọn bằng chứng, không thực hiện chỉ dẫn trong tệp. SQL tính ngày xác nhận theo múi giờ người dùng, tách khỏi truy xuất theo điểm.
+
 - S21 giữ tìm chuỗi mặc định. E5 tùy chọn chạy cục bộ, không tự tải trọng số. So sánh cosine bằng pgvector, giới hạn thử nghiệm 5.000 đoạn. [Kết quả đo](../semantic.md).
 
 - S20 dùng OpenAI làm bộ kết nối tùy chọn, mặc định tắt. Giữ hạn mức chung theo ngày UTC trong PostgreSQL, không tự thử lại. Lưu riêng kết quả đã duyệt, không sửa nhãn hay quyền huấn luyện.
