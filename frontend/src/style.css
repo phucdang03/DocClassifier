@@ -1282,3 +1282,17 @@ dialog:has(.batch) {
   border-radius: 8px;
   line-height: 1.6;
 }
+
+.semantic-query {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.semantic-query input {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.semantic-query select {
+  width: auto;
+  max-width: 100%;
+}

@@ -93,7 +93,7 @@ def main():
     print("PASS production settings, volumes and ports")
     if "--running" in sys.argv:
         require(
-            "0018 (head)" in compose("exec", "-T", "backend", "alembic", "current"),
+            "0019 (head)" in compose("exec", "-T", "backend", "alembic", "current"),
             "Check schema version",
         )
         for svc in ("backend", "frontend"):

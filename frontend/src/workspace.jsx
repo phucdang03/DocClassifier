@@ -1,3 +1,4 @@
+import { SemanticSearch } from "./semantic";
 import { Batch } from "./jobs";
 import { Trash } from "./lifecycle";
 import { useState } from "react";
@@ -268,6 +269,7 @@ export function Documents() {
   return location.hash === "#docs/trash" ? <Trash /> : <Library />;
 }
 function Library() {
+  const [semantic, toggleSemantic] = useState(false);
   const [term, setTerm] = useState(""),
     [q, search] = useState(""),
     [status, filter] = useState(location.hash.split("/")[1] || ""),
@@ -328,12 +330,19 @@ function Library() {
     <>
       <Title title="Tài liệu">
         <div className="actions">
+          <button
+            aria-expanded={semantic}
+            onClick={() => toggleSemantic(!semantic)}
+          >
+            {semantic ? "Đóng tìm theo nghĩa" : "Tìm theo nghĩa"}
+          </button>
           <a href="#docs/trash" className="link">
             <Trash2 /> Thùng rác
           </a>
           <UploadButton />
         </div>
       </Title>
+      {semantic && <SemanticSearch />}
       <section className="card">
         <div className="row">
           <form

@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 21
+
+Thêm [tìm kiếm ngữ nghĩa cục bộ](docs/semantic.md) với E5 và pgvector, lập chỉ mục theo lô, tìm kết hợp và báo cáo so sánh. Nâng Alembic đến 0019. Mặc định giữ tìm kiếm từ khóa.
+
 ## Sprint 20
 
 Thêm [phân tích có xác nhận](docs/analysis.md), kiểm tra bằng chứng và giới hạn theo ngày. Mặc định tắt. Nâng backend và Alembic đến 0018.

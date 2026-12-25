@@ -1,0 +1,16 @@
+# Opt-in local E5 for the development stack.
+services:
+  backend:
+    build:
+      context: ./backend
+      target: semantic
+    environment:
+      E5_DIR: /models/e5
+      OMP_NUM_THREADS: "1"
+    volumes:
+      - type: bind
+        source: ${DC_E5_DIR:?Set DC_E5_DIR to the local model directory}
+        target: /models/e5
+        read_only: true
+        bind:
+          create_host_path: false

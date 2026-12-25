@@ -1,5 +1,6 @@
 from app.models.analysis import AnalysisCall, SavedAnalysis
 from app.models.annotation import AnnotationEvent, DocumentAnnotation, TrainingContribution
+from app.models.chunk import Chunk
 
 # Import mọi model ở đây để Base.metadata (và Alembic) nhìn thấy chúng.
 from app.models.dataset import Dataset, DatasetItem, DatasetItemLabel, DatasetVersion
@@ -14,6 +15,7 @@ from app.models.prediction import Prediction
 from app.models.user import User  # noqa: F401
 
 __all__ = [
+    "Chunk",
     "AnalysisCall",
     "SavedAnalysis",
     "DocumentAnnotation",

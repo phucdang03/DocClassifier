@@ -37,29 +37,9 @@ CASES = [
 
 
 def e5(folder):
-    import numpy as np
-    import onnxruntime as ort
-    from tokenizers import Tokenizer
+    from app.services.e5 import load
 
-    tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-    tokenizer.enable_padding(pad_id=1, pad_token="<pad>")
-    tokenizer.enable_truncation(max_length=512)
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 1
-    session = ort.InferenceSession(
-        str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]
-    )
-
-    def embed(batch):
-        enc = tokenizer.encode_batch(batch)
-        ids = np.array([x.ids for x in enc])
-        mask = np.array([x.attention_mask for x in enc])
-        output = session.run(
-            None, dict(input_ids=ids, attention_mask=mask, token_type_ids=np.zeros_like(ids))
-        )[0]
-        vec = (output * mask[:, :, None]).sum(axis=1) / mask.sum(axis=1, keepdims=True)
-        return vec / np.linalg.norm(vec, axis=1, keepdims=True)
-
+    embed = load(folder)
     index = embed([f"query: {name} {name} {desc}" for name, desc in LABELS])
 
     def search(text):

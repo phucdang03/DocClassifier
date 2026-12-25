@@ -23,10 +23,13 @@ from app.api.routes import (
     label_sets,
     labels,
     predictions,
+    semantic,
     training,
 )
 from app.core.config import settings
 from app.core.database import get_session_factory
+from app.services import e5
+from app.services import semantic as indexing
 from app.services.documents import recover_expired, run_extraction
 from app.services.jobs import run_training
 
@@ -71,6 +74,21 @@ async def lifespan(app: FastAPI):
                 pass
 
     tasks = [asyncio.create_task(monitor())]
+    app.state.encoder = None
+    if settings.e5_dir:
+        try:
+            with factory() as db:
+                if db.get_bind().dialect.name == "postgresql" and not indexing.distance_available(
+                    db
+                ):
+                    raise RuntimeError("pgvector unavailable")
+            app.state.encoder = await asyncio.to_thread(e5.load, settings.e5_dir)
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Không thể bật E5. Kiểm tra pgvector và mô hình cục bộ."
+            )
+        if app.state.encoder and not settings.inline_extraction:
+            tasks.append(asyncio.create_task(worker(lambda f: indexing.step(f, app.state.encoder))))
     if not settings.inline_extraction:
         tasks.extend(asyncio.create_task(worker(step)) for step in (run_extraction, run_training))
     try:
@@ -110,6 +128,7 @@ app.include_router(training.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(label_sets.router, prefix="/api")
 app.include_router(labels.router, prefix="/api")
+app.include_router(semantic.router, prefix="/api")
 app.include_router(documents.router, prefix="/api")
 app.include_router(document_labels.router, prefix="/api")
 

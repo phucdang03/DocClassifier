@@ -1,5 +1,7 @@
 # Quyết định
 
+- S21 giữ tìm chuỗi mặc định. E5 tùy chọn chạy cục bộ, không tự tải trọng số. So sánh cosine bằng pgvector, giới hạn thử nghiệm 5.000 đoạn. [Kết quả đo](../semantic.md).
+
 - S20 dùng OpenAI làm bộ kết nối tùy chọn, mặc định tắt. Giữ hạn mức chung theo ngày UTC trong PostgreSQL, không tự thử lại. Lưu riêng kết quả đã duyệt, không sửa nhãn hay quyền huấn luyện.
 
 - Hồ sơ 3.0 giữ TF-IDF và gán thủ công. Thử tích hợp bên ngoài sau khi có đồng ý theo phạm vi. Tách truy xuất, lập kế hoạch chỉ đọc và thực thi có xác nhận. Kiến trúc đích được mô tả trong [thiết kế](../ai-platform.md). Chưa phê duyệt nhà cung cấp hoặc chi phí AWS.

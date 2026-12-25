@@ -7,7 +7,7 @@ docker compose up -d --build backend
 docker compose exec backend alembic current
 ```
 
-Kiểm tra kết quả là 0018. Mở http://localhost:8000/docs và dùng Authorize. Admin tạo dataset, tạo phiên bản, đóng băng và xóa nháp. Admin chỉ xem và xuất bản chụp từ nguồn đã xác minh. Tài khoản user không có quyền truy cập module này.
+Kiểm tra kết quả là 0019. Mở http://localhost:8000/docs và dùng Authorize. Admin tạo dataset, tạo phiên bản, đóng băng và xóa nháp. Admin chỉ xem và xuất bản chụp từ nguồn đã xác minh. Tài khoản user không có quyền truy cập module này.
 
 ## Theo dõi nguồn và rút quyền
 

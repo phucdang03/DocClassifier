@@ -32,6 +32,11 @@ USER 10001:10001
 EXPOSE 8000
 CMD ["sh", "-ec", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --no-access-log"]
 
+FROM dependencies AS semantic
+COPY requirements-e5.txt ./
+RUN pip install --no-cache-dir -c requirements.txt -r requirements-e5.txt && pip check
+COPY . .
+
 FROM dependencies AS runtime
 COPY . .
 EXPOSE 8000

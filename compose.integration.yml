@@ -6,6 +6,8 @@ services:
       POSTGRES_DB: doc_test
       POSTGRES_USER: tester
       POSTGRES_PASSWORD: local-temporary-test
+    volumes:
+      - ./backend/tests/init_vector.sql:/docker-entrypoint-initdb.d/21-vector.sql:ro
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
