@@ -23,6 +23,7 @@ def validate(names):
         "backend/alembic/versions/0016_lifecycle.py",
         "backend/alembic/versions/0017_jobs.py",
         "backend/alembic/versions/0018_analysis.py",
+        "backend/alembic/versions/0019_chunks.py",
         "frontend/package-lock.json",
     }
     if missing := required.difference(names):
@@ -74,7 +75,7 @@ def package(destination):
         target="1.0.0",
         status="candidate",
         commit=sha,
-        schema="0018",
+        schema="0019",
         archive=archive.name,
         sha256=checksum,
     )

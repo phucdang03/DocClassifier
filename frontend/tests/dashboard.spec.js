@@ -521,3 +521,46 @@ test("TC20 Xem trước, từ chối, xác nhận và chỉ lưu trường đã 
   await click("Gán nhãn cục bộ");
   await expect(page.getByRole("button", { name: "Khám phá" })).toBeVisible();
 });
+
+test("TC21 Tìm theo nghĩa, kết hợp từ khóa và mở tài liệu", async ({
+  page,
+}) => {
+  await login(page, "user");
+  const doc = await page.locator(".filename").first().getAttribute("href");
+  const id = Number(doc.split("/").pop());
+  await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
+  await page.route("**/api/semantic?*", (route) =>
+    route.fulfill({ json: { enabled: true, total: 1, ready: 1 } }),
+  );
+  await page.route("**/api/semantic", (route) => {
+    const { query, mode } = route.request().postDataJSON();
+    expect(query).toBe("chỗ ở");
+    return route.fulfill({
+      json:
+        mode === "e5"
+          ? []
+          : [
+              {
+                document_id: id,
+                filename: "Nhà thuê.pdf",
+                excerpt: "Hợp đồng thuê căn hộ",
+                page: 2,
+                position: 1,
+                start: 30,
+                end: 49,
+              },
+            ],
+    });
+  });
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Tìm theo nghĩa");
+  await page.getByLabel("Câu tìm kiếm").fill("chỗ ở");
+  await click("Tìm đoạn liên quan");
+  await expect(page.getByText(/Chưa có đoạn đủ liên quan/)).toBeVisible();
+  await page.getByLabel("Phương pháp tìm").selectOption("hybrid");
+  await click("Tìm đoạn liên quan");
+  await expect(page.getByText(/Trang 2 · Đoạn 2/)).toBeVisible();
+  await page.getByRole("link", { name: "Nhà thuê.pdf" }).click();
+  await expect(page).toHaveURL(new RegExp("#doc/" + id + "$"));
+});

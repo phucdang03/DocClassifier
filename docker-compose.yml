@@ -1,7 +1,7 @@
 name: docclassify
 services:
   db:
-    image: pgvector/pgvector:pg16   # PostgreSQL + pgvector, sẵn cho giai đoạn RAG
+    image: pgvector/pgvector:pg16   # PostgreSQL + pgvector
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}

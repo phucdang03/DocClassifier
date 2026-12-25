@@ -158,7 +158,18 @@ def _extract_pdf(path: Path) -> tuple[str, str | None, dict]:
         meta["truncated"] = True
     if info and info.author:
         meta["author"] = _clean_title(info.author)
-    return "\n\n".join(parts), title, meta
+    # Page offsets refer to normalized Unicode text, not PDF bytes.
+    spans = []
+    offset = 0
+    pages = []
+    for number, part in enumerate(parts, 1):
+        page = normalize_text(part)
+        if page:
+            spans.append([offset, number])
+            pages.append(page)
+            offset += len(page) + 2
+    meta["page_starts"] = spans
+    return "\n\n".join(pages), title, meta
 
 
 def _extract_docx(path: Path) -> tuple[str, str | None, dict]:

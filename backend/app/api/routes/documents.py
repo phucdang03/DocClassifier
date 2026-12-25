@@ -303,6 +303,8 @@ def correct(document_id: int, data: Correction, db: DbSession, user: CurrentUser
     if not text:
         raise HTTPException(422, "Không được để trống văn bản")
     content.text = text
+    # Whole-text correction invalidates the PDF page boundaries.
+    content.meta.pop("page_starts", None)
     content.meta = {
         **content.meta,
         "text_revision": sha256(text.encode()).hexdigest(),

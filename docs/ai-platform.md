@@ -53,7 +53,9 @@ Xem [phạm vi đã triển khai và cách kiểm thử](analysis.md). Chưa b�
 
 Analysis gắn với document_id, text_revision, model_version và prompt_version. Mỗi trường có value, source_id, vị trí và trích đoạn. Thiếu dữ kiện trả null. Số tiền có đơn vị, ngày có định dạng thống nhất. Pydantic kiểm tra kiểu, dịch vụ đối chiếu nguồn. Người dùng duyệt trước khi lưu.
 
-###Chỉ mục đề xuất cho S21
+### Chỉ mục S21
+
+Xem [cách bật, giới hạn và kết quả đo](semantic.md).
 
 Chunk lưu document_id, owner_id, text_revision, thứ tự đoạn, trang nếu biết, offset và phiên bản embedding. Khóa duy nhất gồm tài liệu, phiên bản văn bản, số đoạn và phiên bản mô hình. Cô lập các không gian vector khác phiên bản. Khi sửa OCR, vô hiệu hóa bản cũ ngay và tạo tác vụ lập lại chỉ mục.
 

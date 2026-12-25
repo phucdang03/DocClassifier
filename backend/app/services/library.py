@@ -1,21 +1,10 @@
 """Vietnamese literal phrase matching with snippets bounded in the database."""
 
-import re
-import unicodedata
-
 from sqlalchemy import case, func, or_, select
 
 from app.models.document import Document, DocumentContent
 from app.models.document_label import DocumentLabel
-
-VOWELS = "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
-SOURCE = VOWELS + VOWELS.upper() + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-TARGET = "".join(unicodedata.normalize("NFD", c.lower().replace("đ", "d"))[0] for c in SOURCE)
-FOLD = str.maketrans(SOURCE, TARGET)
-
-
-def clean(value):
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", value))
+from app.services.folding import FOLD, SOURCE, TARGET, clean
 
 
 def search_clause(db, query):

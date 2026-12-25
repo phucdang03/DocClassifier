@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 21 • Cloud • feat/sprint-21
+
+Cơ sở main 7a98971. R21.1–3 bổ sung models/chunk, services/semantic, API, frontend, migration 0019, compose.semantic.yml và docs/semantic.md. Chạy Ruff, Prettier, npm ci, npm run build, python -m unittest discover -s scripts, tests/verify_postgres.py, tests/test_semantic.py và benchmark_search. TC21.1–2 đạt trên PostgreSQL có pgvector. TC21.3 đo riêng từng phương pháp với E5 ONNX thật. Đã thử Chromium tìm chỗ ở từ tài khoản mới và mở đúng hợp đồng trên DB tạm. Xem CI của PR để xác nhận hồi quy. Chưa nghiệm thu dữ liệu thật hay tải lớn. Tiếp tục S22 sau khi gộp.
+
 ## Sprint 20 • Cloud • feat/sprint-20
 
 Cơ sở main 3255999. R20.1–3 thêm analysis trong models, services, API và React, Alembic 0018, cấu hình và kiểm tra phát hành. Chạy Ruff, Prettier, npm ci, npm run build, Playwright TC20, python -m unittest discover -s scripts (27 đạt), pytest trên PostgreSQL với tests/test_analysis.py (15 đạt) và tests/verify_postgres.py (4 đạt). Kiểm tra CI của PR cho toàn bộ hồi quy. Không dùng khóa thật, tài liệu riêng hoặc dịch vụ tính phí. Chưa kiểm chứng nhà cung cấp thực hay nghiệm thu máy đích. Sau khi gộp, tiếp tục S21.

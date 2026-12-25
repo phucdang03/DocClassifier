@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str
+    e5_dir: Path | None = None
     llm_enabled: bool = False
     llm_api_key: str = Field(default="", repr=False)
     llm_input_usd_per_million: float = Field(default=0, ge=0, le=1000)

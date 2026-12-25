@@ -1,0 +1,30 @@
+{
+ "passages":[
+  ["Nhà ở","Hợp đồng thuê căn hộ, giá nhà và tiền đặt cọc"],
+  ["Nhân sự","Tuyển dụng nhân viên, hợp đồng lao động, thử việc"],
+  ["Tài chính","Báo cáo tài chính về doanh thu, chi phí, lợi nhuận"],
+  ["Y tế","Đơn thuốc, khám bệnh và điều trị tại bệnh viện"],
+  ["Giáo dục","Lịch thi, kết quả học tập và sinh viên đại học"],
+  ["Giao hàng","Vận chuyển bưu kiện, địa chỉ nhận đơn hàng"],
+  ["Du lịch","Đặt phòng khách sạn, hành trình và vé máy bay"],
+  ["Công nghệ","Phát triển phần mềm, lập trình và bảo trì máy chủ"]
+ ],
+ "dev":[
+  [0,"Điều khoản đặt cọc căn hộ"],[1,"Tìm người vào làm cho công ty"],[2,"Dòng tiền bán hàng và lãi"],[3,"Bệnh viện kê thuốc gì"],[4,"Tra cứu điểm thi học kỳ"],[5,"Gói đồ gửi bưu điện"],[6,"Nơi nghỉ cho kỳ du lịch"],[7,"Lịch cập nhật hệ thống máy tính"],
+  [null,"Công thức bánh chuối"],[null,"Cách chăm hoa lan"],[null,"Dự báo thời tiết"],[null,"Bảng xếp hạng bóng đá"]
+ ],
+ "test":[
+  [0,"Tôi muốn xem giấy tờ thuê chỗ ở"],[0,"Khi trả phòng trọ có được lấy lại khoản thế chân không"],
+  [1,"Điều kiện để ứng viên trở thành nhân viên chính thức"],[1,"Thỏa thuận giữa người làm công và bên sử dụng lao động"],
+  [2,"Lãi ròng của doanh nghiệp năm vừa rồi"],[2,"Bao cao doanh thu va chi phi"],
+  [3,"Hồ sơ bác sĩ dặn uống viên nào mỗi sáng"],[3,"Kế hoạch điều trị sau khi khám"],
+  [4,"Ngày nào trường tổ chức kiểm tra cuối kỳ"],[4,"Bảng điểm của sinh viên"],
+  [5,"Người đưa thư sẽ mang gói đồ tới đâu"],[5,"Vận đơn theo dõi kiện hàng"],
+  [6,"Xác nhận chỗ ngủ cho chuyến đi chơi"],[6,"Thông tin đặt vé cho chuyến bay về"],
+  [7,"Nhóm kỹ sư cần sửa lỗi mã nguồn"],[7,"Ke hoach bao tri may chu"],
+  [null,"Làm thế nào để muối dưa cải"],[null,"Quy luật chuyển động của các hành tinh"],
+  [null,"Hướng dẫn lên dây đàn guitar"],[null,"Tỉ số trận bán kết tối qua"],
+  [null,"Cách ươm hạt giống cà chua"],[null,"Bài thơ về mùa thu ở Hà Nội"],
+  [null,"Dấu hiệu bão sắp đổ bộ"],[null,"Phối màu trong tranh sơn dầu"]
+ ]
+}
