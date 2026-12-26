@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: DocClassifier isolated synthetic lab. No public ingress.
+Parameters:
+  MonthlyUSD:
+    Type: Number
+    MinValue: 1
+  AlertEmail:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '[^@ ]+@[^@ ]+'
+  Vpc:
+    Type: AWS::EC2::VPC::Id
+  PrivateSubnet:
+    Type: AWS::EC2::Subnet::Id
+  LabImage:
+    Type: AWS::EC2::Image::Id
+    Description: Approved encrypted x86_64 AMI with Docker Compose, SSM and verified source at /opt/DocClassifier
+  Launch:
+    Type: String
+    Default: "no"
+    AllowedValues: ["no","yes"]
+Conditions:
+  Approved: !Equals [!Ref Launch, "yes"]
+Resources:
+  Budget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: !Ref MonthlyUSD, Unit: USD}
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE}
+          Subscribers:
+            - {SubscriptionType: EMAIL, Address: !Ref AlertEmail}
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE}
+          Subscribers:
+            - {SubscriptionType: EMAIL, Address: !Ref AlertEmail}
+  Originals:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+  SecureOnly:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Originals
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt Originals.Arn, !Sub "${Originals.Arn}/*"]
+            Condition:
+              Bool: {"aws:SecureTransport": "false"}
+  Role:
+    Type: AWS::IAM::Role
+    Condition: Approved
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: LabOnly
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub "${Originals.Arn}/uploads/*"
+              - Effect: Allow
+                Action: [ssm:UpdateInstanceInformation, ssmmessages:CreateControlChannel, ssmmessages:CreateDataChannel, ssmmessages:OpenControlChannel, ssmmessages:OpenDataChannel]
+                Resource: "*"
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Condition: Approved
+    Properties:
+      Roles: [!Ref Role]
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Condition: Approved
+    Properties:
+      GroupDescription: No ingress. SSM access only.
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+  Host:
+    Type: AWS::EC2::Instance
+    Condition: Approved
+    DependsOn: [Budget, SecureOnly]
+    Properties:
+      ImageId: !Ref LabImage
+      InstanceType: t3.medium
+      IamInstanceProfile: !Ref Profile
+      MetadataOptions:
+        HttpTokens: required
+        HttpPutResponseHopLimit: 2
+      NetworkInterfaces:
+        - DeviceIndex: "0"
+          AssociatePublicIpAddress: false
+          SubnetId: !Ref PrivateSubnet
+          GroupSet: [!Ref Firewall]
+      Tags: [{Key: Name, Value: DocClassifier-S25}]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          umask 077
+          cd /opt/DocClassifier
+          systemctl enable --now docker
+          python3 scripts/init_production.py
+          printf 'DC_BUCKET=%s\nDC_REGION=%s\n' '${Originals}' '${AWS::Region}' > .env.lab
+          bash scripts/lab25.sh start
+Outputs:
+  Bucket:
+    Value: !Ref Originals
+  Instance:
+    Condition: Approved
+    Value: !Ref Host

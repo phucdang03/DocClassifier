@@ -17,10 +17,10 @@ RUN --mount=type=bind,from=wheelhouse,target=/wheels \
 FROM dependencies AS tests
 RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 ENV REQUIRE_VIE_OCR=1
-COPY requirements-dev.txt .
+COPY requirements-dev.txt requirements-aws.txt ./
 RUN --mount=type=bind,from=wheelhouse,target=/wheels \
     if [ -n "$(ls -A /wheels)" ]; then export PIP_NO_INDEX=1; fi; \
-    pip install --no-cache-dir --disable-pip-version-check --timeout 90 --find-links=/wheels -r requirements-dev.txt && pip check
+    pip install --no-cache-dir --disable-pip-version-check --timeout 90 --find-links=/wheels -r requirements-dev.txt -r requirements-aws.txt "moto[s3]==5.2.7" && pip check
 COPY . .
 
 FROM dependencies AS production
@@ -31,6 +31,12 @@ RUN mkdir -p /app/storage && chown 10001:10001 /app/storage
 USER 10001:10001
 EXPOSE 8000
 CMD ["sh", "-ec", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --no-access-log"]
+
+FROM production AS aws
+USER root
+COPY requirements-aws.txt ./
+RUN pip install --no-cache-dir -c requirements.txt -r requirements-aws.txt && pip check
+USER 10001:10001
 
 FROM dependencies AS semantic
 COPY requirements-e5.txt ./

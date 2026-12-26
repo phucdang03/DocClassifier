@@ -109,6 +109,8 @@ def snapshot(db, sid, rows, cleanup):
 
 
 def initialize(bind, path):
+    if settings.original_store != "disk":
+        raise RuntimeError("Import on a disk copy before migration")
     rows = read_fixture(path)
     # Contain service-level commits within a single outer transaction.
     with ExitStack() as cleanup:

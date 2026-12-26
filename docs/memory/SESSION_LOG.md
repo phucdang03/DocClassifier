@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 25 · feat/sprint-25 từ 1beb16c
+
+R25.1–3 thêm aws-lab.yml, compose.aws.yml, scripts/lab25.sh, services/originals.py, copy_originals và verify_originals. Đã chạy cfn-lint, docker compose config, Ruff và 27 unittest scripts đạt. Pytest SQLite với Moto đạt 250 ca sau khi sửa chỗ gọi role_client, để OCR tiếng Việt cho CI. Kiểm tra CI trên PR trước khi hợp nhất. Chưa xác minh AWS thật.
+
 ## Sprint 24 · feat/sprint-24 từ cede5f4
 
 R24.1–3 thêm models/plan.py, services/plans.py, routes/plans.py, migration 0020 và frontend/src/plans.jsx. Chạy pytest tests/test_plans.py tests/test_agent.py đạt 10 ca trên SQLite, unittest scripts đạt 27, Vite và Playwright agent.spec.js đạt. Đối chiếu kiểm thử đồng thời và migration qua CI. Chưa nâng DB đang dùng. Tiếp theo S25.

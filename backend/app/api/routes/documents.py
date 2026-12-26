@@ -1,3 +1,5 @@
+import hmac
+import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -201,6 +203,36 @@ def trash(
         stmt.order_by(Document.trashed_at.desc(), Document.id.desc()).limit(limit).offset(offset)
     ).all()
     return DocumentList(items=items, total=total)
+
+
+def ticket(doc, expires):
+    data = f"download:{doc.owner_id}:{doc.id}:{doc.content_hash}:{expires}"
+    return hmac.digest(settings.secret_key.encode(), data.encode(), "sha256").hex()
+
+
+@router.post("/{document_id}/download-link")
+def download_link(document_id: int, db: DbSession, user: CurrentUser, response: Response):
+    doc = service.get_accessible_document(db, user, document_id)
+    expires = int(time.time()) + 60
+    response.headers["Cache-Control"] = "no-store"
+    return dict(
+        url=f"/api/documents/{doc.id}/download?expires={expires}&signature={ticket(doc, expires)}",
+        expires=expires,
+    )
+
+
+@router.get("/{document_id}/download")
+def download(
+    document_id: int,
+    db: DbSession,
+    user: CurrentUser,
+    expires: int,
+    signature: Annotated[str, Query(pattern="^[0-9a-f]{64}$")],
+):
+    doc = service.get_accessible_document(db, user, document_id, for_update=True)
+    if expires <= int(time.time()) or not hmac.compare_digest(ticket(doc, expires), signature):
+        raise HTTPException(403, "Liên kết không hợp lệ hoặc đã hết hạn")
+    return lifecycle.original(doc)
 
 
 @router.get("/{document_id}/original")

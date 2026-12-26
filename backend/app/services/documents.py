@@ -8,6 +8,7 @@ import uuid
 import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy import case, or_, select, update
@@ -17,6 +18,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import settings
 from app.models.document import Document, DocumentContent
 from app.models.user import User
+from app.services import originals
 from app.services.extraction import ExtractionError, extract
 
 logger = logging.getLogger(__name__)
@@ -93,8 +95,9 @@ def save_upload(db: Session, owner: User, upload: UploadFile, *, queued=False) -
         )
 
     relative = f"{UPLOAD_SUBDIR}/{uuid.uuid4().hex}.{file_type}"
-    target = settings.storage_dir / relative
-    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = TemporaryDirectory()
+    target = Path(tmp.name) / Path(relative).name
+    created = False
 
     sha, size = hashlib.sha256(), 0
     try:
@@ -135,6 +138,12 @@ def save_upload(db: Session, owner: User, upload: UploadFile, *, queued=False) -
             content_hash=digest,
             extraction_attempts=0 if queued else None,
         )
+        try:
+            store = originals.current()
+            store.create(relative, target.read_bytes())
+            created = True
+        except OSError as exc:
+            raise HTTPException(503, "Không ghi được bản gốc") from exc
         db.add(document)
         try:
             db.commit()
@@ -149,8 +158,11 @@ def save_upload(db: Session, owner: User, upload: UploadFile, *, queued=False) -
                 raise
             raise _duplicate(existing)
     except BaseException:
-        target.unlink(missing_ok=True)
+        if created:
+            store.remove(relative)
         raise
+    finally:
+        tmp.cleanup()
 
     # Bản ghi đã được commit. Lỗi đọc lại không được phép xóa file đã lưu.
     db.refresh(document)
@@ -275,13 +287,16 @@ def process_document(
             & (Document.status == "extracting")
             & (Document.extraction_token == token)
         )
-        row = db.execute(select(Document.storage_path, Document.file_type).where(current)).first()
+        row = db.execute(
+            select(Document.storage_path, Document.file_type, Document.content_hash).where(current)
+        ).first()
         if row is None:
             return
         db.rollback()
         transient = False
         try:
-            result = extract(settings.storage_dir / row.storage_path, row.file_type)
+            with originals.materialize(row.storage_path, row.content_hash) as source:
+                result = extract(source, row.file_type)
         except ExtractionError as exc:
             error = str(exc)
         except Exception:
