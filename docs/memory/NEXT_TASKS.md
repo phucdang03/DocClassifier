@@ -1,5 +1,4 @@
 # Tiếp theo
 
-1. Đối chiếu CI của Sprint 23.
-2. Sprint 24 cần xác nhận đúng phiên bản, kiểm tra quyền lại và chống thực thi lặp.
-3. Giữ TC18.1–3 mở và xử lý riêng lỗi socket lab109.
+1. Đối chiếu CI PostgreSQL và Docker của Sprint 24, kiểm tra nâng 0020 trên bản sao trước khi triển khai.
+2. Tiếp tục S25 theo ROADMAP.md. Giữ TC18.1–3 mở và kiểm tra socket lab109 trước khi dùng lại.

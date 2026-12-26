@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 24 thêm [xác nhận, hủy và tiếp tục kế hoạch](docs/plans.md). Cần Alembic 0020.
+
 Sprint 23 thêm [trợ lý lập kế hoạch](docs/agent.md) để đọc, xem trước nhãn và thư mục, giới hạn bước và từ chối lệnh ghi.
 
 ## Sprint 22

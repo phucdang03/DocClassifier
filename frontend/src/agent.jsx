@@ -1,3 +1,4 @@
+import { Plans } from "./plans";
 import { useState } from "react";
 import { post, useApp } from "./ui";
 
@@ -13,17 +14,19 @@ const names = {
   list_labels: "Xem bộ nhãn",
 };
 
-export function Agent({ sid }) {
+export function Agent({ sid, onFinish }) {
   const { busy, run } = useApp();
   const [query, search] = useState("Tìm hợp đồng thuê nhà"),
     [label, tag] = useState(""),
     [folder, move] = useState(""),
     [data, show] = useState(null),
     [ids, select] = useState([]);
+  const [round, reset] = useState(0);
   const result = data?.result;
   const [snapshot, record] = useState(null);
   function submit(e) {
     e.preventDefault();
+    reset((n) => n + 1);
     const payload = {
       query: query.trim(),
       label_set_id: Number(sid),
@@ -35,7 +38,7 @@ export function Agent({ sid }) {
     run(
       async () => {
         const next = await post("/agent/preview", payload);
-        record([label, folder]);
+        record([label, folder, payload]);
         show(next);
         select([]);
       },
@@ -48,7 +51,7 @@ export function Agent({ sid }) {
       <h2>Trợ lý lập kế hoạch</h2>
       <p>
         Tìm theo cụm từ trong tên và nội dung. Điền nhãn hoặc thư mục để xem
-        trước. Trợ lý chỉ đọc, mọi tệp được giữ nguyên.
+        trước. Chọn tệp trong bản nháp, xác nhận rồi bấm thực hiện để áp dụng.
       </p>
       <details>
         <summary>Câu lệnh mẫu</summary>
@@ -114,6 +117,7 @@ export function Agent({ sid }) {
                       },
                     ],
                   });
+                  reset((n) => n + 1);
                   show(r);
                   select([]);
                 },
@@ -126,88 +130,114 @@ export function Agent({ sid }) {
           </button>
         </div>
       </form>
-      {data?.stop && <p role="alert">{data.reason}</p>}
-      {Array.isArray(result) && (
-        <p>
-          {result[0].name} ·{" "}
-          {result[0].labels
-            .filter((x) => x.active)
-            .map((x) => x.name)
-            .join(", ") || "Chưa có nhãn đang bật"}
-        </p>
-      )}
-      {result?.items && (
-        <>
-          {snapshot && (snapshot[0] !== label || snapshot[1] !== folder) && (
-            <p role="status">
-              Đích đã thay đổi. Hãy xem trước lại để cập nhật kết quả bên dưới.
-            </p>
-          )}
-          <h3>Bản xem trước · {result.group}</h3>
-          {result.create_label && (
-            <p>
-              Đề xuất tạo nhãn <strong>{result.create_label}</strong>
-            </p>
-          )}
-          {!result.items.length && (
-            <p>Không tìm thấy tệp. Hãy thử cụm từ ngắn hơn.</p>
-          )}
-          {result.more && (
-            <p>Chỉ hiển thị 10 tệp mới nhất. Hãy thu hẹp cụm từ.</p>
-          )}
-          {result.items.length > 0 && (
-            <p>
-              Chọn tệp để thu hẹp lần xem trước tiếp theo. Bỏ trống để tìm lại
-              toàn bộ.
-            </p>
-          )}
-          {result.items.map((x) => (
-            <article key={x.id} className="card stack">
-              <div className="actions">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={ids.includes(x.id)}
-                    disabled={busy}
-                    onChange={(e) =>
-                      select(
-                        e.target.checked
-                          ? [...ids, x.id]
-                          : ids.filter((i) => i !== x.id),
-                      )
-                    }
-                  />{" "}
-                  Chọn #{x.id}
-                </label>
-                <a className="link" href={"#doc/" + x.id}>
-                  {x.filename}
-                </a>
-              </div>
-              <p>{x.excerpt}</p>
-              <strong>{status[x.state]}</strong>
-              {x.state === "clarify" && (
-                <p>
-                  Bạn muốn giữ tệp này trong danh sách? Hãy kiểm tra nội dung và
-                  tìm lại bằng cụm từ rõ hơn.
-                </p>
-              )}
-              {["before", "after"].map((k) => (
-                <div key={k}>
-                  <b>{k === "before" ? "Hiện tại" : "Dự kiến"}</b> · Nhãn{" "}
-                  {x[k].labels.join(", ") || "chưa gán"} · Thư mục{" "}
-                  {x[k].folder || "gốc"}
+      <Plans
+        onFinish={() => {
+          show(null);
+          select([]);
+          onFinish();
+        }}
+        payload={
+          result?.items?.some((x) => x.state === "change") &&
+          snapshot?.[0] === label &&
+          snapshot?.[1] === folder
+            ? {
+                ...snapshot[2],
+                document_ids: result.items
+                  .filter(
+                    (x) =>
+                      x.state === "change" &&
+                      (!ids.length || ids.includes(x.id)),
+                  )
+                  .map((x) => x.id),
+              }
+            : null
+        }
+        key={JSON.stringify([query, label, folder, round])}
+      >
+        {data?.stop && <p role="alert">{data.reason}</p>}
+        {Array.isArray(result) && (
+          <p>
+            {result[0].name} ·{" "}
+            {result[0].labels
+              .filter((x) => x.active)
+              .map((x) => x.name)
+              .join(", ") || "Chưa có nhãn đang bật"}
+          </p>
+        )}
+        {result?.items && (
+          <>
+            {snapshot && (snapshot[0] !== label || snapshot[1] !== folder) && (
+              <p role="status">
+                Đích đã thay đổi. Hãy xem trước lại để cập nhật kết quả bên
+                dưới.
+              </p>
+            )}
+            <h3>Bản xem trước · {result.group}</h3>
+            {result.create_label && (
+              <p>
+                Đề xuất tạo nhãn <strong>{result.create_label}</strong>
+              </p>
+            )}
+            {!result.items.length && (
+              <p>Không tìm thấy tệp. Hãy thử cụm từ ngắn hơn.</p>
+            )}
+            {result.more && (
+              <p>Chỉ hiển thị 10 tệp mới nhất. Hãy thu hẹp cụm từ.</p>
+            )}
+            {result.items.length > 0 && (
+              <p>
+                Chọn tệp để thu hẹp lần xem trước tiếp theo. Bỏ trống để tìm lại
+                toàn bộ.
+              </p>
+            )}
+            {result.items.map((x) => (
+              <article key={x.id} className="card stack">
+                <div className="actions">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={ids.includes(x.id)}
+                      disabled={busy || x.state !== "change"}
+                      onChange={(e) =>
+                        select(
+                          e.target.checked
+                            ? [...ids, x.id]
+                            : ids.filter((i) => i !== x.id),
+                        )
+                      }
+                    />{" "}
+                    Chọn #{x.id}
+                  </label>
+                  <a className="link" href={"#doc/" + x.id}>
+                    {x.filename}
+                  </a>
                 </div>
-              ))}
-            </article>
-          ))}
-        </>
-      )}
-      {data && (
-        <small>
-          {data.trace.length} bước ·{" "}
-          {data.trace.map((n) => names[n]).join(" → ")}
-        </small>
-      )}
+                <p>{x.excerpt}</p>
+                <strong>{status[x.state]}</strong>
+                {x.state === "clarify" && (
+                  <p>
+                    Bạn muốn giữ tệp này trong danh sách? Hãy kiểm tra nội dung
+                    và tìm lại bằng cụm từ rõ hơn.
+                  </p>
+                )}
+                {["before", "after"].map((k) => (
+                  <div key={k}>
+                    <b>{k === "before" ? "Hiện tại" : "Dự kiến"}</b> · Nhãn{" "}
+                    {x[k].labels.join(", ") || "chưa gán"} · Thư mục{" "}
+                    {x[k].folder || "gốc"}
+                  </div>
+                ))}
+              </article>
+            ))}
+          </>
+        )}
+        {data && (
+          <small>
+            {data.trace.length} bước ·{" "}
+            {data.trace.map((n) => names[n]).join(" → ")}
+          </small>
+        )}
+      </Plans>
     </section>
   );
 }

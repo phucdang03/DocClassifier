@@ -74,7 +74,11 @@ def test_upgrade_rollback_and_claim(storage_dir):
         before = [sql(query) for query in checks]
         alembic("upgrade", "head")
         alembic("check")
-        assert sql("SELECT version_num FROM alembic_version") == [("0019",)]
+        assert sql("SELECT version_num FROM alembic_version") == [("0020",)]
+        sql("""INSERT INTO action_plans(id,owner_id,expires,state,version,payload,results)
+            VALUES ('test',1,1,'draft','test','{}','{}')""")
+        alembic("downgrade", "0019", fail="Plan history exists")
+        sql("DELETE FROM action_plans WHERE id='test'")
         sql("UPDATE documents SET extraction_attempts=1")
         alembic("downgrade", "0016", fail="Job history or pending work exists")
         sql("UPDATE documents SET extraction_attempts=NULL")
@@ -295,3 +299,33 @@ def test_0012_personal_edits_preserve_history_and_authorization():
                 == before
             )
             assert db.exec_driver_sql("SELECT count(*) FROM document_labels").scalar() == 7
+
+
+def test_concurrent_plan(client, make_user, session_factory):
+    from sqlalchemy import func, select
+
+    from app.models import AnnotationEvent, Label
+    from tests.test_document_labels import upload
+
+    user = make_user(role="admin")
+    ids = [upload(client, user, f"TC24 {i}") for i in range(2)]
+    draft = client.post("/api/plans", headers=user, json=dict(query="TC24", label="Hồ sơ")).json()
+    root = "/api/plans/" + draft["id"]
+    version = draft["version"]
+    key = client.post(
+        root + "/confirm", headers=user, json=dict(version=version, document_ids=ids)
+    ).json()["key"]
+    barrier = Barrier(2)
+
+    def execute(_):
+        barrier.wait(timeout=10)
+        return client.post(
+            root + "/execute", headers=user, json=dict(version=version, key=key)
+        ).json()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(execute, range(2)))
+    assert [r["success"] for r in results] == [2, 2]
+    with session_factory() as db:
+        assert db.scalar(select(func.count()).select_from(AnnotationEvent)) == 2
+        assert db.scalar(select(func.count()).select_from(Label)) == 1

@@ -8,7 +8,7 @@ Tìm kiếm từ khóa và các bộ lọc hiện hành vẫn ở bên dưới. 
 
 ## Bật thử trên Docker Compose phát triển
 
-Mặc định không nạp mô hình. Không cần khóa API. Cần sao lưu và nâng cơ sở dữ liệu lên 0019 theo [README](../README.md#nâng-cấp-lên-schema-0019). Dùng PostgreSQL 16 có pgvector. Cấu hình này dành cho máy phát triển.
+Mặc định không nạp mô hình. Không cần khóa API. Cần sao lưu và nâng cơ sở dữ liệu lên 0020 theo [README](../README.md#nâng-cấp-lên-schema-0020). Dùng PostgreSQL 16 có pgvector. Cấu hình này dành cho máy phát triển.
 
 1. Tải [model.onnx](https://huggingface.co/intfloat/multilingual-e5-small/blob/614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model.onnx) và [tokenizer.json](https://huggingface.co/intfloat/multilingual-e5-small/blob/614241f622f53c4eeff9890bdc4f31cfecc418b3/tokenizer.json) vào cùng thư mục ngoài Git. Đặt DC_E5_DIR trong .env ở gốc dự án bằng đường dẫn tuyệt đối tới thư mục trên máy chủ Docker. Đối chiếu [SHA-256](discovery.md) trước khi dùng. Mã cũng kiểm tra hai tệp khi khởi động.
 2. Khởi động DB và tạo extension một lần bằng tài khoản quản trị DB. Lệnh sau dùng phiên đăng nhập trong container và cú pháp Bash hoặc PowerShell.

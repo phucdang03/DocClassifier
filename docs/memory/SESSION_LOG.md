@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 24 · feat/sprint-24 từ cede5f4
+
+R24.1–3 thêm models/plan.py, services/plans.py, routes/plans.py, migration 0020 và frontend/src/plans.jsx. Chạy pytest tests/test_plans.py tests/test_agent.py đạt 10 ca trên SQLite, unittest scripts đạt 27, Vite và Playwright agent.spec.js đạt. Đối chiếu kiểm thử đồng thời và migration qua CI. Chưa nâng DB đang dùng. Tiếp theo S25.
+
 ## Sprint 23 · feat/sprint-23 từ 2eaf0af
 
 Thêm app/services/agent.py, api/routes/agent.py, frontend/src/agent.jsx và kiểm thử. Ruff, pytest tests/test_agent.py (3 đạt), build và Playwright agent.spec.js đạt cục bộ. Đối chiếu toàn bộ PostgreSQL và Docker qua CI. Không dùng provider thật. Chưa triển khai. Kế tiếp R24.1.

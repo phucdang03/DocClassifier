@@ -59,7 +59,7 @@ SELECT count(*) FROM model_versions;
 ~~~
 
 2. Nếu revision là `0007`, kiểm tra bảng `deployment_events` và các cột duyệt của `document_annotations`. Bản Cloud cùng số dùng trạng thái `saved` và thiếu cấu trúc này. Alembic trực tuyến dừng trước khi áp dụng migration. Giữ nguyên bản Cloud, lập kế hoạch chuyển đổi riêng trên bản sao. Không dùng `stamp`.
-3. Thực hiện [các lệnh nâng cấp](../README.md#nâng-cấp-lên-schema-0019). Kiểm tra `alembic current` trả `0019 (head)`, `alembic check` không phát hiện thay đổi và đối chiếu tệp trong storage. Nâng giao diện và API cùng đợt.
+3. Thực hiện [các lệnh nâng cấp](../README.md#nâng-cấp-lên-schema-0020). Kiểm tra `alembic current` trả `0020 (head)`, `alembic check` không phát hiện thay đổi và đối chiếu tệp trong storage. Nâng giao diện và API cùng đợt.
 4. Migration 0013 liên kết bản gửi với sự kiện có xác nhận từ 0012 và quyết định duyệt tương ứng. Bản đã mở lại hoặc bị trả lại không tự quay lại hàng chờ. Các sự kiện trước 0012 thiếu dấu xác nhận và dataset chưa xác minh vẫn bị cách ly. Không tự cấp quyền dựa trên trạng thái duyệt.
 5. Kiểm tra `GET /api/label-sets/1/deployment/readiness` cho từng bộ. Nếu mô hình dùng dữ liệu trước 0012 chưa xác minh, hãy tạo [dataset hợp lệ](datasets.md), [huấn luyện](training.md) và [kích hoạt](deployment.md) mô hình mới.
 6. Thử bằng hai chủ kho và một Admin. Xác minh sửa riêng, duyệt đúng bản gửi và rút quyền trên dữ liệu mẫu. Khi cần phục hồi, kiểm tra quyền đã rút kể từ lúc sao lưu trước khi mở lưu lượng. Hạ về 0012 sẽ mất lịch sử quyền trong bảng mới và bỏ liên kết giữa mẫu với lần gửi. Migration hạ cấp giữ các dataset bị ảnh hưởng ở trạng thái chưa xác minh.

@@ -1,13 +1,13 @@
 # DocClassifier
 
-[Trợ lý lập kế hoạch · Sprint 23](docs/agent.md) hỗ trợ xem trước thay đổi ngay trong thư viện.
+[Trợ lý](docs/agent.md) hỗ trợ xem trước và [thực hiện thay đổi có xác nhận](docs/plans.md).
 
 [![DocClassifier CI](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml)
 [Hướng dẫn sử dụng](docs/dashboard.md) · [Kế hoạch phát triển](docs/memory/ROADMAP.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 22 · Alembic 0019 · Chưa phát hành v1.0.0**
+**Sprint 24 · Alembic 0020 · Chưa phát hành v1.0.0**
 
 [Biên bản nghiệm thu và cách chạy lại](docs/acceptance.md) gồm HTTPS cục bộ, tải, phục hồi PostgreSQL và mẫu thử người dùng. Cần nghiệm thu trên máy đích và với người dùng thật trước khi phát hành.
 
@@ -32,7 +32,7 @@ DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài li�
 
 ## Chạy lần đầu với Docker
 
-Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0019) trước khi khởi động.
+Cần Git, Python 3.12 cho các script, Docker Engine chạy Linux containers và Docker Compose v2. Trên Windows có thể dùng Docker Desktop với WSL 2. Nếu đã có dữ liệu, hãy đọc [hướng dẫn nâng cấp](#nâng-cấp-lên-schema-0020) trước khi khởi động.
 
 Nếu chưa có mã nguồn, chạy hai lệnh sau trong PowerShell hoặc terminal.
 
@@ -185,9 +185,9 @@ Xem [quy trình CI](docs/release.md) để kiểm tra trên PostgreSQL, Chromium
 - [Phân loại](docs/classification.md) · [Phản hồi](docs/feedback.md) · [Kiểm thử và hiệu năng](docs/testing.md)
 - [Máy chủ và HTTPS](docs/server.md) · [Sao lưu, phục hồi và giám sát](docs/operations.md)
 
-## Nâng cấp lên schema 0019
+## Nâng cấp lên schema 0020
 
-0019 thêm bảng đoạn và vector. Hạ về 0018 sẽ xóa chỉ mục có thể dựng lại. 0018 bổ sung ngân sách và bản phân tích được người dùng xác nhận. Không hạ schema khi hai bảng mới có dữ liệu. 0017 bổ sung [hàng đợi và OCR](docs/jobs.md). Cần dựng lại image backend. 0016 thêm thùng rác. Không hạ phiên bản khi còn tệp trong thùng rác. Không chạy API cũ trên dữ liệu mới vì có thể hiển thị lại tài liệu đã ẩn.
+0020 thêm [kế hoạch có xác nhận](docs/plans.md). Không hạ schema khi còn lịch sử kế hoạch. 0019 thêm bảng đoạn và vector. Hạ về 0018 sẽ xóa chỉ mục có thể dựng lại. 0018 bổ sung ngân sách và bản phân tích được người dùng xác nhận. Không hạ schema khi hai bảng mới có dữ liệu. 0017 bổ sung [hàng đợi và OCR](docs/jobs.md). Cần dựng lại image backend. 0016 thêm thùng rác. Không hạ phiên bản khi còn tệp trong thùng rác. Không chạy API cũ trên dữ liệu mới vì có thể hiển thị lại tài liệu đã ẩn.
 
 Sao lưu và thử trên bản sao trước. 0015 thêm thư mục và yêu thích. Không hạ xuống 0014 khi đã có dữ liệu thư viện. Xem [hướng dẫn](docs/library.md).
 
@@ -213,7 +213,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend frontend
 ```
 
-Kết quả mong đợi là 0019 (head). Các phiên trước 0011 cần đăng nhập lại.
+Kết quả mong đợi là 0020 (head). Các phiên trước 0011 cần đăng nhập lại.
 
 ## Tra cứu kỹ thuật
 
