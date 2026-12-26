@@ -143,7 +143,13 @@ def preview(s, body):
         if target and not label and any("assign_labels" in x["actions"] for x in items)
         else None
     )
-    return dict(group=group["name"], items=items, more=more, create_label=create)
+    return dict(
+        target_id=label["id"] if label else None,
+        group=group["name"],
+        items=items,
+        more=more,
+        create_label=create,
+    )
 
 
 @router.post("/preview")

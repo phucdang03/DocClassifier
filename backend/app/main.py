@@ -24,6 +24,7 @@ from app.api.routes import (
     feedback,
     label_sets,
     labels,
+    plans,
     predictions,
     semantic,
     training,
@@ -126,6 +127,7 @@ app.include_router(agent.router, prefix="/api")
 app.include_router(answers.router, prefix="/api")
 app.include_router(datasets.router, prefix="/api")
 app.include_router(deployment.router, prefix="/api")
+app.include_router(plans.router, prefix="/api")
 app.include_router(predictions.router, prefix="/api")
 app.include_router(feedback.router, prefix="/api")
 app.include_router(training.router, prefix="/api")

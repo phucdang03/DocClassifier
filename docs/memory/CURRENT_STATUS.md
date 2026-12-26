@@ -1,3 +1,3 @@
 # Trạng thái bàn giao
 
-Sprint 23 trên feat/sprint-23 từ main 2eaf0af. R23.1–3 có [trợ lý chỉ đọc](../agent.md), Alembic 0019. Chưa triển khai môi trường thật hoặc bật dịch vụ trả phí.
+Sprint 24 trên feat/sprint-24 từ cede5f4. [Thực thi có xác nhận](../plans.md) dùng Alembic 0020. Chưa nâng môi trường thật hoặc phát hành.

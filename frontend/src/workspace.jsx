@@ -355,7 +355,9 @@ function Library() {
           <UploadButton />
         </div>
       </Title>
-      {planning && <Agent key={sid} sid={sid} />}
+      {planning && (
+        <Agent key={sid} sid={sid} onFinish={() => refresh((n) => n + 1)} />
+      )}
       {asking && (
         <div className="card">
           <Answers />

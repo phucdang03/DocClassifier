@@ -12,7 +12,7 @@ PDF giữ văn bản có sẵn. Poppler và Tesseract với gói vie xử lý tr
 
 ## Vận hành
 
-Sao lưu đồng bộ, dựng lại image backend và thử alembic upgrade head, current và check trên bản sao. Mốc cần đạt là 0019. Chạy ngoài Docker cần pdftoppm và tesseract với vie trên PATH. Không bật INLINE_EXTRACTION trong môi trường vận hành. Hai vòng xử lý trong mỗi tiến trình API nhận việc từ documents và training_jobs. Không có tiến trình worker độc lập. Dừng toàn bộ API sẽ tạm dừng hàng đợi.
+Sao lưu đồng bộ, dựng lại image backend và thử alembic upgrade head, current và check trên bản sao. Mốc cần đạt là 0020. Chạy ngoài Docker cần pdftoppm và tesseract với vie trên PATH. Không bật INLINE_EXTRACTION trong môi trường vận hành. Hai vòng xử lý trong mỗi tiến trình API nhận việc từ documents và training_jobs. Không có tiến trình worker độc lập. Dừng toàn bộ API sẽ tạm dừng hàng đợi.
 
 EXTRACTION_TIMEOUT_SECONDS mặc định 1800, áp dụng cả huấn luyện. Chọn lớn hơn thời gian xử lý dài nhất dự kiến. Sau gián đoạn, lượt quá hạn có thể được nhận lại. Token cũ mất quyền công bố khi bị thu hồi. Tối đa ba lượt tự động. Việc hủy không buộc tiến trình tính toán dừng ngay.
 

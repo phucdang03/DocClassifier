@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-test("TC23 Xem trước thư mục và giữ nguyên tệp", async ({ page }, testInfo) => {
+test("TC23–24 Xem trước, hủy, xác nhận và thực hiện", async ({
+  page,
+}, testInfo) => {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   await page.goto("/");
@@ -43,4 +45,22 @@ test("TC23 Xem trước thư mục và giữ nguyên tệp", async ({ page }, te
     body: await region.screenshot(),
     contentType: "image/png",
   });
+  await click("Tạo bản nháp");
+  await click("Hủy kế hoạch");
+  await expect(region).toContainText("Đã hủy");
+  expect((await read()).folder).toBeNull();
+  await click("Đóng kế hoạch");
+  await click("Tạo bản nháp");
+  const details = page.getByRole("region", { name: "Chi tiết kế hoạch" });
+  await details.getByRole("checkbox").check();
+  await click("Xác nhận 1 tệp");
+  await expect(details).toContainText("Đã xác nhận");
+  expect((await read()).folder).toBeNull();
+  if (process.env.DC_CONFIRM_SCREENSHOT)
+    await details.screenshot({ path: process.env.DC_CONFIRM_SCREENSHOT });
+  await click("Thực hiện kế hoạch");
+  await expect(details).toContainText("Thành công 1/1");
+  expect((await read()).folder).toBe("Nhà ở");
+  await click("Lịch sử kế hoạch");
+  await expect(region).toContainText("1/1 thành công");
 });

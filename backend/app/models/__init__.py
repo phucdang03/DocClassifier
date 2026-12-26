@@ -11,10 +11,12 @@ from app.models.job import TrainingJob
 from app.models.label import Label  # noqa: F401
 from app.models.label_set import LabelSet
 from app.models.model_version import ModelVersion, ModelVersionLabel
+from app.models.plan import ActionPlan
 from app.models.prediction import Prediction
 from app.models.user import User  # noqa: F401
 
 __all__ = [
+    "ActionPlan",
     "Chunk",
     "AnalysisCall",
     "SavedAnalysis",

@@ -14,7 +14,7 @@ docker compose run --rm backend alembic current
 docker compose up -d backend
 ```
 
-Kết quả cuối cần là 0019 (head). Xem [điều kiện xác minh nguồn](privacy.md) trước khi kích hoạt hoặc quay lui. Migration 0007 của GitHub thêm deployment_events. Các mô hình cũ giữ trạng thái hiện có và bắt đầu ở revision 0 nếu chưa có lịch sử. Hạ schema bằng alembic downgrade 0006 sẽ xóa lịch sử triển khai và giữ trạng thái hiện hành. Để quay lại mô hình cũ, dùng API rollback bên dưới.
+Kết quả cuối cần là 0020 (head). Xem [điều kiện xác minh nguồn](privacy.md) trước khi kích hoạt hoặc quay lui. Migration 0007 của GitHub thêm deployment_events. Các mô hình cũ giữ trạng thái hiện có và bắt đầu ở revision 0 nếu chưa có lịch sử. Hạ schema bằng alembic downgrade 0006 sẽ xóa lịch sử triển khai và giữ trạng thái hiện hành. Để quay lại mô hình cũ, dùng API rollback bên dưới.
 
 ## Thử trên Swagger
 

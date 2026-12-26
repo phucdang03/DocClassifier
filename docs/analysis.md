@@ -13,7 +13,7 @@ Mỗi tài liệu có tối đa một bản đã lưu. Đổi nội dung sẽ �
 
 ## Cấu hình cho người vận hành
 
-Dựng lại backend, chạy Alembic đến 0019. Docker Compose phát triển đọc biến từ .env theo mẫu .env.example. Khi chạy API riêng, truyền các biến vào tiến trình backend. Không đặt khóa trong Vite, Git, log hay ảnh chụp. Compose production mặc định không truyền biến LLM. Nếu được phép thử, cấp biến riêng cho backend qua cấu hình triển khai bảo mật rồi khởi động lại.
+Dựng lại backend, chạy Alembic đến 0020. Docker Compose phát triển đọc biến từ .env theo mẫu .env.example. Khi chạy API riêng, truyền các biến vào tiến trình backend. Không đặt khóa trong Vite, Git, log hay ảnh chụp. Compose production mặc định không truyền biến LLM. Nếu được phép thử, cấp biến riêng cho backend qua cấu hình triển khai bảo mật rồi khởi động lại.
 
 | Biến | Ý nghĩa |
 |---|---|
