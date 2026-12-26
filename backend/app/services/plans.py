@@ -207,7 +207,7 @@ def apply_item(db, p, key):
     return "done"
 
 
-def execute(db, owner, pid, body):
+def execute(db, owner, pid, body, *, retry=None):
     attempted = set()
     while True:
         p = locked(db, owner, pid)
@@ -218,7 +218,9 @@ def execute(db, owner, pid, body):
             or not hmac.compare_digest(body.key, receipt(p))
         ):
             raise HTTPException(409, "Cần xác nhận đúng kế hoạch.")
-        key = next(
+        if retry is not None and p.results.get(retry) != "failed":
+            raise HTTPException(409, "Chỉ có thể thử lại tệp lỗi trong kế hoạch đã xác nhận.")
+        key = retry or next(
             (k for k, v in p.results.items() if v in ("pending", "failed") and k not in attempted),
             None,
         )
@@ -242,3 +244,5 @@ def execute(db, owner, pid, body):
             "running" if "pending" in states else ("done" if states == {"done"} else "partial")
         )
         db.commit()
+        if retry is not None:
+            return status(p)

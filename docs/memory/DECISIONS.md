@@ -1,5 +1,7 @@
 # Quyết định
 
+- S27 chuyển dần sang TSX. Kiểm tra kiểu trước Vite, giữ mã JS chưa chuyển. Retry chỉ nhận một ID đang lỗi thuộc kế hoạch được xác nhận, kiểm tra lại chủ, hạn, phiên bản và quyền. Tên tệp chỉ hiển thị từ bản xem trước của phiên hiện tại, lịch sử dùng ID.
+
 - S26 theo yêu cầu chỉ chạy CI và dữ liệu giả, không cấp tài nguyên tính phí. Không tự đặt mục tiêu RTO/RPO. Giữ triển khai thủ công ở runner tạm, cần duyệt độc lập.
 
 - S25 chỉ dùng vai trò EC2 cho kho S3. Liên kết qua API kiểm tra lại chủ sở hữu. Chỉ chuyển sau đối soát ngoại tuyến, giữ nguồn để quay lại. Không tự tạo tài nguyên tính phí.

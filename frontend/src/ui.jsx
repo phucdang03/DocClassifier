@@ -1,4 +1,12 @@
-import { createContext, useContext, useState, useEffect, useRef } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useId,
+  useLayoutEffect,
+} from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -206,19 +214,31 @@ export function Pager({ page, set, total, size = 12, count }) {
 export function Modal({ title, close, children }) {
   const ref = useRef();
   const { error, fail, busy } = useApp();
-  useEffect(() => {
-    ref.current.showModal();
+  const titleId = useId();
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus();
+    };
   }, []);
   return (
     <dialog
+      aria-labelledby={titleId}
       ref={ref}
       onCancel={(e) => {
         if (busy) e.preventDefault();
-        else close();
+        else {
+          fail("");
+          close();
+        }
       }}
     >
       <div className="row">
-        <h2>{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <button
           aria-label="Đóng"
           className="icon"

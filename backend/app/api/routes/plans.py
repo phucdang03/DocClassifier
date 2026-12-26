@@ -69,6 +69,11 @@ def cancel(pid: str, db: DbSession, user: CurrentUser):
     return plans.status(p)
 
 
+@router.post("/{pid}/retry/{document_id}")
+def retry(pid: str, document_id: int, body: Execute, db: DbSession, user: CurrentUser):
+    return plans.execute(db, user.id, pid, body, retry=str(document_id))
+
+
 @router.post("/{pid}/execute")
 def execute(pid: str, body: Execute, db: DbSession, user: CurrentUser):
     return plans.execute(db, user.id, pid, body)

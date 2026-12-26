@@ -205,6 +205,20 @@ function Shell() {
     [error, fail] = useState(""),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const menuButton = useRef(null),
+    sidebar = useRef(null);
+  useEffect(() => {
+    if (!menu) return;
+    sidebar.current?.querySelector("nav a")?.focus();
+    function escape(event) {
+      if (event.key === "Escape") {
+        setMenu(false);
+        menuButton.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [menu]);
   useEffect(() => {
     function next() {
       notify("");
@@ -294,7 +308,18 @@ function Shell() {
             aria-label="Đóng menu"
           />
         )}
-        <aside>
+        <aside
+          id="sidebar"
+          ref={sidebar}
+          onBlur={(e) => {
+            if (
+              menu &&
+              e.relatedTarget &&
+              !e.currentTarget.contains(e.relatedTarget)
+            )
+              setMenu(false);
+          }}
+        >
           <Brand />
           <nav>
             {allowed
@@ -346,6 +371,9 @@ function Shell() {
           <header>
             <button
               className="icon mobile"
+              ref={menuButton}
+              aria-expanded={menu}
+              aria-controls="sidebar"
               aria-label="Menu"
               onClick={() => setMenu(true)}
             >

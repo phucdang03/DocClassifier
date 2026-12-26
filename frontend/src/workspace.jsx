@@ -1,3 +1,4 @@
+import { DocsTable } from "./LibraryTable";
 import { Agent } from "./agent";
 import { Answers } from "./answers";
 import { SemanticSearch } from "./semantic";
@@ -5,8 +6,6 @@ import { Batch } from "./jobs";
 import { Trash } from "./lifecycle";
 import { useState } from "react";
 import {
-  Star,
-  Folder,
   Files,
   Upload,
   Clock3,
@@ -33,7 +32,6 @@ import {
   Field,
   Form,
   Check,
-  date,
   pct,
 } from "./ui";
 export function UploadButton() {
@@ -86,80 +84,6 @@ export function UploadButton() {
 
 const stages = ["approved", "completed", "in_progress", "rejected", "pending"];
 const colors = ["#6554e9", "#f8b956", "#51c7bb", "#fa818a", "#dfe3ed"];
-function DocsTable({ items, edit }) {
-  const { sid } = useApp();
-  if (!items.length) return <Empty>Chưa có tài liệu phù hợp</Empty>;
-  return (
-    <div className="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Tên tài liệu</th>
-            <th>Trạng thái</th>
-            <th>Nhãn</th>
-            <th>Ngày tải lên</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((d) => (
-            <tr key={d.id}>
-              <td>
-                <a className="filename" href={"#doc/" + d.id}>
-                  <span className={"file " + d.file_type}>{d.file_type}</span>
-                  {d.filename}
-                </a>
-                {(d.folder || d.favorite) && (
-                  <div className="library-meta">
-                    {d.favorite && (
-                      <Star aria-label="Yêu thích" fill="currentColor" />
-                    )}
-                    {d.folder && (
-                      <>
-                        <Folder />
-                        {d.folder}
-                      </>
-                    )}
-                  </div>
-                )}
-                {d.snippet && <p className="excerpt">{d.snippet}</p>}
-              </td>
-              <td>
-                <Badge value={d.status} />
-              </td>
-              <td>
-                {d.labels
-                  .filter((l) => l.label_set_id === sid)
-                  .map((l) => (
-                    <span key={l.id} className="tag">
-                      {l.name}
-                    </span>
-                  ))}
-                {!d.labels.some((l) => l.label_set_id === sid) && "—"}
-              </td>
-              <td>{date(d.created_at)}</td>
-              <td>
-                {edit && (
-                  <button
-                    className="icon"
-                    title="Đổi tên, chuyển thư mục hoặc đánh dấu yêu thích"
-                    aria-label={"Sắp xếp " + d.filename}
-                    onClick={() => edit(d)}
-                  >
-                    <Pencil />
-                  </button>
-                )}
-                <a href={"#doc/" + d.id} aria-label="Xem chi tiết">
-                  <ChevronRight />
-                </a>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 export function Home() {
   const { sid } = useApp(),
     [data, loading] = useData(
@@ -262,7 +186,7 @@ export function Home() {
             Xem tất cả <ArrowRight />
           </a>
         </div>
-        <DocsTable items={docs.items} />
+        <DocsTable sid={sid} items={docs.items} />
       </section>
     </>
   );
@@ -523,7 +447,7 @@ function Library() {
             <p className="muted" role="status">
               {data[0].total} tài liệu{q && " · “" + q + "”"}
             </p>
-            <DocsTable items={data[0].items} edit={edit} />
+            <DocsTable sid={sid} items={data[0].items} edit={edit} />
             <Pager page={page} set={set} total={data[0].total} />
           </>
         ) : (

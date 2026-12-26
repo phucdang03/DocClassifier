@@ -20,3 +20,11 @@ POST /api/plans nhận đầu vào tương tự /api/agent/preview. Máy chủ t
 Alembic 0020 tạo action_plans. Bản ghi giữ chủ, đích nhãn và thư mục, mã tệp, dấu kiểm tra, hạn, thời điểm xác nhận và kết quả. Không lưu toàn văn hay trích đoạn trong bảng này. Hết hạn ngăn thực thi và không tự xóa lịch sử. Chưa có lịch dọn tự động. Không hạ schema nếu còn lịch sử. Sao lưu đồng bộ và thử nâng trên bản sao trước khi triển khai.
 
 Kiểm tra với tests/test_plans.py, tests/verify_postgres.py và frontend/tests/agent.spec.js. Hai yêu cầu đồng thời cần PostgreSQL để kiểm tra khóa hàng.
+
+## Sprint 27 · Kiểm tra và sửa theo lô
+
+Trong Tài liệu → Trợ lý, tìm và xem trước, tạo bản nháp. Chọn tất cả hoặc từng tệp. Bỏ những tệp ngoài phạm vi và kiểm tra số lượng. Sau khi xác nhận, kiểm tra lại danh sách trước khi thực hiện. Các tệp bỏ chọn giữ nguyên. Trạng thái thành công, lỗi ghi, thay đổi dữ liệu, mất quyền và hết hạn được ghi bằng chữ.
+
+Với lỗi ghi dữ liệu, nút Thử lại gọi POST /api/plans/{pid}/retry/{document_id} với version và key của kế hoạch. Máy chủ khóa kế hoạch, kiểm tra chủ sở hữu, hạn, chữ ký và kết quả failed của đúng tệp. Nếu tệp đã hoàn tất hoặc ngoài danh sách xác nhận, yêu cầu hợp lệ về quyền sẽ nhận 409. Nội dung thay đổi cần bản nháp mới. Khi bị gián đoạn, thao tác tiếp tục qua execute vẫn xử lý các tệp pending hoặc failed theo cơ chế Sprint 24.
+
+Trong frontend chạy npm ci, npm run typecheck, npm run build và npm test. TC27.1 đổi kiểu document_ids trên bản sao trong bộ nhớ và đòi hỏi TS2322 tại PlanDetail.tsx. TC27.2–3 dùng máy chủ kiểm thử, cố ý gây lỗi ghi lần đầu cho thu-lai-27.txt. Biến DC_SCREEN_DIR tùy chọn lưu ảnh hai kích thước. Không dùng tệp thật.
