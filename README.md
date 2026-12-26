@@ -1,5 +1,7 @@
 # DocClassifier
 
+Sprint 27 · Trong bản nháp kế hoạch, chọn tất cả rồi bỏ từng tệp, xác nhận và thực hiện. Khi ghi lỗi, chọn Thử lại ngay tại tệp đó. Xem [quy trình](docs/plans.md).
+
 [Sprint 26 · Vận hành và phục hồi trong CI](docs/ops26.md) dùng dữ liệu tổng hợp.
 
 [Sprint 25 · Lab AWS riêng](docs/aws-lab.md) dùng dữ liệu tổng hợp. Phải duyệt chi phí trước khi tạo tài nguyên.

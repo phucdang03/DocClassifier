@@ -986,11 +986,11 @@ details article {
 }
 @media (max-width: 1020px) {
   aside {
-    transform: translateX(-100%);
+    display: none;
     width: 245px;
   }
   .open aside {
-    transform: none;
+    display: flex;
   }
   .mobile {
     display: flex;
@@ -1295,4 +1295,135 @@ dialog:has(.batch) {
 .semantic-query select {
   width: auto;
   max-width: 100%;
+}
+
+.plan-detail {
+  overflow-wrap: anywhere;
+  gap: 12px;
+}
+.plan-heading {
+  display: grid;
+  gap: 6px;
+}
+.plan-heading h3 {
+  width: fit-content;
+  max-width: 100%;
+}
+.plan-detail h3 {
+  scroll-margin-top: 96px;
+}
+.plan-detail small {
+  color: #536079;
+}
+.plan-file {
+  background: #f9fafc;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.plan-file[data-selected="true"] {
+  border-color: #9080ef;
+  background: #f5f3ff;
+}
+.plan-file strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.plan-file label {
+  margin-bottom: 6px;
+}
+.plan-file p {
+  color: #44526c;
+}
+.plan-file[data-outcome="done"] strong {
+  color: #07634c;
+}
+.plan-file[data-outcome="failed"],
+.plan-file[data-outcome="changed"],
+.plan-file[data-outcome="unavailable"] {
+  background: #fff8ef;
+  border-color: #efcf9f;
+}
+.plan-file[data-outcome="failed"] strong {
+  color: #994105;
+}
+dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+:focus-visible {
+  outline-color: #5140bc;
+}
+@media (max-width: 600px) {
+  .library-table table,
+  .library-table tbody {
+    display: block;
+  }
+  .library-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .library-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding: 14px 5px;
+  }
+  .library-table td {
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    padding: 0;
+  }
+  .library-table td:first-child {
+    flex-basis: 100%;
+  }
+  .library-table td:last-child {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-left: auto;
+  }
+  .library-table .filename {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .library-table .library-meta {
+    flex-wrap: wrap;
+  }
+  .plan-detail .actions button,
+  .plan-file button {
+    width: 100%;
+    justify-content: center;
+  }
+  .plan-file {
+    padding: 12px;
+  }
+  .plan-file .check {
+    align-items: start;
+  }
+  .plan-file input {
+    flex-shrink: 0;
+  }
+  dialog {
+    padding: 18px;
+  }
+  dialog .row {
+    flex-wrap: nowrap;
+  }
+  section[aria-label="Trợ lý lập kế hoạch"] .row > label {
+    width: 100%;
+  }
 }

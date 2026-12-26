@@ -54,6 +54,24 @@ def main():
             )
 
         analysis.request_model = simulate
+        # Only the dedicated browser fixture fails on the first write.
+        from sqlalchemy.exc import SQLAlchemyError
+
+        from app.services import plans
+
+        apply_item = plans.apply_item
+        failed_plans = set()
+
+        def simulate_write(db, plan, key):
+            if (
+                plan.id not in failed_plans
+                and db.get(Document, int(key)).filename == "thu-lai-27.txt"
+            ):
+                failed_plans.add(plan.id)
+                raise SQLAlchemyError("TC27.3")
+            return apply_item(db, plan, key)
+
+        plans.apply_item = simulate_write
 
         if url := os.getenv("TEST_POSTGRES_URL"):
             pg = stack.enter_context(postgres_schema(url))

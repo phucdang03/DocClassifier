@@ -141,3 +141,26 @@ def test_rollback(client, batch, monkeypatch, session_factory):
         assert not db.scalar(select(AnnotationEvent))
         assert not db.get(Document, ids[0]).folder
     assert client.post(url + "/execute", headers=a, json=auth).json()["success"] == 2
+
+
+def test_retry_one_failed(client, batch, monkeypatch, session_factory):
+    a, ids, url, _ = batch
+    auth = approve(client, batch)
+
+    def retry(i):
+        return client.post(f"{url}/retry/{i}", headers=a, json=auth)
+
+    assert retry(ids[0]).status_code == 409
+
+    def fail(*args):
+        raise SQLAlchemyError("simulated")
+
+    with monkeypatch.context() as m:
+        m.setattr(plans, "apply_item", fail)
+        assert client.post(url + "/execute", headers=a, json=auth).json()["success"] == 0
+    assert retry(9999999).status_code == 409
+    assert retry(ids[0]).json()["results"] == {str(ids[0]): "done", str(ids[1]): "failed"}
+    assert retry(ids[0]).status_code == 409
+    assert retry(ids[1]).json()["success"] == 2
+    with session_factory() as db:
+        assert db.scalar(select(func.count()).select_from(AnnotationEvent)) == 2

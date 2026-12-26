@@ -68,6 +68,7 @@ jobs:
         run: |
           npm ci
           npx --no-install prettier --check src tests vite.config.js playwright.config.js
+          npm run typecheck
           npm run build
           npx --no-install playwright install --with-deps chromium
           npm test

@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 27 · feat/sprint-27 từ db7b315
+
+R27.1–3 tách LibraryTable, Choices, PlanDetail và contracts.ts. Thêm API retry và tests/sprint27.spec.js. npm run typecheck bắt TS2322 trên bản đổi kiểu. Build đạt. Pytest tests/test_plans.py đạt 8 ca, Ruff đạt. Playwright Chrome trên build sau sửa focus menu đạt 19, bỏ qua E5. Kiểm tra CI trên PR trước khi hợp nhất. Chưa thử thiết bị thật hoặc phát hành.
+
 ## Sprint 26 · feat/sprint-26 từ abe4215
 
 R26.1–3 xem docs/ops26.md, tests/drill26.py, telemetry.py, rollback26.sh, lab26.yml. cfn-lint và docker compose config đạt. pytest test_telemetry đạt với Moto SNS/SQS. SQLite đạt 251 ca. PR #21 lần 51980326278 phục hồi 2 tệp, 2 mô hình và 1 lần rút quyền. Quay lui 12 giây. Chạy lại CI sau khi sửa cảnh báo SQLAlchemy và thêm ca mất tệp, hỏng mô hình. Không chạy AWS thật hoặc duyệt triển khai thực.
