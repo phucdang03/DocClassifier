@@ -1,5 +1,7 @@
 # Điểm cần theo dõi
 
+- Desktop 26/12/2026. Frontend lab109 tự khởi động lặp, nginx báo /run/docclassifier/edge.sock đang được sử dụng. Kiểm tra tiến trình giữ socket trước khi sửa. Hai luồng Playwright chạy riêng với Vite.
+
 - S22 tìm nội dung tối đa 40 tệp ứng viên và trả 4 trích dẫn. Nhận diện hợp đồng khi thiếu loại đã xác nhận có thể sai. Chưa kiểm chứng với nhà cung cấp thật.
 
 - S21 dùng tập tổng hợp nhỏ. E5 cần khoảng 1,3 GiB RAM trong phép đo, quét chính xác và chưa có chỉ mục gần đúng. Chưa đánh giá trên kho lớn. PDF cũ và bản sửa OCR có thể thiếu số trang.

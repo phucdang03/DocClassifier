@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Trợ lý lập kế hoạch · Sprint 23](docs/agent.md) hỗ trợ xem trước thay đổi ngay trong thư viện.
+
 [![DocClassifier CI](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml)
 [Hướng dẫn sử dụng](docs/dashboard.md) · [Kế hoạch phát triển](docs/memory/ROADMAP.md) · [Lịch sử thay đổi](CHANGELOG.md)
 

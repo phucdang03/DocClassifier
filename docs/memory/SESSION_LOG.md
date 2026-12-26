@@ -1,5 +1,13 @@
 # Nhật ký bàn giao
 
+## Sprint 23 · feat/sprint-23 từ 2eaf0af
+
+Thêm app/services/agent.py, api/routes/agent.py, frontend/src/agent.jsx và kiểm thử. Ruff, pytest tests/test_agent.py (3 đạt), build và Playwright agent.spec.js đạt cục bộ. Đối chiếu toàn bộ PostgreSQL và Docker qua CI. Không dùng provider thật. Chưa triển khai. Kế tiếp R24.1.
+
+## Sprint 23 • Chuẩn bị Desktop 26/12/2026
+
+Nhánh feat/sprint-23 từ main 2eaf0af. Thêm docs/sprint23 với kế hoạch, bộ mẫu và kết quả. Chạy alembic check, pytest, npm ci, vite build, Playwright, benchmark_search và python docs/sprint23/check_cases.py. Chi tiết tại [biên bản](../sprint23/VERIFICATION.md). 14 tình huống đã kiểm tra dữ liệu đầu vào. Chưa chạy API Sprint 23. Chưa đẩy nhánh. Tiếp theo R23.1.
+
 ## Sprint 22 • Cloud • feat/sprint-22
 
 Cơ sở main afc4c99. R22.1–3 thêm API và giao diện answers, chia sẻ hạn mức provider với analysis, bổ sung phạm vi tìm E5 và trang đầu PDF. Không đổi schema. Chạy Ruff, Prettier, npm ci, npm run build, pytest tests/test_answers.py tests/test_analysis.py tests/test_semantic.py, Chromium answers.spec.js với E5 và pgvector thật trên DB tạm. TC22.1–3 kiểm tra TXT, PDF hai trang, thiếu nguồn, sai quyền, phiên bản và ranh giới tháng. Chỉ dùng LLM giả lập. Xem CI của PR cho kiểm thử toàn bộ. Sau khi gộp tiếp tục S23.

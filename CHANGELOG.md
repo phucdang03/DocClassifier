@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 23 thêm [trợ lý lập kế hoạch](docs/agent.md) để đọc, xem trước nhãn và thư mục, giới hạn bước và từ chối lệnh ghi.
+
 ## Sprint 22
 
 [Hỏi đáp có nguồn](docs/answers.md), mở PDF tại trang dẫn chứng, tô sáng văn bản và tra hợp đồng hết hạn tháng tới. Dùng chung hạn mức với Phân tích, giữ Alembic 0019.

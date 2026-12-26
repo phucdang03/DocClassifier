@@ -1,5 +1,5 @@
 # Tiếp theo
 
-1. Kiểm tra PR feat/sprint-22 và CI trước khi gộp. Đồng bộ main sau khi gộp.
-2. S23 đăng ký công cụ đọc, giới hạn số bước và lập kế hoạch thay đổi có thể kiểm tra. Chưa thực thi kế hoạch trong S23.
-3. TC18.1–3 vẫn mở đến S28. Có thể thử với người dùng trên máy riêng. Chỉ đo trên máy đích khi được phép. Chốt thời hạn xử lý bản sao và tiêu chí phục hồi trước phát hành.
+1. Đối chiếu CI của Sprint 23.
+2. Sprint 24 cần xác nhận đúng phiên bản, kiểm tra quyền lại và chống thực thi lặp.
+3. Giữ TC18.1–3 mở và xử lý riêng lỗi socket lab109.
