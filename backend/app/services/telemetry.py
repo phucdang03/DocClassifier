@@ -109,7 +109,9 @@ def usage(data):
 
 def queue_age(db):
     oldest = db.scalar(
-        select(func.min(Document.created_at)).where(Document.status.in_(["uploaded", "extracting"]))
+        select(func.min(Document.created_at)).where(
+            Document.status.in_(["uploaded", "extracting"]), Document.trashed_at.is_(None)
+        )
     )
     now = datetime.now(UTC)
     if oldest and oldest.tzinfo is None:

@@ -44,7 +44,7 @@ def withdrawals(db):
     return set(
         db.execute(
             select(c.document_id, c.label_set_id, c.revision).where(c.withdrawn_at.is_not(None))
-        ).tuples()
+        )
     )
 
 

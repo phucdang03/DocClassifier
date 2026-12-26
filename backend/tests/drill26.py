@@ -86,6 +86,18 @@ def test_restore(source, client, case, pair, session_factory, storage_dir, monke
         db.commit()
         verify_revocations(db, latest)
         clean = inventory(db, store)
+        duration = time.monotonic() - started
+        artifact = next((dest / "models").glob("*.joblib"))
+        content = artifact.read_bytes()
+        artifact.write_bytes(b"corrupt")
+        with pytest.raises(OSError, match="checksum"):
+            compare(db, store, clean)
+        artifact.write_bytes(content)
+        key = db.scalar(select(Document.storage_path))
+        store.remove(key)
+        with pytest.raises(OSError):
+            compare(db, store, clean)
+        store.create(key, source.read(key))
         db.scalar(select(Label)).name = "wrong"
         db.flush()
         with pytest.raises(ValueError, match="Snapshot mismatch"):
@@ -93,6 +105,6 @@ def test_restore(source, client, case, pair, session_factory, storage_dir, monke
         db.rollback()
         compare(db, store, clean)
         print(
-            f"PASS TC26.1 files={count} lost_files=0 withdrawals={len(latest)} models=2 recovery_s={time.monotonic() - started:.3f} snapshot_age_s={started - cut:.3f}"
+            f"PASS TC26.1 files={count} lost_files=0 withdrawals={len(latest)} models=2 recovery_s={duration:.3f} snapshot_age_s={started - cut:.3f}"
         )
     engine.dispose()
