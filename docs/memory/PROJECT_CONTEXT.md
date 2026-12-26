@@ -2,7 +2,9 @@
 
 DocClassifier giúp người dùng hiểu, gán nhãn, tìm lại và sắp xếp tài liệu. Hướng phát triển tiếp theo là trợ lý có thể trả lời bằng dẫn chứng và soạn kế hoạch thay đổi để người dùng kiểm tra trước khi thực hiện. Vẫn giữ hai vai trò User và Admin.
 
-**Mốc đã kiểm tra** · main 5fb492a sau PR #12, Sprint 18, Alembic 0017. Đã có React, FastAPI, PostgreSQL, OCR, gợi ý TF-IDF, bộ nhãn cá nhân, tìm theo cụm từ và kiểm thử CI. E5 mới được đo thử. Image có pgvector chưa đồng nghĩa ứng dụng đã lập chỉ mục vector. Tích hợp LLM, RAG, công cụ của trợ lý và AWS là kế hoạch. Chưa phát hành 1.0.0.
+**Hồ sơ hiện hành** · Xem [Sprint 28](../sprint28.md) cho trạng thái theo tính năng và giới hạn kiểm thử.
+
+**Mốc lịch sử** · main 5fb492a sau PR #12, Sprint 18, Alembic 0017. Đã có React, FastAPI, PostgreSQL, OCR, gợi ý TF-IDF, bộ nhãn cá nhân, tìm theo cụm từ và kiểm thử CI. E5 mới được đo thử. Image có pgvector chưa đồng nghĩa ứng dụng đã lập chỉ mục vector. Tích hợp LLM, RAG, công cụ của trợ lý và AWS là kế hoạch. Chưa phát hành 1.0.0.
 
 Tình huống xuyên suốt là một người tải hợp đồng thuê nhà, kiểm tra tiền cọc và ngày hết hạn, xem nguồn, xác nhận nhãn và tìm lại hợp đồng. Trợ lý có thể đề xuất sắp xếp nhiều tệp. Chỉ chủ sở hữu được xác nhận thay đổi trong kho riêng.
 

@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit && node tests/typecheck.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "playwright test"
+    "test": "playwright test",
+    "demo": "playwright test tests/demo28.spec.js --repeat-each=2 --reporter=list"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "latest",

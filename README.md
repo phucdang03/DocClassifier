@@ -1,5 +1,23 @@
 # DocClassifier
 
+[Hồ sơ nghiệm thu Sprint 28](docs/sprint28.md) · [Tệp demo](docs/pilot/demo28.txt) · [Biên bản và sơ đồ](docs/sprint28.md#đối-chiếu-đóng-góp)
+
+## Trình diễn trên dữ liệu mẫu
+
+Dùng bản sao sạch, Python 3.12 trong môi trường ảo đã kích hoạt với lệnh python, Node.js 22 và npm. Chạy tại thư mục gốc với TEST_POSTGRES_URL, E5_DIR và UI_TEST_BUILD chưa đặt. Máy chủ thử dùng SQLite tạm trên loopback, dữ liệu tự dọn khi kết thúc.
+
+~~~bash
+python -m pip install -r backend/requirements-dev.txt
+cd frontend
+npm ci
+npx --no-install playwright install chromium
+npm run demo
+~~~
+
+Hai lượt kiểm tra độc lập qua trình duyệt sẽ tải demo28.txt, lưu nhãn Giáo dục, tìm “hoc bong mua thu” và mở lại. Kết quả mong đợi là 2 passed. Để xem trình duyệt, dùng `npm run demo -- --headed`. Xem hướng dẫn bên dưới để chạy ứng dụng tương tác.
+
+## Chức năng chính
+
 Sprint 27 · Trong bản nháp kế hoạch, chọn tất cả rồi bỏ từng tệp, xác nhận và thực hiện. Khi ghi lỗi, chọn Thử lại ngay tại tệp đó. Xem [quy trình](docs/plans.md).
 
 [Sprint 26 · Vận hành và phục hồi trong CI](docs/ops26.md) dùng dữ liệu tổng hợp.
@@ -13,7 +31,7 @@ Sprint 27 · Trong bản nháp kế hoạch, chọn tất cả rồi bỏ từng
 
 DocClassifier là ứng dụng web phân loại nhiều nhãn cho một tài liệu. Người dùng tải lên PDF có lớp chữ, DOCX hoặc TXT, đọc nội dung trích xuất, gán nhãn và phản hồi đề xuất của mô hình. Mỗi người có thể tự quản lý bộ nhãn cá nhân. Admin quản lý danh mục chung, kiểm duyệt và huấn luyện mô hình theo từng bộ nhãn.
 
-**Sprint 24 · Alembic 0020 · Chưa phát hành v1.0.0**
+**Sprint 28 · Alembic 0020 · Chưa phát hành v1.0.0**
 
 [Biên bản nghiệm thu và cách chạy lại](docs/acceptance.md) gồm HTTPS cục bộ, tải, phục hồi PostgreSQL và mẫu thử người dùng. Cần nghiệm thu trên máy đích và với người dùng thật trước khi phát hành.
 

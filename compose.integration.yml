@@ -41,4 +41,4 @@ services:
         condition: service_healthy
       postgres-test:
         condition: service_healthy
-    command: ["sh", "-c", "python -m pytest -q -s tests/test_ocr_quality.py && python -m pytest -q -s tests/test_telemetry.py && python -m pytest -q --ignore=tests/test_ocr_quality.py --ignore=tests/test_telemetry.py && python -m pytest -q tests/verify_postgres.py && python -m pytest -q -s tests/drill26.py"]
+    command: ["sh", "-c", "python -m pytest -q -s tests/test_ocr_quality.py tests/evaluation28.py && python -m pytest -q -s tests/test_telemetry.py && python -m pytest -q --ignore=tests/test_ocr_quality.py --ignore=tests/test_telemetry.py && python -m pytest -q tests/verify_postgres.py && python -m pytest -q -s tests/drill26.py"]

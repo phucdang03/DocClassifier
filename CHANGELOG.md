@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 28 thêm [hồ sơ nghiệm thu](docs/sprint28.md), demo lặp lại, đối chứng 40 tệp tổng hợp, báo cáo trợ giúp và rà soát bằng chứng trước phát hành.
+
 Sprint 27 thêm chọn nhiều tệp và thử lại từng tệp lỗi trong kế hoạch. Cải thiện menu, hộp thoại bàn phím và thư viện màn hình hẹp. Thêm TypeScript cho các thành phần đã tách.
 
 Sprint 26 thêm diễn tập phục hồi PostgreSQL và S3, chỉ số CloudWatch tùy chọn và quay lui theo SHA trong lab tạm.
