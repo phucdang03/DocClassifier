@@ -17,6 +17,8 @@ def main():
             DATABASE_URL="sqlite:///" + (Path(tmp) / "test.db").as_posix(),
             SECRET_KEY=secrets.token_hex(32),
             STORAGE_DIR=tmp,
+            ORIGINAL_STORE="disk",
+            LAB_LOG_GROUP="",
             LLM_ENABLED="true",
             LLM_API_KEY="fake-key",
             LLM_INPUT_USD_PER_MILLION="1",

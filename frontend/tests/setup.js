@@ -4,6 +4,7 @@ import { createServer, preview } from "vite";
 
 export default async function setup() {
   const port = Number(process.env.UI_TEST_PORT);
+  process.env.VITE_API_URL = "/api";
   process.env.DOC_API_PROXY = "http://127.0.0.1:" + port;
   const child = spawn("python", ["-m", "tests.dashboard_server"], {
     cwd: "../backend",

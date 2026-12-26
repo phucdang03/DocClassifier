@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 28 · feat/sprint-28 từ 4943d5e
+
+R28.1–3 xem docs/sprint28.md. python -m unittest discover -s scripts đạt 30 ca. Playwright demo28.spec.js lặp hai lượt đạt trên Chrome. pilot_baseline đạt 11/40 Hit@3 với 25 câu trống. CI chạy evaluation28.py trong Docker và kiểm tra lại TC18.1–2. Chưa có UAT độc lập, dữ liệu được phép và kết quả trên máy đích. Hoãn phát hành.
+
 ## Sprint 27 · feat/sprint-27 từ db7b315
 
 R27.1–3 tách LibraryTable, Choices, PlanDetail và contracts.ts. Thêm API retry và tests/sprint27.spec.js. npm run typecheck bắt TS2322 trên bản đổi kiểu. Build đạt. Pytest tests/test_plans.py đạt 8 ca, Ruff đạt. Playwright Chrome trên build sau sửa focus menu đạt 19, bỏ qua E5. Kiểm tra CI trên PR trước khi hợp nhất. Chưa thử thiết bị thật hoặc phát hành.

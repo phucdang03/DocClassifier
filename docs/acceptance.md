@@ -1,6 +1,6 @@
 # Sprint 18 • Biên bản nghiệm thu trước phát hành
 
-**Trạng thái hiện tại: chưa đủ bằng chứng để phát hành 1.0.0.** Máy thử dùng schema 0017 và dữ liệu tự soạn. CI tạo gói ứng viên. Chỉ chủ dự án mới quyết định phát hành sau khi xem kết quả trên máy đích, ý kiến người dùng và phương án xử lý bản sao.
+**Biên bản lịch sử.** Xem [Sprint 28](sprint28.md) cho quyết định mới nhất. Máy thử Sprint 18 dùng schema 0017 và dữ liệu tự soạn. CI tạo gói ứng viên. Chỉ chủ dự án mới quyết định phát hành sau khi xem kết quả trên máy đích, ý kiến người dùng và phương án xử lý bản sao.
 
 | Yêu cầu | Bằng chứng trong Cloud | Còn thiếu |
 |---|---|---|
@@ -43,7 +43,7 @@ Mời 5 người độc lập dùng tài khoản mới. Giao mỗi người cùn
 
 Đánh giá riêng 30–50 tệp được phép. Gán mã ẩn danh, tránh tệp trùng. Chốt nhãn đúng trước khi xem gợi ý. Dùng cùng phiên bản và bộ nhãn cho cả đợt, ghi ba nhãn đầu trước khi người dùng chỉnh sửa. Không ghi tên thật, tên tệp, văn bản hay token vào CSV. Lưu ngoài Git. Dùng bản sao [mẫu người dùng](pilot/people.csv) và [mẫu tài liệu](pilot/files.csv).
 
-- people.csv dùng 1 cho đạt, 0 cho chưa đạt. Một dòng mỗi người.
+- people.csv dùng 1 cho đạt, 0 cho chưa đạt. Một dòng mỗi người. Ghi số lần trợ giúp ở help_events, kể cả 0. Nếu có trợ giúp, independent phải là 0. Mẫu cũ thiếu cột này vẫn tổng hợp được nhưng chưa đủ bằng chứng cho Sprint 28.
 - files.csv dùng permitted bằng 1 sau khi đã kiểm tra quyền. kind nhận pdf, scan, txt hoặc docx. expected chứa một hay nhiều mã nhãn phân cách bằng dấu |. first, second, third là mã theo thứ tự, để trống từ vị trí thiếu. Dùng mã chữ Latin không dấu, số, gạch ngang hoặc gạch dưới.
 - Khi có lỗi, để trống ba gợi ý và chọn error trong upload, extraction, ocr, timeout, other. Khi không có gợi ý và không có lỗi, để trống cả bốn trường. Hit@3 tính số tệp có ít nhất một nhãn đúng trong ba vị trí đầu trên tổng số tệp, kể cả tệp lỗi.
 
