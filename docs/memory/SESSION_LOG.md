@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 26 · feat/sprint-26 từ abe4215
+
+R26.1–3 xem docs/ops26.md, tests/drill26.py, telemetry.py, rollback26.sh, lab26.yml. cfn-lint và docker compose config đạt. pytest test_telemetry đạt với Moto SNS/SQS. Chạy CI trên PR để kiểm tra hai máy PostgreSQL và phục hồi backend. Không chạy AWS thật hoặc duyệt triển khai thực.
+
 ## Sprint 25 · feat/sprint-25 từ 1beb16c
 
 R25.1–3 thêm aws-lab.yml, compose.aws.yml, scripts/lab25.sh, services/originals.py, copy_originals và verify_originals. Đã chạy cfn-lint, docker compose config, Ruff và 27 unittest scripts đạt. Pytest SQLite với Moto đạt 250 ca sau khi sửa chỗ gọi role_client, để OCR tiếng Việt cho CI. Kiểm tra CI trên PR trước khi hợp nhất. Chưa xác minh AWS thật.

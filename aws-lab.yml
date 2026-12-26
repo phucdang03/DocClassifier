@@ -126,6 +126,12 @@ Resources:
           printf 'DC_BUCKET=%s\nDC_REGION=%s\n' '${Originals}' '${AWS::Region}' > .env.lab
           bash scripts/lab25.sh start
 Outputs:
+  AppGroup:
+    Condition: Approved
+    Value: !Ref Firewall
+  AppRole:
+    Condition: Approved
+    Value: !Ref Role
   Bucket:
     Value: !Ref Originals
   Instance:

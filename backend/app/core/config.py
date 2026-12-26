@@ -1,16 +1,17 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(hide_input_in_errors=True, env_file=".env", extra="ignore")
 
     agent_max_steps: int = Field(default=12, ge=1, le=32)
     agent_timeout_seconds: float = Field(default=8, gt=0, le=60)
     agent_budget_micro_usd: int = Field(default=0, ge=0)
+    lab_log_group: str = ""
     database_url: str
     e5_dir: Path | None = None
     llm_enabled: bool = False
@@ -36,6 +37,20 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 10 * 1024 * 1024  # 10 MB
     max_pdf_pages: int = 300  # chỉ đọc tối đa số trang này
     max_text_chars: int = 2_000_000  # cắt bớt text vượt ngưỡng này
+
+    @model_validator(mode="after")
+    def check_lab(self):
+        if self.lab_log_group:
+            from sqlalchemy.engine import make_url
+
+            url = make_url(self.database_url)
+            if (
+                url.drivername != "postgresql+psycopg"
+                or url.query.get("sslmode") != "verify-full"
+                or url.query.get("sslrootcert") != "/run/rds-ca.pem"
+            ):
+                raise ValueError("Lab requires verified RDS TLS")
+        return self
 
 
 settings = Settings()

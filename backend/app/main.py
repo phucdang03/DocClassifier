@@ -31,7 +31,7 @@ from app.api.routes import (
 )
 from app.core.config import settings
 from app.core.database import get_session_factory
-from app.services import e5
+from app.services import e5, telemetry
 from app.services import semantic as indexing
 from app.services.documents import recover_expired, run_extraction
 from app.services.jobs import run_training
@@ -39,6 +39,8 @@ from app.services.jobs import run_training
 
 def _recover(factory):
     with factory() as db:
+        if settings.lab_log_group:
+            telemetry.queue_age(db)
         count = recover_expired(db)
         if count:
             logging.getLogger(__name__).warning("Đã thu hồi %d tác vụ quá hạn", count)
@@ -102,6 +104,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="DocClassifier API", lifespan=lifespan)
+app.middleware("http")(telemetry.observe)
 
 
 @app.exception_handler(RequestValidationError)

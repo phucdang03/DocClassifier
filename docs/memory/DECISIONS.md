@@ -1,5 +1,7 @@
 # Quyết định
 
+- S26 theo yêu cầu chỉ chạy CI và dữ liệu giả, không cấp tài nguyên tính phí. Không tự đặt mục tiêu RTO/RPO. Giữ triển khai thủ công ở runner tạm, cần duyệt độc lập.
+
 - S25 chỉ dùng vai trò EC2 cho kho S3. Liên kết qua API kiểm tra lại chủ sở hữu. Chỉ chuyển sau đối soát ngoại tuyến, giữ nguồn để quay lại. Không tự tạo tài nguyên tính phí.
 
 - Sprint 24 lưu kết quả theo ID tệp trong cùng hàng kế hoạch. Khóa hàng PostgreSQL và ghi riêng mỗi tệp. Hạn 15 phút, chỉ chủ được duyệt. Không lưu trích đoạn vào lịch sử.

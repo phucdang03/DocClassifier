@@ -15,6 +15,21 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  postgres-recovery:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: doc_test
+      POSTGRES_USER: tester
+      POSTGRES_PASSWORD: local-temporary-test
+    volumes:
+      - ./backend/tests/init_vector.sql:/docker-entrypoint-initdb.d/21-vector.sql:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tester -d doc_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
   tests:
     build:
       context: ./backend
@@ -22,6 +37,8 @@ services:
     environment:
       TEST_POSTGRES_URL: postgresql+psycopg://tester:local-temporary-test@postgres-test:5432/doc_test
     depends_on:
+      postgres-recovery:
+        condition: service_healthy
       postgres-test:
         condition: service_healthy
-    command: ["sh", "-c", "python -m pytest -q -s tests/test_ocr_quality.py && python -m pytest -q --ignore=tests/test_ocr_quality.py && python -m pytest -q tests/verify_postgres.py"]
+    command: ["sh", "-c", "python -m pytest -q -s tests/test_ocr_quality.py && python -m pytest -q -s tests/test_telemetry.py && python -m pytest -q --ignore=tests/test_ocr_quality.py --ignore=tests/test_telemetry.py && python -m pytest -q tests/verify_postgres.py && python -m pytest -q -s tests/drill26.py"]

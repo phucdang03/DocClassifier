@@ -1,0 +1,137 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Optional lab only. One per account and region. Review charges before creation.
+Parameters:
+  Vpc: {Type: AWS::EC2::VPC::Id}
+  Subnets: {Type: "List<AWS::EC2::Subnet::Id>"}
+  AppGroup: {Type: AWS::EC2::SecurityGroup::Id}
+  AppRole: {Type: String}
+  NotifyEmail: {Type: String, NoEcho: true}
+Resources:
+  SubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Two private AZs
+      SubnetIds: !Ref Subnets
+  DbGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: PostgreSQL from application only
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref AppGroup}
+  DbAccess:
+    Type: AWS::EC2::SecurityGroupEgress
+    Properties:
+      GroupId: !Ref AppGroup
+      DestinationSecurityGroupId: !Ref DbGroup
+      IpProtocol: tcp
+      FromPort: 5432
+      ToPort: 5432
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      EngineVersion: "16"
+      DBInstanceClass: db.t4g.micro
+      DBSubnetGroupName: !Ref SubnetGroup
+      VPCSecurityGroups: [!Ref DbGroup]
+      PubliclyAccessible: false
+      MasterUsername: labadmin
+      ManageMasterUserPassword: true
+      DBName: lab26
+      StorageEncrypted: true
+      StorageType: gp3
+      AllocatedStorage: "20"
+      BackupRetentionPeriod: 7
+      CopyTagsToSnapshot: true
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  Writer:
+    Type: AWS::IAM::Policy
+    Properties:
+      Roles: [!Ref AppRole]
+      PolicyName: Lab26Events
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: [logs:CreateLogStream, logs:PutLogEvents]
+            Resource: !GetAtt Logs.Arn
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - {Protocol: email, Endpoint: !Ref NotifyEmail}
+  Publish:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref Alerts]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudwatch.amazonaws.com}
+            Action: sns:Publish
+            Resource: !Ref Alerts
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+  ProviderErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: DocClassifier/Lab
+      MetricName: ProviderErrors
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Threshold: 1
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  QueueAgeSecondsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: DocClassifier/Lab
+      MetricName: QueueAgeSeconds
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Threshold: 120
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  LatencyMsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: DocClassifier/Lab
+      MetricName: LatencyMs
+      ExtendedStatistic: p95
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Threshold: 1500
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+  ServerErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: DocClassifier/Lab
+      MetricName: ServerErrors
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Threshold: 3
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+Outputs:
+  Endpoint:
+    Value: !GetAtt Database.Endpoint.Address
+  LogGroup:
+    Value: !Ref Logs
+  Topic:
+    Value: !Ref Alerts

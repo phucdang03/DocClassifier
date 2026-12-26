@@ -141,7 +141,13 @@ async def request_model(excerpt, prompt=PROMPT):
                 body.extend(block)
                 if len(body) > 65536:
                     raise ValueError
-            choice = json.loads(body)["choices"][0]
+            from app.services.telemetry import usage
+
+            data = json.loads(body)
+            if not isinstance(data, dict):
+                raise ValueError
+            usage(data.get("usage"))
+            choice = data["choices"][0]
             if choice["finish_reason"] != "stop" or not isinstance(
                 choice["message"]["content"], str
             ):

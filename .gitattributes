@@ -1,1 +1,2 @@
 scripts/lab25.sh text eol=lf
+scripts/rollback26.sh text eol=lf

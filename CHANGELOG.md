@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 26 thêm diễn tập phục hồi PostgreSQL và S3, chỉ số CloudWatch tùy chọn và quay lui theo SHA trong lab tạm.
+
 Sprint 25 thêm [lab AWS](docs/aws-lab.md), kho S3 tùy chọn, liên kết tải 60 giây và đối soát hai chiều. Đĩa vẫn là mặc định. Không đổi schema.
 
 Sprint 24 thêm [xác nhận, hủy và tiếp tục kế hoạch](docs/plans.md). Cần Alembic 0020.
