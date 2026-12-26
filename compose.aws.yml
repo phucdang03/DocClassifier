@@ -1,0 +1,26 @@
+services:
+  gateway:
+    networks: [edge]
+    ports: !override ["127.0.0.1:8443:443"]
+    environment:
+      DC_DOMAIN: localhost
+  backend:
+    build:
+      target: aws
+    environment:
+      ORIGINAL_STORE: ${DC_ORIGINAL_STORE:-s3}
+      S3_BUCKET: ${DC_BUCKET:?Private bucket required}
+      S3_REGION: ${DC_REGION:?Region required}
+    networks: [default, storage]
+    command:
+      - sh
+      - -ec
+      - |
+        alembic upgrade head
+        python -m app.scripts.verify_originals
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --no-access-log
+networks:
+  default:
+    internal: true
+  storage: {}
+  edge: {}

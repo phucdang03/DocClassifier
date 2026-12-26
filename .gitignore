@@ -19,3 +19,4 @@ frontend/playwright-report/
 *.tar.gz
 /.vscode/
 .env.production
+.env.lab

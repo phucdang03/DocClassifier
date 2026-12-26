@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Sprint 25 · Lab AWS riêng](docs/aws-lab.md) dùng dữ liệu tổng hợp. Phải duyệt chi phí trước khi tạo tài nguyên.
+
 [Trợ lý](docs/agent.md) hỗ trợ xem trước và [thực hiện thay đổi có xác nhận](docs/plans.md).
 
 [![DocClassifier CI](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phucdang03/DocClassifier/actions/workflows/ci.yml)

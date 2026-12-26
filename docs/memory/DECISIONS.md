@@ -1,5 +1,7 @@
 # Quyết định
 
+- S25 chỉ dùng vai trò EC2 cho kho S3. Liên kết qua API kiểm tra lại chủ sở hữu. Chỉ chuyển sau đối soát ngoại tuyến, giữ nguồn để quay lại. Không tự tạo tài nguyên tính phí.
+
 - Sprint 24 lưu kết quả theo ID tệp trong cùng hàng kế hoạch. Khóa hàng PostgreSQL và ghi riêng mỗi tệp. Hạn 15 phút, chỉ chủ được duyệt. Không lưu trích đoạn vào lịch sử.
 
 - R23.1–3 sử dụng schema chặt và mẫu câu tiếng Việt cục bộ. Tách ba công cụ đọc khỏi kế hoạch tạm, lấy quyền từ phiên. Không lưu hay thực thi đề xuất trong Sprint 23.

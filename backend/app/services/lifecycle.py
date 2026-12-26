@@ -8,9 +8,8 @@ from fastapi import HTTPException, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.core.config import settings
 from app.models import DatasetItem, Document, ModelVersion, TrainingContribution
-from app.services.documents import UPLOAD_SUBDIR, absolute_path
+from app.services import originals
 
 COPIES = "Bản sao lưu và bản đã xuất không tự xóa. Chưa xác định ngày xóa các bản này."
 TYPES = {
@@ -20,18 +19,9 @@ TYPES = {
 }
 
 
-def checked_path(doc):
-    root = settings.storage_dir.resolve()
-    path = absolute_path(doc)
-    if path.is_symlink() or path.resolve().parent != root / UPLOAD_SUBDIR:
-        raise HTTPException(409, "Vị trí tệp không hợp lệ")
-    return path
-
-
 def original(doc):
-    path = checked_path(doc)
     try:
-        data = path.read_bytes()
+        data = originals.current().read(doc.storage_path)
     except OSError as exc:
         raise HTTPException(409, "Không đọc được bản gốc") from exc
     if hashlib.sha256(data).hexdigest() != doc.content_hash:
@@ -125,18 +115,20 @@ def purge(db, user, doc_id):
     info = retention(db, doc)
     if info["blocked"]:
         raise HTTPException(409, info)
-    checked_path(doc)
+    try:
+        originals.key(doc.storage_path)
+    except OSError as exc:
+        raise HTTPException(409, "Vị trí tệp không hợp lệ") from exc
     # Commit the irreversible intent before touching storage. A retry can finish
     # after an I/O error or crash without ever restoring a missing file.
     if not doc.purge_pending:
         doc.purge_pending = True
         db.commit()
         doc = trashed(db, user, doc_id)
-    path = checked_path(doc)
     db.delete(doc)
     try:
         db.flush()
-        path.unlink(missing_ok=True)
+        originals.current().remove(doc.storage_path)
         db.commit()
     except (IntegrityError, OSError) as exc:
         db.rollback()

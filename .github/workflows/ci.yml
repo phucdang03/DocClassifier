@@ -101,6 +101,10 @@ jobs:
         run: python scripts/check_edge.py
       - name: TC18.1 Verify TLS, session rotation, permissions and read latency
         run: python scripts/ci_acceptance.py
+      - name: TC25 private lab smoke with synthetic disk and isolated volumes
+        run: |
+          printf 'DC_BUCKET=dc25-ci-dummy\nDC_REGION=us-east-1\nDC_ORIGINAL_STORE=disk\n' > .env.lab
+          bash scripts/lab25.sh smoke
       - name: Remove staging
         if: always()
         run: |

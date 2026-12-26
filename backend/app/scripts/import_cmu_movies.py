@@ -460,6 +460,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None, session_factory=None) -> int:
+    if settings.original_store != "disk":
+        raise RuntimeError("Import on a disk copy before migration")
     args = build_parser().parse_args(argv)
     try:
         if args.label_set_id < 1:

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,6 +29,9 @@ class Settings(BaseSettings):
     extraction_timeout_seconds: int = Field(default=1800, ge=1)
 
     # Upload & trích xuất
+    original_store: Literal["disk", "s3"] = "disk"
+    s3_region: str = ""
+    s3_bucket: str = ""
     storage_dir: Path = Path("storage")  # file lưu tại <storage_dir>/uploads/
     max_upload_bytes: int = 10 * 1024 * 1024  # 10 MB
     max_pdf_pages: int = 300  # chỉ đọc tối đa số trang này
