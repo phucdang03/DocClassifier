@@ -48,6 +48,9 @@ def invoke(db, token, cost, request, verify):
         call.outcome = "connection"
     except (ValueError, KeyError, IndexError, TypeError, RecursionError):
         call.outcome = "invalid"
+    from app.services.telemetry import emit
+
+    emit(ProviderErrors=int(call.outcome != "ok"), ReservedMicroUSD=cost)
     db.commit()
     if call.outcome != "ok":
         code = {"timeout": 504, "rate_limit": 429}.get(call.outcome, 502)

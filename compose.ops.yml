@@ -1,0 +1,11 @@
+# Optional RDS lab. Supply a private PostgreSQL DSN using verify-full.
+services:
+  db:
+    profiles: ["local-only"]
+  backend:
+    depends_on: !reset {}
+    environment:
+      DATABASE_URL: ${DC_RDS_URL:?Missing restricted lab DSN}
+      LAB_LOG_GROUP: ${DC_LOG_GROUP:?Missing dedicated log group}
+    volumes:
+      - ${DC_CA_FILE:?Missing RDS CA bundle}:/run/rds-ca.pem:ro

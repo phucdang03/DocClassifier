@@ -31,3 +31,6 @@ for endpoint in health ready; do
   echo
 done
 echo 'PASS TC25 HTTPS and readiness'
+if [[ $mode == smoke && ${DRILL26:-no} == yes ]]; then
+  source scripts/rollback26.sh
+fi

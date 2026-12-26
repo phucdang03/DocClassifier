@@ -15,12 +15,12 @@ RUN --mount=type=bind,from=wheelhouse,target=/wheels \
     pip install --no-cache-dir --disable-pip-version-check --timeout 90 --find-links=/wheels -r requirements.txt && pip check
 
 FROM dependencies AS tests
-RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 ENV REQUIRE_VIE_OCR=1
 COPY requirements-dev.txt requirements-aws.txt ./
 RUN --mount=type=bind,from=wheelhouse,target=/wheels \
     if [ -n "$(ls -A /wheels)" ]; then export PIP_NO_INDEX=1; fi; \
-    pip install --no-cache-dir --disable-pip-version-check --timeout 90 --find-links=/wheels -r requirements-dev.txt -r requirements-aws.txt "moto[s3]==5.2.7" && pip check
+    pip install --no-cache-dir --disable-pip-version-check --timeout 90 --find-links=/wheels -r requirements-dev.txt -r requirements-aws.txt "moto[s3,sns,sqs]==5.2.7" && pip check
 COPY . .
 
 FROM dependencies AS production

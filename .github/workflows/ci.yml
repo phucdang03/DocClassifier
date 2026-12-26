@@ -83,6 +83,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
@@ -104,7 +105,7 @@ jobs:
       - name: TC25 private lab smoke with synthetic disk and isolated volumes
         run: |
           printf 'DC_BUCKET=dc25-ci-dummy\nDC_REGION=us-east-1\nDC_ORIGINAL_STORE=disk\n' > .env.lab
-          bash scripts/lab25.sh smoke
+          DRILL26=yes bash scripts/lab25.sh smoke
       - name: Remove staging
         if: always()
         run: |

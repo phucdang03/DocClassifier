@@ -1,0 +1,59 @@
+name: Approved disposable lab
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Exact tested main commit
+        required: true
+        type: string
+      run:
+        description: Successful push CI run ID
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+  deployments: read
+concurrency: lab26
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Check source, CI and reviewer gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha }}
+          RUN: ${{ inputs.run }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" == "$GITHUB_SHA" && "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" |
+            jq -e --arg sha "$SHA" '.head_sha==$sha and .event=="push" and .head_branch=="main" and .path==".github/workflows/ci.yml" and .conclusion=="success"'
+          gh api "repos/$GITHUB_REPOSITORY/environments/lab26" |
+            jq -e 'any(.protection_rules[]; .type=="required_reviewers" and .prevent_self_review and (.reviewers|length)>0)'
+  deploy:
+    needs: verify
+    environment: lab26
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Deploy approved package on disposable runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+        run: |
+          set -euo pipefail
+          [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha) == "$GITHUB_SHA" ]]
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "DocClassifier-rc-$GITHUB_SHA"
+          archive="DocClassifier-${GITHUB_SHA:0:12}.tar.gz"
+          jq -e --arg sha "$GITHUB_SHA" --arg file "$archive" '.commit==$sha and .archive==$file and .schema=="0020" and .status=="candidate"' manifest.json
+          echo "$(jq -r .sha256 manifest.json)  $archive" | sha256sum -c -
+          unset GH_TOKEN
+          mkdir lab
+          tar -xzf "$archive" --strip-components=1 -C lab
+          cd lab
+          python3 scripts/init_production.py
+          printf 'DC_BUCKET=dc26-dummy\nDC_REGION=us-east-1\nDC_ORIGINAL_STORE=disk\n' > .env.lab
+          bash scripts/lab25.sh smoke
+          echo "Verified $GITHUB_SHA on disposable lab at $(date -u +%FT%TZ)"

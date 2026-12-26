@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Sprint 26 · Vận hành và phục hồi trong CI](docs/ops26.md) dùng dữ liệu tổng hợp.
+
 [Sprint 25 · Lab AWS riêng](docs/aws-lab.md) dùng dữ liệu tổng hợp. Phải duyệt chi phí trước khi tạo tài nguyên.
 
 [Trợ lý](docs/agent.md) hỗ trợ xem trước và [thực hiện thay đổi có xác nhận](docs/plans.md).
