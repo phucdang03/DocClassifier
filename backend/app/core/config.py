@@ -7,6 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    agent_max_steps: int = Field(default=12,ge=1,le=32)
+    agent_timeout_seconds: float = Field(default=8,gt=0,le=60)
+    agent_budget_micro_usd: int = Field(default=0,ge=0)
     database_url: str
     e5_dir: Path | None = None
     llm_enabled: bool = False

@@ -1,3 +1,3 @@
 # Trạng thái bàn giao
 
-Main 2eaf0af sau PR #17. Nhánh cục bộ feat/sprint-23 có [kế hoạch](../sprint23/PLAN.md) và [kết quả kiểm tra](../sprint23/VERIFICATION.md). Alembic 0019, E5 và pgvector đã thử trên dữ liệu mẫu. Chưa triển khai trợ lý hoặc nâng DB đang dùng. Chưa phát hành.
+Sprint 23 trên feat/sprint-23 từ main 2eaf0af. R23.1–3 có [trợ lý chỉ đọc](../agent.md), Alembic 0019. Chưa triển khai môi trường thật hoặc bật dịch vụ trả phí.

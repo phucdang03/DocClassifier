@@ -1,3 +1,4 @@
+import { Agent } from "./agent";
 import { Answers } from "./answers";
 import { SemanticSearch } from "./semantic";
 import { Batch } from "./jobs";
@@ -270,6 +271,7 @@ export function Documents() {
   return location.hash === "#docs/trash" ? <Trash /> : <Library />;
 }
 function Library() {
+  const [planning, togglePlan] = useState(false);
   const [asking, setAsking] = useState(false);
   const [semantic, toggleSemantic] = useState(false);
   const [term, setTerm] = useState(""),
@@ -332,6 +334,12 @@ function Library() {
     <>
       <Title title="Tài liệu">
         <div className="actions">
+          <button
+            aria-expanded={planning}
+            onClick={() => togglePlan(!planning)}
+          >
+            {planning ? "Đóng trợ lý" : "Trợ lý"}
+          </button>
           <button aria-expanded={asking} onClick={() => setAsking(!asking)}>
             {asking ? "Đóng hỏi đáp" : "Hỏi đáp"}
           </button>
@@ -347,6 +355,7 @@ function Library() {
           <UploadButton />
         </div>
       </Title>
+      {planning && <Agent key={sid} sid={sid} />}
       {asking && (
         <div className="card">
           <Answers />
