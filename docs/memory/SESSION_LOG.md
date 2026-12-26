@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 22 • Cloud • feat/sprint-22
+
+Cơ sở main afc4c99. R22.1–3 thêm API và giao diện answers, chia sẻ hạn mức provider với analysis, bổ sung phạm vi tìm E5 và trang đầu PDF. Không đổi schema. Chạy Ruff, Prettier, npm ci, npm run build, pytest tests/test_answers.py tests/test_analysis.py tests/test_semantic.py, Chromium answers.spec.js với E5 và pgvector thật trên DB tạm. TC22.1–3 kiểm tra TXT, PDF hai trang, thiếu nguồn, sai quyền, phiên bản và ranh giới tháng. Chỉ dùng LLM giả lập. Xem CI của PR cho kiểm thử toàn bộ. Sau khi gộp tiếp tục S23.
+
 ## Sprint 21 • Cloud • feat/sprint-21
 
 Cơ sở main 7a98971. R21.1–3 bổ sung models/chunk, services/semantic, API, frontend, migration 0019, compose.semantic.yml và docs/semantic.md. Chạy Ruff, Prettier, npm ci, npm run build, python -m unittest discover -s scripts, tests/verify_postgres.py, tests/test_semantic.py và benchmark_search. TC21.1–2 đạt trên PostgreSQL có pgvector. TC21.3 đo riêng từng phương pháp với E5 ONNX thật. Đã thử Chromium tìm chỗ ở từ tài khoản mới và mở đúng hợp đồng trên DB tạm. Xem CI của PR để xác nhận hồi quy. Chưa nghiệm thu dữ liệu thật hay tải lớn. Tiếp tục S22 sau khi gộp.

@@ -1,5 +1,7 @@
 # Dashboard DocClassifier
 
+**[Hỏi đáp](answers.md)** nằm trong Tài liệu và chi tiết từng tệp. Mở nguồn để kiểm tra câu trích dẫn.
+
 **[Tài liệu → Tìm theo nghĩa](semantic.md)** tìm theo cách diễn đạt khác, kèm đoạn trích và vị trí. Tìm từ khóa vẫn là mặc định.
 
 **[Phân tích](analysis.md)** cho phép xem trước đoạn gửi, chi phí và lưu từng trường đã kiểm tra. Dịch vụ bên ngoài mặc định tắt.

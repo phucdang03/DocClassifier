@@ -1,3 +1,4 @@
+import { Answers } from "./answers";
 import { Analysis } from "./analysis";
 import { Correction } from "./jobs";
 import { Original } from "./lifecycle";
@@ -437,27 +438,30 @@ function Extracted({ root }) {
       </section>
       <section className="card">
         <div className="tabs">
-          {["Gán nhãn", "Dự đoán AI", "Lịch sử", "Phân tích"].map((s, i) => (
-            <button
-              key={s}
-              disabled={personal && i === 1}
-              title={
-                personal && i === 1
-                  ? "Bộ cá nhân hỗ trợ Khám phá và gán thủ công"
-                  : undefined
-              }
-              className={tab === i ? "active" : ""}
-              onClick={() => change(i)}
-            >
-              {s}
-            </button>
-          ))}
+          {["Gán nhãn", "Dự đoán AI", "Lịch sử", "Phân tích", "Hỏi đáp"].map(
+            (s, i) => (
+              <button
+                key={s}
+                disabled={personal && i === 1}
+                title={
+                  personal && i === 1
+                    ? "Bộ cá nhân hỗ trợ Khám phá và gán thủ công"
+                    : undefined
+                }
+                className={tab === i ? "active" : ""}
+                onClick={() => change(i)}
+              >
+                {s}
+              </button>
+            ),
+          )}
         </div>
         <div hidden={tab !== 0}>
           <Annotation {...{ ann, labels, root, path }} />
         </div>
         {tab === 1 && <Predictions {...{ ann, labels, root }} />}
         {tab === 2 && <History path={path} />}
+        {tab === 4 && <Answers documentId={Number(root.split("/").pop())} />}
         {tab === 3 && (
           <Analysis root={root} text={content.text} local={() => change(0)} />
         )}

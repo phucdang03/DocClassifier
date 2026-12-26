@@ -102,9 +102,9 @@ def enabled():
     )
 
 
-def estimate(excerpt):
+def estimate(excerpt, prompt=PROMPT):
     # UTF-8 bytes bound byte-pair input tokens. Reserve extra framing and full output.
-    units = len(PROMPT.encode()) + len(excerpt.encode()) + 512
+    units = len(prompt.encode()) + len(excerpt.encode()) + 512
     return math.ceil(
         units * settings.llm_input_usd_per_million
         + OUTPUT_LIMIT * settings.llm_output_usd_per_million
@@ -116,14 +116,14 @@ def sign(user_id, purpose, payload):
     return hmac.digest(settings.secret_key.encode(), raw, hashlib.sha256).hex()
 
 
-async def request_model(excerpt):
+async def request_model(excerpt, prompt=PROMPT):
     timeout = settings.llm_timeout_seconds
     payload = dict(
         model=MODEL,
         store=False,
         max_completion_tokens=OUTPUT_LIMIT,
         response_format={"type": "json_object"},
-        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": excerpt}],
+        messages=[{"role": "system", "content": prompt}, {"role": "user", "content": excerpt}],
     )
     async with (
         asyncio.timeout(timeout),

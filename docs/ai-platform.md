@@ -61,7 +61,9 @@ Chunk lưu document_id, owner_id, text_revision, thứ tự đoạn, trang nếu
 
 Lọc theo chủ, trạng thái và phiên bản ngay trong truy vấn. Kiểm tra lại trước khi dựng ngữ cảnh. Xóa hoặc ẩn tệp phải ngăn truy xuất ngay cả khi chỉ mục chưa cập nhật. Khi khôi phục, chỉ dùng đoạn còn khớp. Đối chiếu tìm từ khóa với vector trước khi chọn cách kết hợp.
 
-###Câu trả lời đề xuất cho S22
+### Câu trả lời S22
+
+Xem [chức năng, hợp đồng API và giới hạn](answers.md).
 
 POST /api/answers nhận câu hỏi và phạm vi tài liệu. Trả answer, citations và missing_evidence. Mỗi trích dẫn phải mở được bằng quyền hiện tại. Khi hỏi danh sách hợp đồng hết hạn, truy vấn SQL trên ngày đã xác nhận, sau đó mới dùng đoạn nguồn để giải thích. Không dùng một số ít đoạn gần nhất để khẳng định danh sách đầy đủ.
 

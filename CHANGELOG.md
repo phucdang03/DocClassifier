@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 22
+
+[Hỏi đáp có nguồn](docs/answers.md), mở PDF tại trang dẫn chứng, tô sáng văn bản và tra hợp đồng hết hạn tháng tới. Dùng chung hạn mức với Phân tích, giữ Alembic 0019.
+
 ## Sprint 21
 
 Thêm [tìm kiếm ngữ nghĩa cục bộ](docs/semantic.md) với E5 và pgvector, lập chỉ mục theo lô, tìm kết hợp và báo cáo so sánh. Nâng Alembic đến 0019. Mặc định giữ tìm kiếm từ khóa.
