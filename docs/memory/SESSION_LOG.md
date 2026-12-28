@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 31 · feat/sprint-31 từ 3f8c45d
+
+R31.1–3 · app/scripts/local_model.py, local_preview.py và tests/test_local_model.py. Ruff đạt. 79 ca Linux đạt trong các nhóm S30 và test_local_model. Đã thử từ chối nhãn sai cho demo28.txt. [Cách chạy và giới hạn](../sprint31.md). Chưa thử Windows hay Agensi. Tiếp theo thử đóng gói skill.
+
 ## Sprint 30 · feat/sprint-30 từ 638d5ec
 
 R30.1–3 · app/scripts/local_preview.py, services/extraction.py và tests/test_local_preview.py. [Hướng dẫn](../sprint30.md). Ruff đạt. 67 ca trong local_preview, extraction, ocr_quality, classifier_core, agent, plans, predictions, training và discovery đạt sau khi cấu hình TESSDATA_PREFIX cho vie và Poppler hệ thống. Demo Học bổng đạt. Chưa thử Windows, PostgreSQL, trình duyệt hoặc Agensi. Tiếp theo duyệt từng tệp.

@@ -1,5 +1,7 @@
 # Quyết định
 
+- S31 dùng JSON dữ liệu, SHA-256 gốc và cùng phiên bản scikit-learn. Tách mô hình cá nhân khỏi joblib web. Chỉ ghi quyết định trong báo cáo. Chưa có cơ chế thực thi hoặc phục hồi tệp vật lý.
+
 - S30 dùng rank của discovery và preview_changes mà không cần tệp mô hình. CLI tắt OCR, tách cấu hình máy chủ khỏi đường đọc byte. Giới hạn một cấp và chỉ tạo JSON mới khi chỉ định.
 
 - S29 tách suy luận và lập kế hoạch trong app/docclassifier_core để Docker hiện tại vẫn đóng gói đủ mã. Kiểm tra quyền, xác nhận và giao dịch thuộc lớp ứng dụng.

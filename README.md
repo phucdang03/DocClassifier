@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Huấn luyện mô hình cục bộ và duyệt nhãn từng tệp](docs/sprint31.md) · Chạy thử bằng PowerShell với dữ liệu mẫu.
+
 [Thử phân loại thư mục cục bộ và xem JSON](docs/sprint30.md) · Python 3.12, không cần khởi động máy chủ.
 
 [Hồ sơ nghiệm thu Sprint 28](docs/sprint28.md) · [Tệp demo](docs/pilot/demo28.txt) · [Biên bản và sơ đồ](docs/sprint28.md#đối-chiếu-đóng-góp)

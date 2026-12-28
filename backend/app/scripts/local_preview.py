@@ -11,7 +11,9 @@ from itertools import islice
 from pathlib import Path
 from types import SimpleNamespace
 
+from app.docclassifier_core.inference import classify_text
 from app.docclassifier_core.planning import preview_changes
+from app.scripts.local_model import load_model
 from app.services.discovery import rank
 from app.services.extraction import ExtractionError, extract_bytes
 
@@ -49,7 +51,7 @@ def read_document(path):
     return extract_bytes(data, path.suffix.lower()[1:])
 
 
-def preview(path, labels):
+def preview(path, labels, model=None):
     try:
         doc = read_document(path)
     except OSError:
@@ -58,9 +60,17 @@ def preview(path, labels):
         return {"status": "no_text_or_invalid"}
     if isinstance(doc, dict):
         return doc
-    suggestions = [
-        {"name": hit["name"], "similarity": hit["score"]} for hit in rank(doc.text, labels)
-    ]
+    if model is not None:
+        scores = classify_text(model, doc.text)["scores"]
+        suggestions = [
+            dict(name=score["name"], probability=score["probability"])
+            for score in scores
+            if score["selected"]
+        ]
+    else:
+        suggestions = [
+            {"name": hit["name"], "similarity": hit["score"]} for hit in rank(doc.text, labels)
+        ]
     changes = preview_changes([], None, matches=True, targets=[s["name"] for s in suggestions])
     return dict(
         status="suggested" if suggestions else "no_match",
@@ -70,7 +80,7 @@ def preview(path, labels):
     )
 
 
-def scan(root, names):
+def scan(root, names, model=None):
     root = root.absolute()
     if any(linked(p.lstat()) for p in (root, *root.parents)) or not root.is_dir():
         raise ValueError("Cần thư mục thật, không qua liên kết.")
@@ -86,31 +96,87 @@ def scan(root, names):
     if len(paths) > MAX_FILES:
         raise ValueError("Quá nhiều tài liệu. Hãy chia nhỏ thư mục.")
     labels = [SimpleNamespace(id=i, name=name, description=None) for i, name in enumerate(names)]
-    items = [dict(file=name, **preview(root / name, labels)) for name in paths]
+    items = [dict(file=name, **preview(root / name, labels, model)) for name in paths]
+    if model is not None:
+        return dict(
+            mode="preview", method="tfidf_logistic", threshold=model["threshold"], items=items
+        )
     return dict(mode="preview", method="tfidf_cosine", items=items)
+
+
+def review(report):
+    """Record explicit decisions only. Never execute an action."""
+    report["mode"] = "review"
+    for item in report["items"]:
+        if item["status"] != "suggested":
+            continue
+        options = item["suggestions"]
+        print(repr(item["file"]), file=sys.stderr)
+        for i, option in enumerate(options, 1):
+            metric = "probability" if "probability" in option else "similarity"
+            print(f"{i}. {option['name']!r} ({metric} {option[metric]:.4f})", file=sys.stderr)
+        while True:
+            print(
+                "Chọn số cách nhau bằng dấu phẩy, a = tất cả, n = từ chối, Enter = bỏ qua",
+                file=sys.stderr,
+                flush=True,
+            )
+            answer = sys.stdin.readline()
+            if not answer:
+                raise ValueError("Duyệt bị gián đoạn. Chưa ghi báo cáo.")
+            answer = answer.strip().lower()
+            if answer in ("", "n", "a"):
+                selected = options if answer == "a" else []
+                break
+            indices = [v.strip() for v in answer.split(",")]
+            if len(set(indices)) == len(indices) and set(indices) <= set(
+                map(str, range(1, len(options) + 1))
+            ):
+                selected = [options[int(index) - 1] for index in indices]
+                break
+            print("Lựa chọn không hợp lệ.", file=sys.stderr)
+        item["decision"] = "accepted" if selected else ("rejected" if answer else "skipped")
+        item["approved_labels"] = [v["name"] for v in selected]
+        item["actions"] = preview_changes([], None, matches=True, targets=item["approved_labels"])[
+            "actions"
+        ]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--model", type=Path, help="Mô hình JSON từ local_model")
+    parser.add_argument("--sha256", help="SHA-256 khi tạo mô hình")
     parser.add_argument(
-        "--label", action="append", required=True, help="Tên nhãn, có thể dùng nhiều lần"
+        "--review", action="store_true", help="Duyệt từng tệp trước khi ghi báo cáo"
     )
+    group.add_argument("--label", action="append", help="Tên nhãn, có thể dùng nhiều lần")
     parser.add_argument("--output", type=Path, help="Tạo tệp JSON mới, mặc định in ra stdout")
     args = parser.parse_args(argv)
-    names = [unicodedata.normalize("NFC", n.strip()) for n in args.label]
+    if bool(args.model) != (args.sha256 is not None):
+        parser.error("--model và --sha256 phải dùng cùng nhau.")
+    if args.output and (args.output.suffix.lower() != ".json" or args.output.exists()):
+        parser.error("Cần tệp .json mới.")
+    names = [unicodedata.normalize("NFC", n.strip()) for n in (args.label or [])]
     if len(names) > 100 or any(not n or len(n) > 100 or not n.isprintable() for n in names):
         parser.error("Tối đa 100 nhãn, mỗi nhãn từ 1 đến 100 ký tự hiển thị.")
     if len(set(n.casefold() for n in names)) != len(names):
         parser.error("Nhãn trùng.")
     try:
-        report = scan(args.directory, names)
+        model = load_model(args.model, args.sha256) if args.model else None
+        report = scan(args.directory, names, model)
+        if model:
+            report["model_sha256"] = args.sha256.lower()
+            report["model_labels"] = list(model["names"].values())
+            if args.review:
+                print("Nhãn mô hình", report["model_labels"], file=sys.stderr)
+        if args.review:
+            review(report)
         data = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode(
             "utf-8", "backslashreplace"
         )
         if args.output:
-            if args.output.suffix.lower() != ".json":
-                parser.error("Đầu ra phải là .json")
             with args.output.open("xb") as out:
                 out.write(data)
         else:

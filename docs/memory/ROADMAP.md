@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 30
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 31
+
+## Sprint 31 · Mô hình cục bộ và duyệt từng tệp
+
+R31.1 huấn luyện từ JSONL. R31.2 xác minh và suy luận JSON. R31.3 duyệt từng đề xuất và xuất kết quả. [Kiểm thử và giới hạn](../sprint31.md).
 
 ## Sprint 30 · CLI cục bộ
 
