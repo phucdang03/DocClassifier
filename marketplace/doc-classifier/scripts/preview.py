@@ -58,7 +58,7 @@ def similarities(text, labels):
     return [sum(doc.get(t, 0) * v for t, v in unit(row).items()) for row in rows[1:]]
 
 
-def rank(text, labels):
+def rank(text, labels, match="phrase"):
     normal = phrase(text)
     plain = fold(normal)
     scores = similarities(text, labels)
@@ -66,7 +66,7 @@ def rank(text, labels):
     hits = []
     for i, name in enumerate(labels):
         target = phrase(name)
-        if target in normal:
+        if match == "overlap" or target in normal:
             score = scores[i]
         elif len(target.split()) >= 2 and fold(target) in plain:
             # Limit accent-insensitive matching to phrases. Single words are ambiguous.
@@ -132,7 +132,7 @@ def linked(info):
     )
 
 
-def inspect_file(path, labels, dir_fd):
+def inspect_file(path, labels, dir_fd, match):
     info = os.stat(path.name if dir_fd is not None else path, dir_fd=dir_fd, follow_symlinks=False)
     if linked(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
         return {"status": "skipped"}
@@ -161,13 +161,13 @@ def inspect_file(path, labels, dir_fd):
     if isinstance(result, dict):
         return result
     text, partial = result
-    suggestions = rank(text, labels)
+    suggestions = rank(text, labels, match)
     return dict(
         status="suggested" if suggestions else "no_match", partial=partial, suggestions=suggestions
     )
 
 
-def scan(root, labels):
+def scan(root, labels, match):
     root = root.absolute()
     if any(linked(p.lstat()) for p in (root, *root.parents)) or not root.is_dir():
         raise ValueError
@@ -187,7 +187,7 @@ def scan(root, labels):
         rows = []
         for path in paths:
             try:
-                result = inspect_file(path, labels, fd)
+                result = inspect_file(path, labels, fd, match)
             except OSError:
                 result = {"status": "unreadable"}
             rows.append(dict(file=path.name, **result))
@@ -201,6 +201,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--label", action="append", required=True)
+    parser.add_argument(
+        "--match",
+        choices=("phrase", "overlap"),
+        default="phrase",
+        help="Require label phrases or allow partial word overlap",
+    )
     args = parser.parse_args()
     labels = [unicodedata.normalize("NFC", s.strip()) for s in args.label]
     if (
@@ -210,10 +216,10 @@ def main():
     ):
         parser.error("Use up to 100 distinct labels with meaningful words, 1–100 characters each.")
     try:
-        items = scan(args.folder, labels)
+        items = scan(args.folder, labels, args.match)
     except (ValueError, OSError):
         parser.error("Check the folder, links and batch limits (100 documents, 2000 entries).")
-    report = dict(mode="preview", method="tfidf_cosine", items=items)
+    report = dict(mode="preview", method="tfidf_cosine", match=args.match, items=items)
     sys.stdout.buffer.write(
         (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf8", "backslashreplace")
     )

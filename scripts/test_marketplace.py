@@ -92,6 +92,8 @@ class Marketplace(unittest.TestCase):
         self.assertEqual(metrics["total"], 44)
         self.assertGreaterEqual(metrics["exact"], 40)
         self.assertEqual(metrics["false_alarms"], 0)
+        self.assertEqual(evaluate(self.script, match="overlap")["exact"], 16)
+        self.assertGreaterEqual(evaluate(self.script, match="overlap", broad=True)["hit"], 5)
 
     def test_single_word_accents(self):
         (self.docs / "test.txt").write_text("Bảo trì", encoding="utf-8")

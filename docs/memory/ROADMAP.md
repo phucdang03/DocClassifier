@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 33
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 34
+
+## Sprint 34 · Đánh giá và chuẩn bị giới thiệu
+
+R34.1 vi34 và vi94. R34.2 Windows và agent. R34.3 minh họa. R34.4 thanh toán. [Chi tiết](../sprint34.md).
 
 ## Sprint 33 · Thử nghiệm marketplace
 

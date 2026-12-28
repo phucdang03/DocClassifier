@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 34 · feat/sprint-34 từ 68330f8
+
+R34.1–4 · scripts/quality34.py, scripts/check_readers34.py, marketplace, workflow Windows. 38 kiểm thử scripts đạt trên Linux. [Kết quả, hạn chế và cách chạy lại](../sprint34.md). Chưa thử mua hoặc hội thoại mô hình thật.
+
 ## Sprint 33 · feat/sprint-33 từ 2d8b047
 
 R33.1–4 · marketplace/doc-classifier, scripts/package_skill.py, test_marketplace.py. 35 kiểm thử scripts đạt. Codex nhận diện skill, hai tệp mẫu TXT đạt, kiểm tra PDF và DOCX trong thư mục tạm. Xem [giới hạn và bước tiếp theo](../sprint33.md).

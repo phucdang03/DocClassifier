@@ -1,5 +1,7 @@
 # Quyết định
 
+- S34 tách đánh giá gợi ý theo cụm từ với phân loại chủ đề. Giữ --match=overlap vì cụm từ bỏ sót chủ đề rộng. Chuẩn hóa xuống dòng trước khi tạo ZIP.
+
 - S33 giữ ZIP cài cục bộ. Tạo biến thể marketplace riêng vì mỗi script được thực thi độc lập. Không đưa mô hình hoặc tài liệu thật vào gói.
 
 - S32 dùng trình đóng gói theo danh sách cho phép. Chỉ ghép mã backend khi tạo ZIP. CLI chạy với -I -B. Không đưa mô hình hay môi trường ảo vào ZIP.

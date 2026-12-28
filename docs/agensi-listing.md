@@ -42,7 +42,7 @@ Triage a week of incoming contracts, check which records mention a scholarship o
 
 ### Known limitations
 
-Scores measure word overlap. A high score can still be wrong, and synonyms may be missed. No optical character recognition, translation, model training, label writes or file moves. Use meaningful words. Numeric codes and single-character labels are unsuitable. The preview reads one folder level, up to 2,000 entries, 100 supported filenames, 10 MiB per file, 50 PDF pages and 24,000 characters. TXT must be UTF-8 or UTF-16 with a byte order mark for UTF-16.
+Default phrase matching allows missing accents for multi-word labels. Ask for overlap mode to see partial matches, which can be less relevant. Scores measure word overlap. A high score can still be wrong, and synonyms may be missed. No optical character recognition, translation, model training, label writes or file moves. Use meaningful words. Numeric codes and single-character labels are unsuitable. The preview reads one folder level, up to 2,000 entries, 100 supported filenames, 10 MiB per file, 50 PDF pages and 24,000 characters. TXT must be UTF-8 or UTF-16 with a byte order mark for UTF-16.
 
 ## Technical details and permissions
 
@@ -64,6 +64,7 @@ These synthetic examples use two short Vietnamese documents. The first describes
 {
   "mode": "preview",
   "method": "tfidf_cosine",
+  "match": "phrase",
   "items": [
     {
       "file": "contract.txt",

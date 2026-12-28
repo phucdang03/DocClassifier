@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 34 lọc theo cụm từ tiếng Việt, thêm tùy chọn overlap, sửa lỗi đóng gói CRLF và thêm kiểm tra Windows. [Kết quả và giới hạn](docs/sprint34.md).
+
 Sprint 33 thêm [bản xem trước cho Agensi](docs/sprint33.md) chạy bằng một script tạm và không cần mô hình. Chưa phát hành.
 
 Sprint 32 thêm [gói skill](docs/sprint32.md), trình chạy Python, thư viện khóa phiên bản và dữ liệu tổng hợp. Chưa đăng lên marketplace.
