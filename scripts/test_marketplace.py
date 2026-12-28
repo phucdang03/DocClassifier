@@ -8,6 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from package_skill import ROOT, build_marketplace
+from quality34 import evaluate
 
 
 class Marketplace(unittest.TestCase):
@@ -85,3 +86,15 @@ class Marketplace(unittest.TestCase):
         r = self.run_preview("secret")
         self.assertEqual(r.returncode, 1)
         self.assertEqual(json.loads(r.stdout)["items"][0]["status"], "skipped")
+
+    def test_vietnamese_batch(self):
+        metrics = evaluate(self.script)
+        self.assertEqual(metrics["total"], 44)
+        self.assertGreaterEqual(metrics["exact"], 40)
+        self.assertEqual(metrics["false_alarms"], 0)
+
+    def test_single_word_accents(self):
+        (self.docs / "test.txt").write_text("Bảo trì", encoding="utf-8")
+        result = self.run_preview("Báo", "Bảo")
+        hits = json.loads(result.stdout)["items"][0]["suggestions"]
+        self.assertEqual([h["name"] for h in hits], ["Bảo"])

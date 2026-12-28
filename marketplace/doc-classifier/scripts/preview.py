@@ -29,7 +29,19 @@ def features(text):
     return Counter(words + [a + " " + b for a, b in zip(words, words[1:])])
 
 
-def rank(text, labels):
+def fold(text):
+    return "".join(
+        c
+        for c in unicodedata.normalize("NFD", text.casefold().replace("đ", "d"))
+        if not unicodedata.combining(c)
+    )
+
+
+def phrase(text):
+    return " " + " ".join(re.findall(r"\w+", text.casefold())) + " "
+
+
+def similarities(text, labels):
     # Same smoothed IDF and sublinear TF as the web label-name ranking.
     rows = [features(text)] + [features(name + " " + name) for name in labels]
     df = Counter(term for row in rows for term in row)
@@ -43,9 +55,26 @@ def rank(text, labels):
         return {t: w / norm for t, w in weights.items()}
 
     doc = unit(rows[0])
+    return [sum(doc.get(t, 0) * v for t, v in unit(row).items()) for row in rows[1:]]
+
+
+def rank(text, labels):
+    normal = phrase(text)
+    plain = fold(normal)
+    scores = similarities(text, labels)
+    fallback = None
     hits = []
-    for name, row in zip(labels, rows[1:], strict=True):
-        score = sum(doc.get(t, 0) * v for t, v in unit(row).items())
+    for i, name in enumerate(labels):
+        target = phrase(name)
+        if target in normal:
+            score = scores[i]
+        elif len(target.split()) >= 2 and fold(target) in plain:
+            # Limit accent-insensitive matching to phrases. Single words are ambiguous.
+            if fallback is None:
+                fallback = similarities(fold(text), [fold(label) for label in labels])
+            score = fallback[i]
+        else:
+            continue
         if score > 0:
             hits.append((score, name))
     return [dict(name=n, similarity=round(v, 4)) for v, n in sorted(hits, key=lambda h: -h[0])[:3]]
