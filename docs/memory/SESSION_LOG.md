@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 29 · feat/sprint-29 từ a7363c3
+
+Tách app/docclassifier_core, nối lại training, benchmark_vi, predictions và routes/agent. Ruff check . đạt trong backend. 34 kiểm thử SQLite và lõi đạt theo [lệnh và demo](../sprint29.md). Đã chạy demo. Chưa chạy PostgreSQL, UI hay Agensi trong phiên này. Tiếp theo thử CLI chỉ đọc.
+
 ## Sprint 28 · feat/sprint-28 từ 4943d5e
 
 R28.1–3 xem docs/sprint28.md. python -m unittest discover -s scripts đạt 30 ca. Playwright demo28.spec.js lặp hai lượt đạt trên Chrome. pilot_baseline đạt 11/40 Hit@3 với 25 câu trống. CI chạy evaluation28.py trong Docker và kiểm tra lại TC18.1–2. Chưa có UAT độc lập, dữ liệu được phép và kết quả trên máy đích. Hoãn phát hành.

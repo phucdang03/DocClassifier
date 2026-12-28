@@ -7,6 +7,7 @@ from pydantic import Field
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
+from app.docclassifier_core.planning import preview_changes
 from app.models import DocumentLabel, Label
 from app.services.agent import Id, Name, Session, Stop, Strict
 from app.services.taxonomy import clean
@@ -124,20 +125,14 @@ def preview(s, body):
                 .order_by(Label.name)
             )
         )
-        before = dict(folder=doc["folder"], labels=current)
-        after = before.copy()
-        actions = []
-        if not doc["matches"]:
-            state = "clarify"
-        else:
-            if target and target not in current:
-                actions.append("assign_labels")
-                after["labels"] = [*current, target]
-            if folder and folder != doc["folder"]:
-                actions.append("move_document")
-                after["folder"] = folder
-            state = "change" if actions else ("skip" if target or folder else "read")
-        items.append(dict(**doc, before=before, after=after, actions=actions, state=state))
+        changes = preview_changes(
+            current,
+            doc["folder"],
+            matches=doc["matches"],
+            targets=[target] if target else [],
+            folder=folder,
+        )
+        items.append(dict(**doc, **changes))
     create = (
         target
         if target and not label and any("assign_labels" in x["actions"] for x in items)

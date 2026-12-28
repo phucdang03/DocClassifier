@@ -107,7 +107,8 @@ def test_invalid_inputs(client, case, pair, session_factory, storage_dir):
 def test_threshold_inclusive(client, case, pair, monkeypatch):
     post(client, case, "activate", 0, pair[0])
     monkeypatch.setattr(
-        "app.services.predictions.feature_probabilities", lambda *_: np.array([[0.4, 0.399999]])
+        "app.docclassifier_core.inference.feature_probabilities",
+        lambda *_: np.array([[0.4, 0.399999]]),
     )
     r = client.post(case.root + "/predictions", headers=case.owner, json=body)
     assert r.json()["predicted_label_ids"] == [case.a]

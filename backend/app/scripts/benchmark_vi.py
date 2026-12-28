@@ -12,7 +12,8 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 
-from app.ml.training import feature_probabilities, fit
+from app.docclassifier_core.inference import feature_probabilities
+from app.ml.training import fit
 from app.schemas.training import TrainConfig
 
 HASHES = {

@@ -1,5 +1,7 @@
 # Quyết định
 
+- S29 tách suy luận và lập kế hoạch trong app/docclassifier_core để Docker hiện tại vẫn đóng gói đủ mã. Kiểm tra quyền, xác nhận và giao dịch thuộc lớp ứng dụng.
+
 - S28 phân biệt CI, thử nghiệm tổng hợp và nghiệm thu thật. Không quy đổi phiên Playwright thành số người thử. Mọi kết quả review28 đều không cấp quyền tự tạo tag.
 
 - S27 chuyển dần sang TSX. Kiểm tra kiểu trước Vite, giữ mã JS chưa chuyển. Retry chỉ nhận một ID đang lỗi thuộc kế hoạch được xác nhận, kiểm tra lại chủ, hạn, phiên bản và quyền. Tên tệp chỉ hiển thị từ bản xem trước của phiên hiện tại, lịch sử dùng ID.
