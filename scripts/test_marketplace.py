@@ -98,3 +98,15 @@ class Marketplace(unittest.TestCase):
         result = self.run_preview("Báo", "Bảo")
         hits = json.loads(result.stdout)["items"][0]["suggestions"]
         self.assertEqual([h["name"] for h in hits], ["Bảo"])
+
+    def test_crlf_checkout(self):
+        base = self.root / "marketplace/doc-classifier"
+        for name in ("SKILL.md", "scripts/preview.py"):
+            target = base / name
+            target.parent.mkdir(exist_ok=True, parents=True)
+            text = (ROOT / "marketplace/doc-classifier" / name).read_text(encoding="utf8")
+            target.write_bytes(text.replace("\n", "\r\n").encode())
+        self.assertEqual(
+            build_marketplace(self.root / "win.zip", self.root),
+            build_marketplace(self.root / "linux.zip"),
+        )

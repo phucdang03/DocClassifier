@@ -38,7 +38,7 @@ def build(target: Path, root=ROOT):
             src = base / name
             if src.resolve(strict=True) != src.absolute() or not src.is_file():
                 raise ValueError(f"Unexpected source path {name}")
-            entries[prefix + name] = src.read_bytes()
+            entries[prefix + name] = src.read_text(encoding="utf-8").encode("utf-8")
     # Empty package markers avoid running application initialization in the skill.
     entries["scripts/app/__init__.py"] = b""
     for module in MODULES:
@@ -53,7 +53,7 @@ def build_marketplace(target: Path, root=ROOT):
         src = folder / name
         if src.resolve(strict=True) != src.absolute() or not src.is_file():
             raise ValueError(f"Unexpected source path {name}")
-        data = src.read_bytes()
+        data = src.read_text(encoding="utf-8").encode("utf-8")
         text = data.decode("utf-8")
         if "\x00" in text or len(data) > 20000:
             raise ValueError(f"Invalid text or size for {name}")
