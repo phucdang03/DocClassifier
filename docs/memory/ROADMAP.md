@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 28
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 29
+
+## Sprint 29 · Lõi dùng chung
+
+R29.1 suy luận đa nhãn. R29.2 xem trước thay đổi. R29.3 kiểm thử độc lập và hồi quy API. Xem [tiêu chí và ví dụ](../sprint29.md).
 
 ## Kế hoạch Sprint 19–28
 

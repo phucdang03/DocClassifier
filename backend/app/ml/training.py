@@ -7,22 +7,12 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_fscore_support
 
+from app.docclassifier_core.inference import feature_probabilities
 from app.schemas.training import TrainConfig
 
 
 def probabilities(bundle, texts):
     return feature_probabilities(bundle, bundle["vectorizer"].transform(texts))
-
-
-def feature_probabilities(bundle, features):
-    return np.column_stack(
-        [
-            model.predict_proba(features)[:, 1]
-            if isinstance(model, LogisticRegression)
-            else np.full(features.shape[0], model)
-            for model in bundle["estimators"]
-        ]
-    )
 
 
 def evaluate(bundle, rows):
