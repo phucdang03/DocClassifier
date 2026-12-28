@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 30 · feat/sprint-30 từ 638d5ec
+
+R30.1–3 · app/scripts/local_preview.py, services/extraction.py và tests/test_local_preview.py. [Hướng dẫn](../sprint30.md). Ruff đạt. 67 ca trong local_preview, extraction, ocr_quality, classifier_core, agent, plans, predictions, training và discovery đạt sau khi cấu hình TESSDATA_PREFIX cho vie và Poppler hệ thống. Demo Học bổng đạt. Chưa thử Windows, PostgreSQL, trình duyệt hoặc Agensi. Tiếp theo duyệt từng tệp.
+
 ## Sprint 29 · feat/sprint-29 từ a7363c3
 
 Tách app/docclassifier_core, nối lại training, benchmark_vi, predictions và routes/agent. Ruff check . đạt trong backend. 34 kiểm thử SQLite và lõi đạt theo [lệnh và demo](../sprint29.md). Đã chạy demo. Chưa chạy PostgreSQL, UI hay Agensi trong phiên này. Tiếp theo thử CLI chỉ đọc.
