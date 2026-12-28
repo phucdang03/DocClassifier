@@ -1,5 +1,7 @@
 # Quyết định
 
+- S32 dùng trình đóng gói theo danh sách cho phép. Chỉ ghép mã backend khi tạo ZIP. CLI chạy với -I -B. Không đưa mô hình hay môi trường ảo vào ZIP.
+
 - S31 dùng JSON dữ liệu, SHA-256 gốc và cùng phiên bản scikit-learn. Tách mô hình cá nhân khỏi joblib web. Chỉ ghi quyết định trong báo cáo. Chưa có cơ chế thực thi hoặc phục hồi tệp vật lý.
 
 - S30 dùng rank của discovery và preview_changes mà không cần tệp mô hình. CLI tắt OCR, tách cấu hình máy chủ khỏi đường đọc byte. Giới hạn một cấp và chỉ tạo JSON mới khi chỉ định.

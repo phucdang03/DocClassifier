@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 31
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 32
+
+## Sprint 32 · Gói kỹ năng cho agent
+
+R32.1 tạo ZIP. R32.2 cài đặt theo dự án. R32.3 kiểm thử gói trên dữ liệu tổng hợp. [Hướng dẫn](../sprint32.md).
 
 ## Sprint 31 · Mô hình cục bộ và duyệt từng tệp
 

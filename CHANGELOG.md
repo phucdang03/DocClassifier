@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 32 thêm [gói skill](docs/sprint32.md), trình chạy Python, thư viện khóa phiên bản và dữ liệu tổng hợp. Chưa đăng lên marketplace.
+
 Sprint 31 thêm [mô hình JSON và duyệt từng tệp](docs/sprint31.md). Có thể chọn một phần, từ chối hoặc bỏ qua. Không di chuyển tệp.
 
 Sprint 30 thêm [CLI gợi ý nhãn](docs/sprint30.md) cho PDF có chữ, DOCX và TXT. Đọc trong bộ nhớ và tạo báo cáo JSON theo yêu cầu.

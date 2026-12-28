@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Đóng gói và cài thử DocClassifier Skill](docs/sprint32.md) · Codex và Claude Code.
+
 [Huấn luyện mô hình cục bộ và duyệt nhãn từng tệp](docs/sprint31.md) · Chạy thử bằng PowerShell với dữ liệu mẫu.
 
 [Thử phân loại thư mục cục bộ và xem JSON](docs/sprint30.md) · Python 3.12, không cần khởi động máy chủ.

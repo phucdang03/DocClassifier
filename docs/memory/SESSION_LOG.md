@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 32 · feat/sprint-32 từ ede823e
+
+R32.1–3 · skills/doc-classifier, scripts/package_skill.py và test_package_skill.py. 31 kiểm thử scripts đạt, Ruff đạt. [Bằng chứng và giới hạn](../sprint32.md). Tiếp theo thử bằng client thực và đối chiếu điều khoản Agensi.
+
 ## Sprint 31 · feat/sprint-31 từ 3f8c45d
 
 R31.1–3 · app/scripts/local_model.py, local_preview.py và tests/test_local_model.py. Ruff đạt. 79 ca Linux đạt trong các nhóm S30 và test_local_model. Đã thử từ chối nhãn sai cho demo28.txt. [Cách chạy và giới hạn](../sprint31.md). Chưa thử Windows hay Agensi. Tiếp theo thử đóng gói skill.
