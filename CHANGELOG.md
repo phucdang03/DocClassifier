@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 30 thêm [CLI gợi ý nhãn](docs/sprint30.md) cho PDF có chữ, DOCX và TXT. Đọc trong bộ nhớ và tạo báo cáo JSON theo yêu cầu.
+
 Sprint 29 tách [dự đoán và xem trước](docs/sprint29.md) để dùng độc lập trong Python. API và cơ sở dữ liệu giữ nguyên.
 
 Sprint 28 thêm [hồ sơ nghiệm thu](docs/sprint28.md), demo lặp lại, đối chứng 40 tệp tổng hợp, báo cáo trợ giúp và rà soát bằng chứng trước phát hành.

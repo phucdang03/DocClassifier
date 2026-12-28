@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 29
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 30
+
+## Sprint 30 · CLI cục bộ
+
+R30.1 đọc thư mục có giới hạn. R30.2 xếp hạng nhãn. R30.3 báo cáo JSON và bảo toàn tệp. Xem [cách thử](../sprint30.md).
 
 ## Sprint 29 · Lõi dùng chung
 
