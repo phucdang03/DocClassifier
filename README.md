@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Gói thử cho Agensi](docs/sprint33.md) · [Bản nháp giới thiệu tiếng Anh](docs/agensi-listing.md).
+
 [Đóng gói và cài thử DocClassifier Skill](docs/sprint32.md) · Codex và Claude Code.
 
 [Huấn luyện mô hình cục bộ và duyệt nhãn từng tệp](docs/sprint31.md) · Chạy thử bằng PowerShell với dữ liệu mẫu.

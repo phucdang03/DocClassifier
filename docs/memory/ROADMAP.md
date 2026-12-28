@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 32
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 33
+
+## Sprint 33 · Thử nghiệm marketplace
+
+R33.1 đóng gói độc lập. R33.2 đối chiếu tài liệu. R33.3 quyền riêng tư và phân phối. R33.4 kiểm tra gói. [Chi tiết](../sprint33.md).
 
 ## Sprint 32 · Gói kỹ năng cho agent
 

@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 33 · feat/sprint-33 từ 2d8b047
+
+R33.1–4 · marketplace/doc-classifier, scripts/package_skill.py, test_marketplace.py. 35 kiểm thử scripts đạt. Codex nhận diện skill, hai tệp mẫu TXT đạt, kiểm tra PDF và DOCX trong thư mục tạm. Xem [giới hạn và bước tiếp theo](../sprint33.md).
+
 ## Sprint 32 · feat/sprint-32 từ ede823e
 
 R32.1–3 · skills/doc-classifier, scripts/package_skill.py và test_package_skill.py. 31 kiểm thử scripts đạt, Ruff đạt. [Bằng chứng và giới hạn](../sprint32.md). Tiếp theo thử bằng client thực và đối chiếu điều khoản Agensi.
