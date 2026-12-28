@@ -1,5 +1,17 @@
 # Nhật ký bàn giao
 
+## Sprint 32 · feat/sprint-32 từ ede823e
+
+R32.1–3 · skills/doc-classifier, scripts/package_skill.py và test_package_skill.py. 31 kiểm thử scripts đạt, Ruff đạt. [Bằng chứng và giới hạn](../sprint32.md). Tiếp theo thử bằng client thực và đối chiếu điều khoản Agensi.
+
+## Sprint 31 · feat/sprint-31 từ 3f8c45d
+
+R31.1–3 · app/scripts/local_model.py, local_preview.py và tests/test_local_model.py. Ruff đạt. 79 ca Linux đạt trong các nhóm S30 và test_local_model. Đã thử từ chối nhãn sai cho demo28.txt. [Cách chạy và giới hạn](../sprint31.md). Chưa thử Windows hay Agensi. Tiếp theo thử đóng gói skill.
+
+## Sprint 30 · feat/sprint-30 từ 638d5ec
+
+R30.1–3 · app/scripts/local_preview.py, services/extraction.py và tests/test_local_preview.py. [Hướng dẫn](../sprint30.md). Ruff đạt. 67 ca trong local_preview, extraction, ocr_quality, classifier_core, agent, plans, predictions, training và discovery đạt sau khi cấu hình TESSDATA_PREFIX cho vie và Poppler hệ thống. Demo Học bổng đạt. Chưa thử Windows, PostgreSQL, trình duyệt hoặc Agensi. Tiếp theo duyệt từng tệp.
+
 ## Sprint 29 · feat/sprint-29 từ a7363c3
 
 Tách app/docclassifier_core, nối lại training, benchmark_vi, predictions và routes/agent. Ruff check . đạt trong backend. 34 kiểm thử SQLite và lõi đạt theo [lệnh và demo](../sprint29.md). Đã chạy demo. Chưa chạy PostgreSQL, UI hay Agensi trong phiên này. Tiếp theo thử CLI chỉ đọc.

@@ -1,4 +1,16 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 29
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 32
+
+## Sprint 32 · Gói kỹ năng cho agent
+
+R32.1 tạo ZIP. R32.2 cài đặt theo dự án. R32.3 kiểm thử gói trên dữ liệu tổng hợp. [Hướng dẫn](../sprint32.md).
+
+## Sprint 31 · Mô hình cục bộ và duyệt từng tệp
+
+R31.1 huấn luyện từ JSONL. R31.2 xác minh và suy luận JSON. R31.3 duyệt từng đề xuất và xuất kết quả. [Kiểm thử và giới hạn](../sprint31.md).
+
+## Sprint 30 · CLI cục bộ
+
+R30.1 đọc thư mục có giới hạn. R30.2 xếp hạng nhãn. R30.3 báo cáo JSON và bảo toàn tệp. Xem [cách thử](../sprint30.md).
 
 ## Sprint 29 · Lõi dùng chung
 

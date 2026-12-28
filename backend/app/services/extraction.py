@@ -13,14 +13,13 @@ import time
 import unicodedata
 import zipfile
 from dataclasses import dataclass, field
+from io import BytesIO
 from pathlib import Path
 
 import charset_normalizer
 from docx import Document as DocxDocument
 from docx.table import Table
 from pypdf import PdfReader
-
-from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -121,7 +120,9 @@ def ocr_page(path, page):
         ) from exc
 
 
-def _extract_pdf(path: Path) -> tuple[str, str | None, dict]:
+def _extract_pdf(
+    path: Path | BytesIO, *, max_pages: int, max_chars: int, ocr_seconds: float | None
+) -> tuple[str, str | None, dict]:
     reader = PdfReader(path)
     if reader.is_encrypted:
         # nhiều PDF "mã hóa" thật ra mở được bằng mật khẩu rỗng
@@ -129,15 +130,15 @@ def _extract_pdf(path: Path) -> tuple[str, str | None, dict]:
             raise ExtractionError("PDF được bảo vệ bằng mật khẩu, không đọc được")
 
     total_pages = len(reader.pages)
-    pages_read = min(total_pages, settings.max_pdf_pages)
+    pages_read = min(total_pages, max_pages)
     parts: list[str] = []
     size = 0
     ocr_pages = []
     unreadable = []
-    deadline = time.monotonic() + min(600, settings.extraction_timeout_seconds * 0.8)
+    deadline = time.monotonic() + (ocr_seconds or 0)
     for number, page in enumerate(reader.pages[:pages_read], 1):
         page_text = page.extract_text() or ""
-        if not normalize_text(page_text):
+        if ocr_seconds is not None and not normalize_text(page_text):
             if time.monotonic() > deadline:
                 raise ExtractionError("OCR vượt thời gian cho phép, hãy chia nhỏ PDF.")
             ocr_pages.append(number)
@@ -146,7 +147,7 @@ def _extract_pdf(path: Path) -> tuple[str, str | None, dict]:
                 unreadable.append(number)
         parts.append(page_text)
         size += len(page_text)
-        if size > settings.max_text_chars * 2:  # đã đủ nhiều, khỏi đọc tiếp
+        if size > max_chars * 2:  # đã đủ nhiều, khỏi đọc tiếp
             break
 
     info = reader.metadata
@@ -172,7 +173,7 @@ def _extract_pdf(path: Path) -> tuple[str, str | None, dict]:
     return "\n\n".join(pages), title, meta
 
 
-def _extract_docx(path: Path) -> tuple[str, str | None, dict]:
+def _extract_docx(path: Path | BytesIO) -> tuple[str, str | None, dict]:
     try:
         with zipfile.ZipFile(path) as zf:
             if sum(i.file_size for i in zf.infolist()) > MAX_DOCX_UNCOMPRESSED:
@@ -180,7 +181,7 @@ def _extract_docx(path: Path) -> tuple[str, str | None, dict]:
     except zipfile.BadZipFile:
         raise ExtractionError("File DOCX bị hỏng")
 
-    doc = DocxDocument(str(path))
+    doc = DocxDocument(str(path) if isinstance(path, Path) else path)
     lines: list[str] = []
     # iter_inner_content giữ đúng thứ tự đoạn văn và bảng trong tài liệu
     for block in doc.iter_inner_content():
@@ -200,8 +201,7 @@ def _extract_docx(path: Path) -> tuple[str, str | None, dict]:
     return "\n".join(lines), title, meta
 
 
-def _extract_txt(path: Path) -> tuple[str, str | None, dict]:
-    data = path.read_bytes()
+def _extract_txt(data: bytes) -> tuple[str, str | None, dict]:
     if data.startswith(b"\xef\xbb\xbf"):
         encoding = "utf-8-sig"
     elif data.startswith((b"\xff\xfe", b"\xfe\xff")):
@@ -219,19 +219,44 @@ def _extract_txt(path: Path) -> tuple[str, str | None, dict]:
     return text, None, {"encoding": encoding}
 
 
-_EXTRACTORS = {"pdf": _extract_pdf, "docx": _extract_docx, "txt": _extract_txt}
-
-
-# ---------------------------------------------------------------- điểm vào chính
-
-
 def extract(path: Path, file_type: str) -> ExtractionResult:
+    from app.core.config import settings
+
+    return _parse(
+        path,
+        file_type,
+        settings.max_pdf_pages,
+        settings.max_text_chars,
+        min(600, settings.extraction_timeout_seconds * 0.8),
+    )
+
+
+def extract_bytes(data: bytes, file_type: str) -> ExtractionResult:
+    """Local preview. No server configuration, external OCR or temporary files."""
+    return _parse(BytesIO(data), file_type, 50, 24000, None)
+
+
+def _parse(
+    path: Path | BytesIO, file_type: str, max_pages: int, max_chars: int, ocr_seconds: float | None
+) -> ExtractionResult:
     try:
-        raw_text, title, meta = _EXTRACTORS[file_type](path)
+        if file_type == "pdf":
+            raw_text, title, meta = _extract_pdf(
+                path, max_pages=max_pages, max_chars=max_chars, ocr_seconds=ocr_seconds
+            )
+        elif file_type == "docx":
+            raw_text, title, meta = _extract_docx(path)
+        elif file_type == "txt":
+            raw_text, title, meta = _extract_txt(
+                path.read_bytes() if isinstance(path, Path) else path.getvalue()
+            )
+        else:
+            raise ExtractionError("Định dạng không hỗ trợ")
     except ExtractionError:
         raise
     except Exception as exc:  # thư viện parse ném đủ loại lỗi với file hỏng
-        logger.exception("Lỗi trích xuất %s (%s)", path.name, file_type)
+        if isinstance(path, Path):
+            logger.exception("Lỗi trích xuất %s (%s)", path.name, file_type)
         raise ExtractionError(
             f"Không đọc được file {file_type.upper()} (file có thể bị hỏng)"
         ) from exc
@@ -241,8 +266,8 @@ def extract(path: Path, file_type: str) -> ExtractionResult:
         hint = " (có thể là PDF scan hoặc ảnh, cần OCR)" if file_type == "pdf" else ""
         raise ExtractionError(f"Không trích xuất được nội dung văn bản{hint}")
 
-    if len(text) > settings.max_text_chars:
-        text = text[: settings.max_text_chars]
+    if len(text) > max_chars:
+        text = text[:max_chars]
         meta["truncated"] = True
 
     if meta.get("ocr_pages"):
