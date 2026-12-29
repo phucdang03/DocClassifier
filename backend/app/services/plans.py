@@ -51,7 +51,8 @@ def now():
 def status(p):
     state = p.state
     if p.expires <= now() and (
-        state in ("draft", "confirmed", "running") or "failed" in p.results.values()
+        state in ("draft", "confirmed", "running")
+        or (state == "partial" and "failed" in p.results.values())
     ):
         state = "expired"
     return dict(
