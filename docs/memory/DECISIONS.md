@@ -1,5 +1,9 @@
 # Quyết định
 
+## Sprint 41
+
+Giữ nguyên đường chạy ML và E5. Văn bản công khai gắn một nhãn chính, không thay thế UAT. Chỉ lưu metadata và SHA-256 lên Git.
+
 ## Sprint 40
 
 Tách ngưỡng chống hồi quy trên dữ liệu mẫu khỏi phê duyệt phát hành. Gói CI chỉ chứa số liệu tổng hợp cùng SHA và giữ HOLD cho đến khi đối chiếu bằng chứng riêng.

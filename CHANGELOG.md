@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 41
+
+Gợi ý thêm nhãn từ cụm từ tiếng Việt khi không có ML và E5. Hiển thị căn cứ trên giao diện và giữ bước xác nhận.
+
 ## Sprint 40
 
 Bổ sung kiểm tra tích hợp, kết quả chất lượng AI và readiness.json cho ứng viên. Hạn chế nhận nhầm số hồ sơ hoặc năm là số tiền chưa công bố.

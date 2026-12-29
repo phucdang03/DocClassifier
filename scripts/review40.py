@@ -72,7 +72,15 @@ def readiness(root, sha, evidence):
         ):
             raise ValueError("Invalid classification counts")
     history = scores["lexical+history"]
-    if history["exact"] < 4 or history["tp"] < 10 or history["fp"] > 2:
+    direct = scores["lexical"]
+    if (
+        history["exact"] < 15
+        or history["tp"] < 27
+        or history["fp"] > 1
+        or direct["exact"] < 16
+        or direct["tp"] < 27
+        or direct["fp"] > 0
+    ):
         raise ValueError("vi94 regression")
     metrics = evidence.get("retrieval")
     if metrics != EXPECTED or any(type(v) is not int for v in metrics.values()):

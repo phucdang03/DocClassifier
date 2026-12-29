@@ -15,6 +15,7 @@ const heading = {
 const sources = {
   semantic: "ngữ nghĩa",
   keyword: "từ khóa",
+  phrase: "cụm từ theo chủ đề",
   model: "mô hình",
   history: "lịch sử",
 };

@@ -102,9 +102,12 @@ def test_quality40(client, make_user):
     print("TC40 vi94", scores)
     assert (
         history["total"] == 20
-        and history["exact"] >= 4
-        and history["tp"] >= 10
-        and history["fp"] <= 2
+        and history["exact"] >= 15
+        and history["tp"] >= 27
+        and history["fp"] <= 1
+        and scores["lexical"]["exact"] >= 16
+        and scores["lexical"]["tp"] >= 27
+        and scores["lexical"]["fp"] == 0
     )
     if path := os.environ.get("TC40_METRICS"):
         with Path(path).open("x", encoding="utf8") as out:

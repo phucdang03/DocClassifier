@@ -20,6 +20,43 @@ PROFILES = {
 }
 
 
+# Conservative lexical fallback. Do not repurpose custom descriptions or alter E5 prompts.
+SIGNALS = {
+    "tài chính": "kế toán|tiền tệ|ngân hàng|ngân sách|thanh toán|hóa đơn|doanh thu|chi phí|đầu tư|công nợ|số dư|dự toán|hạch toán|dòng tiền|tiền mặt|quỹ thưởng|bảng lương|thu nhập|lợi nhuận|chuyển tiền|khoản vay|tiền thưởng",
+    "nhân sự": "nhân lực|tuyển dụng|nhân viên|lao động|tiền lương|phúc lợi|chấm công|việc làm|ứng viên|thử việc|nghỉ phép|thăng chức|phỏng vấn|nghỉ việc|bảng lương|phụ cấp",
+    "pháp lý": "pháp luật|luật pháp|quy định|hợp đồng|tố tụng|tranh chấp|tòa án|điều khoản|bồi thường|khởi kiện|vi phạm|thẩm quyền|quyền riêng tư|sở hữu trí tuệ|ủy quyền|bản quyền|thỏa thuận",
+    "công nghệ": "phần mềm|phần cứng|lập trình|dữ liệu|máy tính|bảo mật|máy chủ|điện toán|mạng nội bộ|mã nguồn|sao lưu|ứng dụng|thiết bị mạng|máy trạm",
+    "giáo dục": "dạy học|học tập|trường học|giáo viên|sinh viên|thi cử|học bổng|giảng dạy",
+}
+
+
+def compile_signal(terms):
+    alternatives = "|".join(re.escape(t).replace(r"\ ", r"\s{1,4}") for t in terms.split("|"))
+    return re.compile(r"(?<!\w)(?:" + alternatives + r")(?!\w)", re.IGNORECASE)
+
+
+SIGNAL_PATTERNS = {key: compile_signal(value) for key, value in SIGNALS.items()}
+
+
+def topic_signals(text, labels):
+    for label in labels:
+        pattern = SIGNAL_PATTERNS.get(label.name.casefold())
+        if not pattern or label.description:
+            continue
+        hits = {}
+        for match in pattern.finditer(text):
+            key = " ".join(match.group().casefold().split())
+            hits.setdefault(key, match)
+            if len(hits) == 3:
+                break
+        if hits:
+            first = next(iter(hits.values()))
+            # Avoid incidental one-off mentions deep in a long document.
+            if first.start() >= 180 and len(hits) < 2:
+                continue
+            yield label.id, len(hits), first.group(), discovery.excerpt(text, *first.span())
+
+
 def recent(db, owner, sid, current):
     eligible = (
         select(DocumentLabel.document_id, DocumentLabel.label_id, DocumentLabel.labeled_at)
@@ -98,7 +135,7 @@ def semantic(text, labels, encoder):
     return {labels[i].id: float(scores[i]) for i in np.argsort(-scores)[:3] if scores[i] >= cutoff}
 
 
-def suggest(db, group, text, labels, encoder, examples=None):
+def suggest(db, group, text, labels, encoder, examples=None, *, use_phrases=True):
     active = {item.id: item.name for item in labels}
     evidence = defaultdict(list)
     weight = defaultdict(float)
@@ -158,6 +195,11 @@ def suggest(db, group, text, labels, encoder, examples=None):
                 sources.append("semantic")
                 for label, score in matches.items():
                     add(label, "semantic", score, 1 + score)
+    if use_phrases and "semantic" not in sources and "model" not in sources:
+        for lid, count, phrase, excerpt in topic_signals(prefix, labels):
+            if "phrase" not in sources:
+                sources.append("phrase")
+            add(lid, "phrase", count, 0.6 + 0.1 * count, phrase=phrase, excerpt=excerpt)
     if not weight and lexical:
         hit = lexical[0]
         add(

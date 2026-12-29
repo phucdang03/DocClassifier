@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 40
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 41
+
+## Sprint 41
+
+R41.1 khóa tập wiki41. R41.2 bổ sung cụm từ có căn cứ. R41.3 đo vi94 và văn bản công khai. R41.4 kiểm thử và cập nhật [mốc CI](../sprint41.md).
 
 ## Sprint 40
 
