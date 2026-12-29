@@ -135,7 +135,46 @@ def semantic(text, labels, encoder):
     return {labels[i].id: float(scores[i]) for i in np.argsort(-scores)[:3] if scores[i] >= cutoff}
 
 
-def suggest(db, group, text, labels, encoder, examples=None, *, use_phrases=True):
+def confidence(items):
+    """Ordinal evidence levels, not calibrated probabilities."""
+    kinds = {item["source"] for item in items}
+    if len(kinds) >= 2:
+        return "high"
+    item = items[0]
+    if (
+        "keyword" in kinds
+        or "model" in kinds
+        or ("phrase" in kinds and item["score"] >= 2)
+        or ("history" in kinds and item["count"] >= 2)
+        or ("semantic" in kinds and item["score"] >= 0.85)
+    ):
+        return "medium"
+    return "low"
+
+
+def select_candidates(order, evidence, opening):
+    """Suppress incidental secondary mentions in long texts, preserving direct evidence."""
+    selected = []
+    for lid in order:
+        items = evidence[lid]
+        kinds = {e["source"] for e in items}
+        if opening is not None and len(kinds) == 1:
+            item = items[0]
+            if "keyword" in kinds and lid not in opening and item["score"] < 0.08:
+                continue
+            if selected and not (
+                "model" in kinds or lid in opening or ("history" in kinds and item["count"] >= 2)
+            ):
+                continue
+        selected.append(lid)
+        if len(selected) == 3:
+            break
+    return selected
+
+
+def suggest(
+    db, group, text, labels, encoder, examples=None, *, use_phrases=True, use_precision=True
+):
     active = {item.id: item.name for item in labels}
     evidence = defaultdict(list)
     weight = defaultdict(float)
@@ -150,10 +189,13 @@ def suggest(db, group, text, labels, encoder, examples=None, *, use_phrases=True
     # A single common word in a multi-word name can swamp stronger signals.
     lexical = discovery.rank(text, labels)
     prefix = text[: discovery.LIMIT]
+    opening = set() if use_precision and len(prefix) >= 300 else None
     for hit in lexical:
         phrase = r"\s+".join(map(re.escape, hit["name"].split()))
         match = re.search(r"(?<!\w)" + phrase + r"(?!\w)", prefix, re.IGNORECASE)
         if match:
+            if opening is not None and match.start() < 180:
+                opening.add(hit["label_id"])
             add(
                 hit["label_id"],
                 "keyword",
@@ -195,12 +237,20 @@ def suggest(db, group, text, labels, encoder, examples=None, *, use_phrases=True
                 sources.append("semantic")
                 for label, score in matches.items():
                     add(label, "semantic", score, 1 + score)
-    if use_phrases and "semantic" not in sources and "model" not in sources:
+    # Use phrases to support existing semantic votes, never to override a
+    # working model's abstention or a custom description.
+    if use_phrases and "model" not in sources and (use_precision or "semantic" not in sources):
         for lid, count, phrase, excerpt in topic_signals(prefix, labels):
+            if "semantic" in sources and not any(
+                e["source"] == "semantic" for e in evidence.get(lid, ())
+            ):
+                continue
+            if opening is not None and prefix.find(phrase) < 180:
+                opening.add(lid)
             if "phrase" not in sources:
                 sources.append("phrase")
             add(lid, "phrase", count, 0.6 + 0.1 * count, phrase=phrase, excerpt=excerpt)
-    if not weight and lexical:
+    if not use_precision and not weight and lexical:
         hit = lexical[0]
         add(
             hit["label_id"],
@@ -210,10 +260,26 @@ def suggest(db, group, text, labels, encoder, examples=None, *, use_phrases=True
             partial=True,
             excerpt=hit["excerpt"],
         )
-    order = sorted(weight, key=lambda label: (-weight[label], label))[:3]
+    # A passing reference later in a long text should not displace its opening topic.
+    for lid in opening or ():
+        weight[lid] += 0.3
+    order = sorted(weight, key=lambda lid: (-weight[lid], lid))
+    if use_precision:
+        order = select_candidates(order, evidence, opening)
+    else:
+        order = order[:3]
+    reason = None
+    if not order:
+        reason = "weak" if weight or lexical else "none"
     return dict(
         sources=sources,
         unavailable=unavailable,
         examples=len(examples or []),
-        matches=[dict(label_id=i, name=active[i], evidence=evidence[i]) for i in order],
+        abstention=reason,
+        matches=[
+            dict(
+                label_id=i, name=active[i], evidence=evidence[i], confidence=confidence(evidence[i])
+            )
+            for i in order
+        ],
     )

@@ -40,8 +40,8 @@ def public_rows(folder):
 
 
 def compare(rows, encoder, *, history):
-    old = benchmark(rows, None, use_phrases=False)
-    current = benchmark(rows, encoder)
+    old = benchmark(rows, None, use_phrases=False, use_precision=False)
+    current = benchmark(rows, encoder, use_precision=False)
     modes = {"before": old["lexical"], "after": current["lexical"]}
     if history:
         modes.update(

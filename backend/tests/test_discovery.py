@@ -219,6 +219,6 @@ def test_weak_partial_does_not_displace_evidence():
 
     assert [hit["label_id"] for hit in predict("Tài chính")] == [1]
     weak = predict("Tài sản")
-    assert len(weak) == 1 and weak[0]["evidence"][0]["partial"]
+    assert weak == []
     assert [hit["label_id"] for hit in predict("Tài sản", [("Tài sản", [2])])] == [2]
     assert predict("và một là", [("và một là", [1])]) == []

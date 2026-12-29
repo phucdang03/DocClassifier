@@ -253,6 +253,7 @@ def proposals(db, user, group, intent, message, ids, items, rows, encoder):
         for item, row in zip(items, rows, strict=True):
             result = adaptive.suggest(db, group, row.text, labels, encoder)
             item["labels"] = result["matches"]
+            item["abstention"] = result["abstention"]
             for match in result["matches"]:
                 lid = match["label_id"]
                 if (row.id, lid) not in existing:
