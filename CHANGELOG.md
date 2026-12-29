@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 35 thêm --alias và --match semantic với E5 có kiểm tra SHA-256. [Phạm vi và kết quả đo](docs/sprint35.md).
+
 Sprint 34 lọc theo cụm từ tiếng Việt, thêm tùy chọn overlap, sửa lỗi đóng gói CRLF và thêm kiểm tra Windows. [Kết quả và giới hạn](docs/sprint34.md).
 
 Sprint 33 thêm [bản xem trước cho Agensi](docs/sprint33.md) chạy bằng một script tạm và không cần mô hình. Chưa phát hành.

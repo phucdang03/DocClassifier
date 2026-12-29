@@ -1,5 +1,7 @@
 # Quyết định
 
+- S35 giữ phrase mặc định, thêm E5 cục bộ theo yêu cầu, không tải mô hình trong thời gian chạy. Dùng nguồn công khai và mã băm để đối chiếu, không đưa văn bản thật vào gói.
+
 - S34 tách đánh giá gợi ý theo cụm từ với phân loại chủ đề. Giữ --match=overlap vì cụm từ bỏ sót chủ đề rộng. Chuẩn hóa xuống dòng trước khi tạo ZIP.
 
 - S33 giữ ZIP cài cục bộ. Tạo biến thể marketplace riêng vì mỗi script được thực thi độc lập. Không đưa mô hình hoặc tài liệu thật vào gói.

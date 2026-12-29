@@ -40,6 +40,10 @@ One command applies the same scoring rule across the folder. You can review exce
 
 Triage a week of incoming contracts, check which records mention a scholarship or identify documents with no matching label.
 
+### Optional topic matching
+
+Supply synonyms like BHYT for Bảo hiểm to keep the same label across different wording. If you already have the verified multilingual E5 model locally, you can request semantic matching for broad topics. It reads up to 3,600 characters per file and may leave uncertain files unlabelled. The model is not bundled or downloaded.
+
 ### Known limitations
 
 Default phrase matching allows missing accents for multi-word labels. Ask for overlap mode to see partial matches, which can be less relevant. Scores measure word overlap. A high score can still be wrong, and synonyms may be missed. No optical character recognition, translation, model training, label writes or file moves. Use meaningful words. Numeric codes and single-character labels are unsuitable. The preview reads one folder level, up to 2,000 entries, 100 supported filenames, 10 MiB per file, 50 PDF pages and 24,000 characters. TXT must be UTF-8 or UTF-16 with a byte order mark for UTF-16.
@@ -49,6 +53,7 @@ Default phrase matching allows missing accents for multi-word labels. Ask for ov
 Requires one item per field in the submission form.
 
 - Python 3.12
+- Optional semantic mode only — local multilingual-e5-small ONNX revision 614241f6, numpy, tokenizers and onnxruntime
 - pypdf for PDF, tested with 7.4.0
 - python-docx for DOCX, tested with 1.2.0
 

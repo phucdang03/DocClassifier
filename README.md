@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Gợi ý chủ đề tiếng Việt bằng E5 cục bộ và bí danh](docs/sprint35.md) · Chế độ semantic là tùy chọn.
+
 [Đánh giá tiếng Việt, thử Windows và kiểm tra ứng dụng agent](docs/sprint34.md) · Chọn phrase cho nhãn cụ thể hoặc overlap để tìm rộng hơn.
 
 [Gói thử cho Agensi](docs/sprint33.md) · [Bản nháp giới thiệu tiếng Anh](docs/agensi-listing.md).
