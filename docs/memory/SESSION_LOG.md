@@ -1,5 +1,13 @@
 # Nhật ký bàn giao
 
+## Sprint 37 · feat/sprint-37 từ c8a709d
+
+R37.1–4 · services/organization.py, plans, API documents, giao diện Organization và PlanDetail. Ruff, pytest 27 ca, Prettier, npm run typecheck, build và Playwright Chromium 3 ca đạt. PR #31 vào feat/sprint-35 sau khi #30 đã vào main 3797537 nên PR lần này bao gồm cả S36. [Giới hạn và nghiệm thu](../sprint37.md).
+
+## Sprint 36 · feat/sprint-36 từ 32c2bc4
+
+R36.1–4 · API discovery, services/adaptive.py, giao diện Adaptive và benchmark_adaptive. Ruff đạt, pytest 55 ca liên quan và 1 ca lọc trùng một phần đạt. npm ci, npm run build và hai ca Playwright adaptive, demo28 trên Chromium đạt. Đã chạy [đánh giá E5](../sprint36.md). Cần kiểm tra CI, nghiệm thu độc lập và PR #30 trước khi hợp nhất.
+
 ## Sprint 35 · feat/sprint-35 từ d5d1534
 
 R35.1–4 · scripts/quality35.py, scripts/fixtures/wiki35.json, marketplace và kiểm thử. 41 kiểm thử scripts Linux đạt. E5 thật trên Linux, Codex và Claude Code nhận diện skill. [Kết quả và hạn chế](../sprint35.md).

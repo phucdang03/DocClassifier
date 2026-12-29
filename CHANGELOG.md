@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 37 thêm [sắp xếp thông minh](docs/sprint37.md), nhóm theo nội dung, kiểm tra trùng, đề xuất gộp nhãn, thư mục theo nhãn, phản hồi ML và hoàn tác lô chuyển thư mục.
+
+Sprint 36 thêm [gợi ý kết hợp](docs/sprint36.md) từ từ khóa, mô hình, E5 và lịch sử riêng. Người dùng chủ động lưu nhãn.
+
 Sprint 35 thêm --alias và --match semantic với E5 có kiểm tra SHA-256. [Phạm vi và kết quả đo](docs/sprint35.md).
 
 Sprint 34 lọc theo cụm từ tiếng Việt, thêm tùy chọn overlap, sửa lỗi đóng gói CRLF và thêm kiểm tra Windows. [Kết quả và giới hạn](docs/sprint34.md).

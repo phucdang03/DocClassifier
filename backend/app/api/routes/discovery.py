@@ -1,14 +1,14 @@
 from hashlib import sha256
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import DocumentAnnotation, DocumentContent, Label, LabelSet, User
-from app.services import annotations, discovery, document_labels, documents
+from app.services import adaptive, annotations, discovery, document_labels, documents
 from app.services.taxonomy import clean, ensure_unique, require_set
 
 router = APIRouter()
@@ -142,3 +142,25 @@ def confirm(
         db.rollback()
         raise HTTPException(409, "Tên đã tồn tại. Hãy kiểm tra lại bộ nhãn.")
     return {"label_set_id": sid}
+
+
+@router.get(path + "/adaptive")
+def combined(
+    document_id: int,
+    label_set_id: int,
+    db: DbSession,
+    user: CurrentUser,
+    request: Request,
+    response: Response,
+    history: bool = False,
+):
+    doc, group, text, _, labels = snapshot(db, user, document_id, label_set_id)
+    annotation = db.get(DocumentAnnotation, (doc.id, group.id))
+    response.headers["Cache-Control"] = "no-store"
+    examples = adaptive.recent(db, user.id, group.id, doc.id) if history else None
+    return dict(
+        revision=annotation.revision if annotation else 0,
+        **adaptive.suggest(
+            db, group, text, labels, getattr(request.app.state, "encoder", None), examples
+        ),
+    )

@@ -4,6 +4,7 @@ import { post } from "./ui";
 import type { Outcome, Plan, Confirm, Execute, PlanRequest } from "./contracts";
 
 export const states: Record<Plan["state"], string> = {
+  undone: "Đã hoàn tác",
   draft: "Bản nháp",
   confirmed: "Đã xác nhận",
   running: "Đang thực hiện",
@@ -13,13 +14,14 @@ export const states: Record<Plan["state"], string> = {
   expired: "Đã hết hạn",
 };
 const outcomes: Record<Outcome, string> = {
+  undone: "Đã trả về thư mục trước",
   pending: "Chờ xử lý",
   done: "Thành công",
   failed: "Lỗi ghi dữ liệu · Có thể thử lại",
   changed: "Đã thay đổi · Cần lập kế hoạch mới",
   unavailable: "Bỏ qua · Tệp bị ẩn hoặc mất quyền",
 };
-type Action = "confirm" | "execute" | "cancel" | "retry";
+type Action = "undo" | "confirm" | "execute" | "cancel" | "retry";
 export function createPlan(body: PlanRequest): Promise<Plan> {
   return post("/plans", body);
 }
@@ -125,13 +127,22 @@ function Results({ plan, busy, action, filenames }: Props) {
   return (
     <>
       <strong role="status">
-        Thành công {plan.success}/{Object.keys(plan.results).length}
+        {plan.state === "undone"
+          ? "Đã hoàn tác các tệp chuyển thành công"
+          : "Thành công " +
+            plan.success +
+            "/" +
+            Object.keys(plan.results).length}
       </strong>
       {Object.entries(plan.results).map(([id, v]) => {
         const expired =
           plan.state === "expired" && (v === "pending" || v === "failed");
         const Icon =
-          v === "done" ? CheckCircle2 : v === "pending" ? Clock3 : AlertCircle;
+          v === "done" || v === "undone"
+            ? CheckCircle2
+            : v === "pending"
+              ? Clock3
+              : AlertCircle;
         return (
           <div key={id} className="plan-file row" data-outcome={v}>
             <div>
@@ -188,6 +199,11 @@ export function PlanDetail(props: Props) {
         </small>
       </div>
       {plan.preview ? <Selection {...props} /> : <Results {...props} />}
+      {plan.can_undo && (
+        <button disabled={busy} onClick={() => action("undo")}>
+          Hoàn tác chuyển thư mục
+        </button>
+      )}
       {(draft || plan.state === "confirmed" || resume) && (
         <div className="actions">
           {draft && plan.preview && (

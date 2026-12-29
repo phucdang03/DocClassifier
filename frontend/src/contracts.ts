@@ -14,7 +14,8 @@ export interface LibraryItem {
   status: "uploaded" | "extracting" | "extracted" | "failed";
   labels: Array<Pick<Label, "id" | "name"> & { label_set_id: number }>;
 }
-export type Outcome = "pending" | "done" | "changed" | "unavailable" | "failed";
+export type Outcome =
+  "undone" | "pending" | "done" | "changed" | "unavailable" | "failed";
 type Snapshot = { folder: string | null; labels: string[] };
 export interface Plan {
   id: string;
@@ -23,12 +24,14 @@ export interface Plan {
     | "confirmed"
     | "running"
     | "partial"
+    | "undone"
     | "done"
     | "expired"
     | "cancelled";
   version: string;
   key: string | null;
   expires: number;
+  can_undo: boolean;
   success: number;
   results: Record<string, Outcome>;
   preview?: {

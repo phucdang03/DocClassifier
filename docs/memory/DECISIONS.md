@@ -1,5 +1,9 @@
 # Quyết định
 
+- S37 tái sử dụng action_plans, chỉ hoàn tác lô chuyển thư mục từ bảng sắp xếp. Kiểm tra thư mục đích hiện tại trước khi trả cả lô. Thư mục thông minh là bộ lọc nhãn. Không tự gộp hay xóa.
+
+- S36 chỉ so sánh lịch sử khi người dùng bật tùy chọn. Dùng nhãn hiện hành và thao tác lưu có revision. Không cập nhật trọng số mô hình chung.
+
 - S35 giữ phrase mặc định, thêm E5 cục bộ theo yêu cầu, không tải mô hình trong thời gian chạy. Dùng nguồn công khai và mã băm để đối chiếu, không đưa văn bản thật vào gói.
 
 - S34 tách đánh giá gợi ý theo cụm từ với phân loại chủ đề. Giữ --match=overlap vì cụm từ bỏ sót chủ đề rộng. Chuẩn hóa xuống dòng trước khi tạo ZIP.

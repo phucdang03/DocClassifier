@@ -13,6 +13,7 @@ from fastapi import (
     Header,
     HTTPException,
     Query,
+    Request,
     Response,
     UploadFile,
     status,
@@ -29,7 +30,7 @@ from app.models.document import Document, DocumentContent
 from app.models.document_label import DocumentLabel
 from app.schemas.document import DocumentContentOut, DocumentList, DocumentOut
 from app.services import documents as service
-from app.services import lifecycle
+from app.services import lifecycle, organization
 from app.services.extraction import normalize_text
 from app.services.library import matching_documents, search_clause
 
@@ -115,6 +116,14 @@ def list_documents(
             item.snippet = row[1]
         items.append(item)
     return DocumentList(items=items, total=total)
+
+
+@router.get("/organization/{sid}")
+def organization_overview(
+    sid: int, db: DbSession, user: CurrentUser, response: Response, request: Request
+):
+    response.headers["Cache-Control"] = "no-store"
+    return organization.overview(db, user, sid, getattr(request.app.state, "encoder", None))
 
 
 @router.get("/folders")

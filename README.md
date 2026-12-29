@@ -1,5 +1,9 @@
 # DocClassifier
 
+[Sắp xếp thông minh trên website](docs/sprint37.md) · Tìm tệp gần giống, lọc theo nhãn, chuyển thư mục và hoàn tác.
+
+[Gợi ý kết hợp trên website](docs/sprint36.md) · Chọn và sửa nhãn trước khi lưu, tùy chọn dùng lịch sử cá nhân.
+
 [Gợi ý chủ đề tiếng Việt bằng E5 cục bộ và bí danh](docs/sprint35.md) · Chế độ semantic là tùy chọn.
 
 [Đánh giá tiếng Việt, thử Windows và kiểm tra ứng dụng agent](docs/sprint34.md) · Chọn phrase cho nhãn cụ thể hoặc overlap để tìm rộng hơn.
