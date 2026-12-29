@@ -1,5 +1,9 @@
 # Tiếp theo
 
+## Sprint 40
+
+Ưu tiên giảm 22 nhãn bỏ sót trên vi94. Đo lại trên tập độc lập có phép, kiểm tra PDF scan và câu hỏi thiếu thông tin. Hoàn thiện UAT và hồ sơ máy đích trước khi đề nghị phát hành.
+
 Kiểm tra main có đủ S36–39 sau khi duyệt. Đo chất lượng nhóm bằng chứng trên dữ liệu được phép. Cần ngân sách và xác nhận trước khi thử nhà cung cấp thật.
 
 Đánh giá trích dẫn, tóm tắt và so sánh trên PDF nhiều trang, OCR và hồ sơ nghiệp vụ có phép.

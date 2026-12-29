@@ -40,6 +40,8 @@ jobs:
 
   dashboard:
     name: Dashboard and Chromium
+    outputs:
+      quality: ${{ steps.quality40.outputs.metrics }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -57,6 +59,16 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: python -m pip install -r backend/requirements-dev.txt
+      - name: TC40 Integration, source quality and candidate verification
+        id: quality40
+        env:
+          TC40_METRICS: ${{ runner.temp }}/metrics40.json
+          DATABASE_URL: 'sqlite://'
+        run: |
+          (cd backend && python -m pytest -qs tests/test_sprint40.py)
+          python scripts/release_candidate.py "$RUNNER_TEMP/preflight"
+          python scripts/review40.py "$RUNNER_TEMP/preflight" "$GITHUB_SHA" "$TC40_METRICS"
+          echo "metrics=$(cat "$TC40_METRICS")" >> "$GITHUB_OUTPUT"
       - name: TC18.2 Restore synthetic database, storage and model
         run: |
           export PATH="/usr/lib/postgresql/16/bin:$PATH"
@@ -125,7 +137,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Package the tested commit
-        run: python3 scripts/release_candidate.py "$RUNNER_TEMP/candidate"
+        env:
+          METRICS: ${{ needs.dashboard.outputs.quality }}
+        run: |
+          python3 scripts/release_candidate.py "$RUNNER_TEMP/candidate"
+          printf '%s' "$METRICS" > "$RUNNER_TEMP/metrics40.json"
+          python3 scripts/review40.py "$RUNNER_TEMP/candidate" "$GITHUB_SHA" "$RUNNER_TEMP/metrics40.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: DocClassifier-rc-${{ github.sha }}

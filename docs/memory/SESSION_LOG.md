@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 40
+
+feat/sprint-40 từ 0488997. Thêm tests/test_sprint40.py, sửa services/answers.py và bổ sung scripts/review40.py vào CI. Pytest SQLite đạt 295, bỏ qua 6. Playwright đạt 23, bỏ qua 1. Unittest scripts đạt 42, bỏ qua 1. Đã chạy lại TC40 sau khi bổ sung vi94. Chưa có UAT, E5 thật hoặc nghiệm thu máy đích trong lần này.
+
 ## Sprint 39 · feat/sprint-39 từ 5ec0100
 
 R39.1–4 · services/conversation.py, synthesis.py, routes agent và answers, giao diện Synthesis, tests/test_rag39.py. Ruff, pytest 36 ca liên quan, Prettier, typecheck, build và Chromium 5 ca đạt. [Đánh giá với E5 thật và LLM giả lập](../sprint39.md). Chưa gọi API trả phí hoặc nghiệm thu trên hồ sơ nghiệp vụ.

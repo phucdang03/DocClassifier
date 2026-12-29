@@ -1,5 +1,9 @@
 # Quyết định
 
+## Sprint 40
+
+Tách ngưỡng chống hồi quy trên dữ liệu mẫu khỏi phê duyệt phát hành. Gói CI chỉ chứa số liệu tổng hợp cùng SHA và giữ HOLD cho đến khi đối chiếu bằng chứng riêng.
+
 - S39 bổ sung tùy chọn gửi câu hỏi và đoạn trích sau khi xác nhận từng lần. Mô hình chỉ chọn và nhóm chỉ số nguồn. Kiểm tra nội dung ở máy chủ, dùng lại ngân sách chung. Giữ chế độ cục bộ khi tắt LLM.
 
 - S38 giữ tối đa sáu lượt trong bộ nhớ giao diện. Kiểm tra chủ và phiên bản nguồn mỗi lượt. Chỉ tin nhắn người dùng quyết định thao tác. Không gửi tài liệu ra ngoài hoặc tự thực thi đề xuất.
