@@ -1,0 +1,60 @@
+import { test, expect } from "@playwright/test";
+
+test("TC36 · Sửa lựa chọn trước khi lưu và dùng lại lịch sử riêng", async ({
+  page,
+}, info) => {
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  await page.goto("/");
+  await page.getByText("Đăng ký", { exact: true }).click();
+  await page
+    .getByLabel("Email")
+    .fill("adaptive36-" + info.repeatEachIndex + "@example.org");
+  await page.getByPlaceholder("Tối thiểu 8 ký tự").fill("demo-only-36");
+  await button("Đăng ký").click();
+  const choice = page
+    .locator(".choices")
+    .getByRole("checkbox", { name: "Giáo dục", exact: true });
+  async function upload(year) {
+    await button("Tải tài liệu").click();
+    await page.locator("input[type=file]").setInputFiles({
+      name: year + ".txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(
+        "Sinh viên đăng ký nhận học bổng mùa thu tại trường năm " + year,
+      ),
+    });
+    await button("Tải lên").click();
+    await expect(page.getByText("Nội dung trích xuất")).toBeVisible({
+      timeout: 15000,
+    });
+  }
+  async function save() {
+    await button("Lưu nhãn").click();
+    await expect(
+      page.getByText("Đã lưu nhãn riêng", { exact: true }),
+    ).toBeVisible();
+  }
+  await upload(2025);
+  await choice.check();
+  await save();
+  await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
+  await upload(2026);
+  await page.getByText("Gợi ý kết hợp", { exact: true }).click();
+  const history = page.getByLabel("Dùng lịch sử gắn nhãn của tôi");
+  await expect(history).not.toBeChecked();
+  await history.check();
+  await button("Tìm nhãn phù hợp").click();
+  await expect(
+    page.getByText(/1 tài liệu tương tự bạn đã gắn nhãn/),
+  ).toBeVisible();
+  await expect(choice).not.toBeChecked();
+  await button("Chọn Giáo dục").click();
+  await expect(choice).toBeChecked();
+  await choice.uncheck();
+  await expect(button("Lưu nhãn")).toBeDisabled();
+  await button("Chọn Giáo dục").click();
+  await save();
+  await page.reload();
+  await expect(choice).toBeChecked();
+  await expect(history).not.toBeChecked();
+});

@@ -112,3 +112,13 @@ def test_threshold_inclusive(client, case, pair, monkeypatch):
     )
     r = client.post(case.root + "/predictions", headers=case.owner, json=body)
     assert r.json()["predicted_label_ids"] == [case.a]
+
+
+def test_adaptive_model_read_only(client, case, pair):
+    post(client, case, "activate", 0, pair[0])
+    data = client.get(case.root + "/discovery/1/adaptive", headers=case.owner).json()
+    assert any(
+        hit["label_id"] == case.a and hit["evidence"][0]["source"] == "model"
+        for hit in data["matches"]
+    )
+    assert client.get(case.root + "/predictions?label_set_id=1", headers=case.owner).json() == []

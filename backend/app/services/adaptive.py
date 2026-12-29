@@ -1,0 +1,177 @@
+"""Read-only ranking. Personal examples live only for one request."""
+
+import re
+from collections import defaultdict
+
+import numpy as np
+from fastapi import HTTPException
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sqlalchemy import func, select
+
+from app.models import Document, DocumentContent, DocumentLabel, Label
+from app.services import discovery, predictions
+
+PROFILES = {
+    "công nghệ": "công nghệ thông tin, phần mềm, phần cứng, lập trình, dữ liệu, máy tính, mạng, hệ thống, bảo mật",
+    "nhân sự": "nhân lực, tuyển dụng, nhân viên, lao động, tiền lương, đào tạo nhân viên, phúc lợi, chấm công, việc làm",
+    "pháp lý": "pháp luật, luật pháp, quy định, quyền và nghĩa vụ, hợp đồng, tố tụng, tranh chấp, tòa án",
+    "tài chính": "kế toán, thuế, tiền tệ, ngân hàng, ngân sách, thanh toán, hóa đơn, doanh thu, chi phí, đầu tư",
+    "giáo dục": "dạy học, học tập, đào tạo, trường học, giáo viên, sinh viên, thi cử, học bổng, giảng dạy",
+}
+
+
+def recent(db, owner, sid, current):
+    eligible = (
+        select(DocumentLabel.document_id, DocumentLabel.label_id, DocumentLabel.labeled_at)
+        .join(Document, Document.id == DocumentLabel.document_id)
+        .join(Label, Label.id == DocumentLabel.label_id)
+        .where(
+            Document.owner_id == owner,
+            Document.trashed_at.is_(None),
+            Document.status == "extracted",
+            Document.id != current,
+            Label.label_set_id == sid,
+            Label.is_active,
+            DocumentLabel.labeled_by == owner,
+            DocumentLabel.source == "manual",
+        )
+        .cte()
+    )
+    ids = (
+        select(eligible.c.document_id)
+        .group_by(eligible.c.document_id)
+        .order_by(func.max(eligible.c.labeled_at).desc(), eligible.c.document_id.desc())
+        .limit(40)
+    )
+    assignments = defaultdict(list)
+    for doc, label in db.execute(
+        select(eligible.c.document_id, eligible.c.label_id).where(eligible.c.document_id.in_(ids))
+    ):
+        assignments[doc].append(label)
+    if not assignments:
+        return []
+    rows = db.execute(
+        select(DocumentContent.document_id, func.substr(DocumentContent.text, 1, 4000))
+        .join(Document, Document.id == DocumentContent.document_id)
+        .where(
+            Document.id.in_(assignments.keys()),
+            Document.owner_id == owner,
+            Document.trashed_at.is_(None),
+            Document.status == "extracted",
+        )
+        .order_by(Document.id.desc())
+    )
+    return [(text, assignments[doc]) for doc, text in rows if text]
+
+
+def neighbors(text, examples):
+    if not examples or not discovery.WORD.search(text[:4000]):
+        return {}
+    matrix = TfidfVectorizer(
+        ngram_range=(1, 2), sublinear_tf=True, stop_words=sorted(discovery.STOP)
+    )
+    try:
+        vectors = matrix.fit_transform([text[:4000], *(t[:4000] for t, _ in examples)])
+    except ValueError:  # Empty vocabulary after filtering.
+        return {}
+    scores = (vectors[1:] @ vectors[0].T).toarray().ravel()
+    hits = defaultdict(list)
+    for i in np.argsort(-scores, kind="stable")[:3]:
+        if scores[i] >= 0.28:
+            for label in examples[i][1]:
+                hits[label].append(float(scores[i]))
+    return hits
+
+
+def semantic(text, labels, encoder):
+    queries = []
+    for label in labels:
+        description = (label.description or PROFILES.get(label.name.casefold(), ""))[:600]
+        queries.append("query: " + " - ".join(filter(None, [label.name, description])))
+    passages = ["passage: " + text[i : i + 900] for i in range(0, min(3600, len(text)), 900)]
+    docs = encoder(passages)
+    vectors = np.vstack([encoder(queries[i : i + 8]) for i in range(0, len(labels), 8)])
+    scores = (docs @ vectors.T).max(axis=0)
+    if scores.shape != (len(labels),) or not np.isfinite(scores).all():
+        raise ValueError("Invalid embeddings")
+    cutoff = max(0.84, max(scores) - 0.012)
+    return {labels[i].id: float(scores[i]) for i in np.argsort(-scores)[:3] if scores[i] >= cutoff}
+
+
+def suggest(db, group, text, labels, encoder, examples=None):
+    active = {item.id: item.name for item in labels}
+    evidence = defaultdict(list)
+    weight = defaultdict(float)
+    sources = ["keyword"]
+    unavailable = []
+
+    def add(label, source, score, points, **details):
+        if label in active:
+            evidence[label].append(dict(source=source, score=round(score, 4), **details))
+            weight[label] += points
+
+    # A single common word in a multi-word name can swamp stronger signals.
+    lexical = discovery.rank(text, labels)
+    prefix = text[: discovery.LIMIT]
+    for hit in lexical:
+        phrase = r"\s+".join(map(re.escape, hit["name"].split()))
+        match = re.search(r"(?<!\w)" + phrase + r"(?!\w)", prefix, re.IGNORECASE)
+        if match:
+            add(
+                hit["label_id"],
+                "keyword",
+                hit["score"],
+                1 + hit["score"],
+                excerpt=discovery.excerpt(prefix, match.start(), match.end()),
+            )
+    if examples is not None:
+        sources.append("history")
+        for label, scores in neighbors(text, examples).items():
+            add(label, "history", scores[0], 2 + scores[0], count=len(scores))
+    if text.strip() and labels:
+        if group.owner_id is None:
+            try:
+                result = predictions.classify(db, group.id, text)
+            except HTTPException as exc:
+                if exc.status_code not in (404, 409):
+                    raise
+                unavailable.append("model" if exc.status_code == 404 else "incompatible")
+            else:
+                sources.append("model")
+                for item in result.scores:
+                    if item.selected and not result.no_features:
+                        add(
+                            item.label_id,
+                            "model",
+                            item.probability,
+                            2 + item.probability,
+                            threshold=item.threshold,
+                        )
+        if encoder is None or len(labels) > 64:
+            unavailable.append("semantic" if encoder is None else "limit")
+        else:
+            try:
+                matches = semantic(text, labels, encoder)
+            except Exception:  # Isolate optional ONNX runtime failures from manual labeling.
+                unavailable.append("encoder_error")
+            else:
+                sources.append("semantic")
+                for label, score in matches.items():
+                    add(label, "semantic", score, 1 + score)
+    if not weight and lexical:
+        hit = lexical[0]
+        add(
+            hit["label_id"],
+            "keyword",
+            hit["score"],
+            hit["score"],
+            partial=True,
+            excerpt=hit["excerpt"],
+        )
+    order = sorted(weight, key=lambda label: (-weight[label], label))[:3]
+    return dict(
+        sources=sources,
+        unavailable=unavailable,
+        examples=len(examples or []),
+        matches=[dict(label_id=i, name=active[i], evidence=evidence[i]) for i in order],
+    )
