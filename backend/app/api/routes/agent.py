@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.api.deps import CurrentUser, DbSession
 from app.docclassifier_core.planning import preview_changes
 from app.models import DocumentLabel, Label
-from app.services import conversation
+from app.services import conversation, synthesis
 from app.services.agent import Id, Name, Session, Stop, Strict
 from app.services.taxonomy import clean
 
@@ -154,9 +154,15 @@ def plan(body: Plan, db: DbSession, user: CurrentUser, response: Response):
     return respond(s, response, lambda: preview(s, body))
 
 
+class Dialogue(conversation.Turn):
+    approval: synthesis.Approval | None = None
+
+
 @router.post("/conversation")
 def conversation_turn(
-    body: conversation.Turn, db: DbSession, user: CurrentUser, request: Request, response: Response
+    body: Dialogue, db: DbSession, user: CurrentUser, request: Request, response: Response
 ):
     response.headers["Cache-Control"] = "no-store"
-    return conversation.respond(db, user, body, getattr(request.app.state, "encoder", None))
+    turn = conversation.Turn.model_validate(body.model_dump(exclude={"approval"}))
+    result = conversation.respond(db, user, turn, getattr(request.app.state, "encoder", None))
+    return synthesis.prepare(db, user, turn, result, body.approval)

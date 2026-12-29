@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 38
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 39
+
+## Sprint 39 · Tổng hợp nhiều nguồn
+
+R39.1 truy xuất kết hợp. R39.2 xác nhận và ngân sách. R39.3 kiểm tra trích dẫn. R39.4 [đo hồi quy](../sprint39.md).
 
 ## Sprint 38 · Hội thoại tài liệu
 

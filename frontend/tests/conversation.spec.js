@@ -65,6 +65,17 @@ test("TC38 · Hội thoại nhiều tệp và xác nhận đề xuất", async (
     .click();
   await expect(page.locator("dialog mark")).toContainText("Học phí");
   await click("Đóng");
+  const external = page.getByText("Xem trước khi nhờ AI tổng hợp", {
+    exact: true,
+  });
+  await external.click();
+  await expect(page.getByText(/Chi phí dự trù/)).toBeVisible();
+  await expect(page.getByText(/Tệp 1 · “Học phí/)).toBeVisible();
+  await click("Đồng ý gửi và tổng hợp");
+  const digest = page.getByRole("region", { name: "Tổng hợp từ nguồn" });
+  await expect(digest).toContainText("5 triệu");
+  await expect(digest).toContainText("7 triệu");
+  await expect(external).toHaveCount(0);
   await click("Phân loại");
   await click("Gán nhãn Giáo dục · 2 tệp");
   await click("Xem trước đề xuất");

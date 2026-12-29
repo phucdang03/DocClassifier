@@ -3,6 +3,7 @@
 import re
 from hashlib import sha256
 
+import numpy as np
 from fastapi import HTTPException
 from pydantic import Field
 from sqlalchemy import select
@@ -40,11 +41,12 @@ def sentences(row):
     return seen
 
 
-def extracts(rows, compare, focus):
+def extracts(rows, compare, focus, original=None):
     sections = [sentences(row) for row in rows]
     if focus:
         sections = [
-            {k: v for k, v in parts.items() if answers.supports(focus, k)} for parts in sections
+            {k: v for k, v in parts.items() if answers.supports(focus, k, original=original)}
+            for parts in sections
         ]
     common = set.intersection(*(set(s) for s in sections)) if compare else set()
     result = []
@@ -68,6 +70,45 @@ def extracts(rows, compare, focus):
             [dict(**answers.cite(row, *parts[key]), shared=key in common) for key in chosen]
         )
     return result
+
+
+def literal_terms(message):
+    # Keep numbers, negation and subject terms. Remove conversational framing only.
+    value = message.translate(FOLD).casefold().strip(" .!?")
+    value = re.sub(
+        r"^(?:ban co the |vui long |lam on |hay |giup toi |cho toi biet |cho minh hoi |con )+",
+        "",
+        value,
+    )
+    value = re.sub(r" (?:thi sao|duoc khong|giup toi|nhe|voi a)$", "", value)
+    return value or message
+
+
+def question_terms(message):
+    value = literal_terms(message)
+    for pattern, replacement in [
+        (r"\b(?:khoan tien|khoan|tien) dat coc\b", "tien coc"),
+        (r"\bdat coc\b", "coc"),
+        (r"\b(?:ngay )?(?:dao han|ket thuc hieu luc)\b", "het han"),
+        (r"\b(?:muc phi hoc tap|chi phi hoc tap)\b", "hoc phi"),
+        (r"\b(?:bao nhieu tien|may dong)\b", "bao nhieu"),
+    ]:
+        value = re.sub(pattern, replacement, value)
+    return value or message
+
+
+def query_encoder(encoder, message):
+    """Encode the original accented question once, even for four scoped searches."""
+    if encoder is None:
+        return None
+    try:
+        vector = encoder(["query: " + message])
+        if vector.shape != (1, 384) or not np.isfinite(vector).all():
+            return None
+    except Exception:
+        # A failed optional local model must not disable keyword retrieval.
+        return None
+    return lambda _batch: vector
 
 
 def respond(db, user, turn, encoder):
@@ -101,10 +142,14 @@ def respond(db, user, turn, encoder):
             intent = "label"
         else:
             intent = "answer"
+        if intent == "answer":
+            encoder = query_encoder(encoder, message)
         if not ids:
             if intent != "answer":
                 raise HTTPException(422, "Hãy tìm và chọn tài liệu trước.")
-            refs = answers.retrieve(db, user.id, message, None, encoder)
+            refs = answers.retrieve(
+                db, user.id, question_terms(message), None, encoder, original=literal_terms(message)
+            )
             ids = [r["document_id"] for r in refs]
     if intent == "compare" and len(ids) < 2:
         raise HTTPException(422, "Chọn ít nhất hai tài liệu để so sánh.")
@@ -144,16 +189,21 @@ def respond(db, user, turn, encoder):
         }:
             focus = ""
         for item, row, citations in zip(
-            items, rows, extracts(rows, intent == "compare", focus), strict=True
+            items,
+            rows,
+            extracts(rows, intent == "compare", question_terms(focus), literal_terms(focus)),
+            strict=True,
         ):
             item.update(citations=citations, truncated=len(row.text) > LIMIT)
     if intent == "answer":
-        question = re.sub(r"^còn\s+|\s+thì sao\??$", "", message, flags=re.I)
+        question = question_terms(message)
         for item in items:
             citations = (
                 [r for r in refs if r["document_id"] == item["id"]]
                 if refs
-                else answers.retrieve(db, user.id, question, item["id"], None)
+                else answers.retrieve(
+                    db, user.id, question, item["id"], encoder, original=literal_terms(message)
+                )
             )
             if any(r["text_revision"] != item["revision"] for r in citations):
                 raise HTTPException(409, "Nguồn đã thay đổi. Hãy tìm lại.")

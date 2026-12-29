@@ -1,5 +1,7 @@
 # Sprint 38 · Hội thoại tài liệu
 
+Cập nhật từ [Sprint 39](sprint39.md) bổ sung tổng hợp bằng LLM sau xác nhận riêng. Luồng cục bộ bên dưới vẫn dùng được khi không có khóa.
+
 Mở **Tài liệu → Trợ lý → Hội thoại tài liệu**. Trợ lý dùng tìm kiếm, trích câu, đối chiếu văn bản và gợi ý nhãn cục bộ. Không cần khóa API. Chế độ này nhận một số mẫu câu tiếng Việt và câu hỏi tìm dẫn chứng, chưa hỗ trợ suy luận hội thoại tự do.
 
 ## R38.1 · Tìm và hỏi tiếp

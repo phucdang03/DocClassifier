@@ -1,3 +1,4 @@
+import { Synthesis } from "./synthesis";
 import { useState } from "react";
 import { Modal, post, useApp } from "./ui";
 import { Plans } from "./plans";
@@ -105,16 +106,34 @@ export function Conversation({ sid, onFinish, close }) {
   function ask(message) {
     run(
       async () => {
-        const next = await post("/agent/conversation", {
+        const request = {
           message,
           label_set_id: sid,
           sources: refs(selectedItems),
-        });
+        };
+        const next = await post("/agent/conversation", request);
         const fresh = next.intent === "search" || !items.length;
-        setTurns([...(fresh ? [] : turns.slice(-5)), { ...next, message }]);
+        setTurns([
+          ...(fresh ? [] : turns.slice(-5)),
+          { ...next, message, request },
+        ]);
         choose(next.items.map((i) => i.id));
         pick(null);
         edit("");
+      },
+      "",
+      false,
+    );
+  }
+  function approve() {
+    const { nonce, expires, token } = last.preview;
+    run(
+      async () => {
+        const next = await post("/agent/conversation", {
+          ...last.request,
+          approval: { nonce, expires, token, consent: true },
+        });
+        setTurns([...turns.slice(0, -1), { ...last, ...next, preview: null }]);
       },
       "",
       false,
@@ -149,9 +168,10 @@ export function Conversation({ sid, onFinish, close }) {
         </div>
       </div>
       <p>
-        Xử lý cục bộ. Giữ tối đa sáu lượt trong bảng này. Tìm mới sẽ thay nhóm
-        tài liệu. Đóng bảng hoặc tải lại trang sẽ xóa hội thoại, giữ nguyên kế
-        hoạch đã tạo.
+        Mặc định xử lý cục bộ. Chỉ gửi trích đoạn ra ngoài khi bạn xác nhận
+        riêng. Giữ tối đa sáu lượt trong bảng này. Tìm mới sẽ thay nhóm tài
+        liệu. Đóng bảng hoặc tải lại trang sẽ xóa hội thoại, giữ nguyên kế hoạch
+        đã tạo.
       </p>
       {!last && (
         <p>
@@ -171,6 +191,14 @@ export function Conversation({ sid, onFinish, close }) {
       <div aria-live="polite">
         {last && <Reply turn={last} inspect={inspect} />}
       </div>
+      {last && !input.trim() && selected.length === items.length && (
+        <Synthesis
+          key={last.preview?.nonce || "result"}
+          turn={last}
+          approve={approve}
+          inspect={inspect}
+        />
+      )}
       {items.length > 0 && (
         <fieldset disabled={busy || !!proposal}>
           <legend>

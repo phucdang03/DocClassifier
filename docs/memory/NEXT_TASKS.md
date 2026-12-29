@@ -1,6 +1,8 @@
 # Tiếp theo
 
-Kiểm tra main có đủ S36–38 sau khi duyệt. Đánh giá trích dẫn, tóm tắt và so sánh trên PDF nhiều trang, OCR và hồ sơ nghiệp vụ có phép.
+Kiểm tra main có đủ S36–39 sau khi duyệt. Đo chất lượng nhóm bằng chứng trên dữ liệu được phép. Cần ngân sách và xác nhận trước khi thử nhà cung cấp thật.
+
+Đánh giá trích dẫn, tóm tắt và so sánh trên PDF nhiều trang, OCR và hồ sơ nghiệp vụ có phép.
 
 Đo đề xuất nhóm, trùng và gộp nhãn với tài liệu nghiệp vụ có phép.
 

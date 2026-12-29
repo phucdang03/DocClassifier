@@ -43,6 +43,17 @@ def main():
 
             if prompt:
                 request = json.loads(excerpt)
+                if "passages" in request:
+                    return json.dumps(
+                        {
+                            "groups": [
+                                {
+                                    "topic": "money",
+                                    "indices": [p["index"] for p in request["passages"][:4]],
+                                }
+                            ]
+                        }
+                    )
                 return json.dumps({"sources": request["sources"][:1]})
             assert excerpt == "Hợp đồng thuê căn hộ"
             return json.dumps(

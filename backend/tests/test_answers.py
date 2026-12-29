@@ -271,3 +271,124 @@ def test_conversation_actions(client, case):
             assert not rules
     assert client.get(root, headers=c.owner).json()["folder"] == "Drama"
     assert client.post(url + "/undo", headers=c.owner, json=auth).json()["state"] == "undone"
+
+
+def test_synthesis_approval_and_isolation(client, case, monkeypatch, session_factory):
+    from app.models import AnalysisCall
+    from app.services import synthesis
+
+    c = case
+    doc = upload(client, c.owner, TEXT)
+    upload(client, c.owner, "Hợp đồng thuê nhà. Tiền cọc là 7 triệu đồng.")
+    upload(client, c.other, "Tiền cọc là 9 triệu đồng.")
+    for k, v in dict(
+        enabled=True,
+        api_key="fake",
+        daily_calls=1,
+        daily_micro_usd=50000,
+        input_usd_per_million=1,
+        output_usd_per_million=2,
+    ).items():
+        monkeypatch.setattr(settings, "llm_" + k, v)
+    sent = []
+
+    async def fake(message, prompt):
+        assert prompt == synthesis.PROMPT
+        sent.append(json.loads(message))
+        return json.dumps(dict(groups=[dict(topic="money", indices=[2, 1])]))
+
+    monkeypatch.setattr(analysis, "request_model", fake)
+    items = dialogue(client, c, "Tìm hợp đồng").json()["items"]
+    data = dict(
+        message="Bạn có thể cho tôi biết khoản đặt cọc là bao nhiêu?",
+        label_set_id=1,
+        sources=[dict(id=i["id"], revision=i["revision"]) for i in items],
+    )
+
+    def submit(**kw):
+        return client.post("/api/agent/conversation", headers=c.owner, json={**data, **kw})
+
+    preview = submit().json()["preview"]
+    assert len(preview["passages"]) == 2 and preview["micro_usd"] > 0
+    approval = {k: preview[k] for k in ("nonce", "token", "expires")}
+    approval["consent"] = True
+    assert submit(approval={**approval, "consent": False}).status_code == 403
+    assert submit(approval={**approval, "expires": 1}).status_code == 409
+    assert submit(approval=approval, sources=data["sources"][:1]).status_code == 409
+    assert submit(approval=approval, message=Q).status_code == 409
+    assert not sent
+    reply = submit(approval=approval)
+    assert reply.status_code == 200, reply.text
+    assert len(reply.json()["digest"][0]["citations"]) == 2
+    assert sent == [dict(question=data["message"], passages=preview["passages"])]
+    assert not any(s in str(sent) for s in ["9 triệu", "Bí mật", "a.txt", "revision", "filename"])
+    assert submit(approval=approval).status_code == 409
+    other = submit().json()["preview"]
+    assert (
+        submit(approval={**approval, "nonce": other["nonce"], "token": other["token"]}).status_code
+        == 429
+    )
+    with session_factory() as db:
+        assert db.scalar(select(AnalysisCall)).micro_usd == preview["micro_usd"]
+        db.get(DocumentContent, doc).text = "Đã sửa"
+        db.commit()
+    assert submit(approval=approval).status_code == 409
+    assert len(sent) == 1
+
+
+def test_synthesis_rejects_unverified_output():
+    import pytest
+
+    from app.services.synthesis import verify
+
+    refs = [dict(quote="5 triệu đồng.")]
+    for group in [
+        dict(topic="money", indices=[0]),
+        dict(topic="other", indices=[2]),
+        dict(topic="other", indices=[1, 1]),
+        dict(topic="Gán nhãn", indices=[1]),
+        dict(topic="money", indices=[1], quote="99 triệu đồng."),
+        dict(topic="money", indices=[True]),
+    ]:
+        with pytest.raises(ValueError):
+            verify(json.dumps(dict(groups=[group])), refs)
+    assert verify('{"groups":[]}', refs) == []
+
+
+def test_scoped_encoder_fallback(client, case):
+    import numpy as np
+
+    calls = []
+
+    def encode(batch):
+        calls.append(batch)
+        if len(calls) > 1:
+            raise RuntimeError("encoder offline")
+        return np.ones((1, 384))
+
+    c = case
+    upload(client, c.owner, TEXT)
+    upload(client, c.owner, TEXT.replace("5.000.000", "7.000.000"))
+    items = dialogue(client, c, "Tìm hợp đồng").json()["items"]
+    client.app.state.encoder = encode
+    try:
+        for _ in range(2):
+            reply = dialogue(client, c, Q, items).json()
+            assert len(reply["items"]) == 2 and all(i["citations"] for i in reply["items"])
+        assert calls == [["query: " + Q]] * 2
+    finally:
+        client.app.state.encoder = None
+
+
+def test_original_and_normalized_evidence(client, case):
+    for question, original, synonym in [
+        ("Ngày đáo hạn?", "Ngày đáo hạn 12/12/2027.", "Hết hạn ngày 01/01/2028."),
+        ("Khoản đặt cọc là bao nhiêu?", "Khoản đặt cọc là 2 triệu.", "Tiền cọc là 3 triệu."),
+    ]:
+        ids = [upload(client, case.owner, text) for text in (original, synonym)]
+        upload(client, case.other, original)
+        items = dialogue(client, case, question).json()["items"]
+        assert {item["id"] for item in items} == set(ids)
+        for message in (question, "Tóm tắt " + question, "So sánh " + question):
+            scoped = dialogue(client, case, message, items).json()["items"]
+            assert {i["citations"][0]["quote"] for i in scoped} == {original, synonym}
