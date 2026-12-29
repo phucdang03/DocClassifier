@@ -40,7 +40,14 @@ def test_explain_and_preserve_sources(monkeypatch):
     assert [m["label_id"] for m in result["matches"]] == [1, 2]
     assert all(m["evidence"][0]["phrase"] in text for m in result["matches"])
     assert run(None, [(text, [3])])["matches"][0]["label_id"] == 3
-    assert "phrase" not in run(lambda batch: np.ones((len(batch), 1)))["sources"]
+    combined = run(lambda batch: np.ones((len(batch), 1)))
+    assert [m["confidence"] for m in combined["matches"]] == ["high", "high", "medium"]
+    assert (
+        "phrase"
+        not in suggest(
+            None, group, text, labels, lambda batch: np.ones((len(batch), 1)), use_precision=False
+        )["sources"]
+    )
     failed = run(lambda _: None)
     assert "encoder_error" in failed["unavailable"] and failed["matches"] == result["matches"]
     group.owner_id = None

@@ -1,3 +1,4 @@
+import { Confidence, Abstention } from "./confidence";
 import { Synthesis } from "./synthesis";
 import { useState } from "react";
 import { Modal, post, useApp } from "./ui";
@@ -65,11 +66,11 @@ function Reply({ turn, inspect }) {
             </div>
           ))}
           {intent === "classify" && !item.labels.length && (
-            <p>Chưa đủ căn cứ để đề xuất nhãn.</p>
+            <Abstention reason={item.abstention} />
           )}
           {item.labels.map((l) => (
             <p key={l.label_id}>
-              {l.name} ·{" "}
+              {l.name} <Confidence level={l.confidence} /> ·{" "}
               {l.evidence
                 .map((e) => (e.partial ? "trùng một phần" : sources[e.source]))
                 .join(", ")}

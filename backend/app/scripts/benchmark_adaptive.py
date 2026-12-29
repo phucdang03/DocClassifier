@@ -12,7 +12,7 @@ from app.services import adaptive, discovery, e5
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def benchmark(rows, encoder, public=False, *, use_phrases=True):
+def benchmark(rows, encoder, public=False, *, use_phrases=True, use_precision=True):
     names = sorted({name for _, labels, _ in rows for name in labels})
     labels = [SimpleNamespace(id=i, name=name, description=None) for i, name in enumerate(names)]
     group = SimpleNamespace(owner_id=1)
@@ -39,7 +39,14 @@ def benchmark(rows, encoder, public=False, *, use_phrases=True):
                 continue
             for suffix, examples in [("", None), ("+history", history)]:
                 data = adaptive.suggest(
-                    None, group, text, labels, embed, examples, use_phrases=use_phrases
+                    None,
+                    group,
+                    text,
+                    labels,
+                    embed,
+                    examples,
+                    use_phrases=use_phrases,
+                    use_precision=use_precision,
                 )
                 if "encoder_error" in data["unavailable"]:
                     raise RuntimeError("E5 unavailable")

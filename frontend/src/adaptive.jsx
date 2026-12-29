@@ -1,3 +1,4 @@
+import { Confidence, Abstention } from "./confidence";
 import { useState } from "react";
 import { api, useApp } from "./ui";
 
@@ -104,27 +105,37 @@ export function Adaptive({ root, ann, ids, set, labels }) {
               <p>So sánh ngữ nghĩa trên tối đa 3.600 ký tự đầu.</p>
             )}
             {!result.matches.length && (
-              <p>Chưa đủ căn cứ để gợi ý. Bạn có thể chọn nhãn bên dưới.</p>
+              <Abstention reason={result.abstention} />
             )}
-            {result.matches.map(({ label_id: id, name, evidence }) => {
-              const selected = ids.includes(id);
-              return (
-                <article key={id}>
-                  <button
-                    aria-pressed={selected}
-                    onClick={() =>
-                      set(selected ? ids.filter((x) => x !== id) : [...ids, id])
-                    }
-                  >
-                    {selected ? "Bỏ chọn " : "Chọn "}
-                    {name}
-                  </button>
-                  {evidence.map((item) => (
-                    <p key={item.source}>{reason(item)}</p>
-                  ))}
-                </article>
-              );
-            })}
+            {result.matches.length > 0 && (
+              <p>
+                Mức tin cậy dựa trên căn cứ hiện có. Hãy kiểm tra trước khi lưu.
+              </p>
+            )}
+            {result.matches.map(
+              ({ label_id: id, name, evidence, confidence }) => {
+                const selected = ids.includes(id);
+                return (
+                  <article key={id}>
+                    <button
+                      aria-pressed={selected}
+                      onClick={() =>
+                        set(
+                          selected ? ids.filter((x) => x !== id) : [...ids, id],
+                        )
+                      }
+                    >
+                      {selected ? "Bỏ chọn " : "Chọn "}
+                      {name}
+                    </button>
+                    <Confidence level={confidence} />
+                    {evidence.map((item) => (
+                      <p key={item.source}>{reason(item)}</p>
+                    ))}
+                  </article>
+                );
+              },
+            )}
           </div>
         )}
       </div>

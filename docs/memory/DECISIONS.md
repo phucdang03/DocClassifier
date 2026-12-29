@@ -1,5 +1,9 @@
 # Quyết định
 
+## Sprint 42
+
+Mức căn cứ phản ánh số loại tín hiệu và ngưỡng. Nhiều căn cứ vẫn có thể sai. Không hiển thị xác suất, không tự lưu và không dùng kết quả wiki42 để chỉnh ngưỡng trong Sprint 42.
+
 ## Sprint 41
 
 Giữ nguyên đường chạy ML và E5. Văn bản công khai gắn một nhãn chính, không thay thế UAT. Chỉ lưu metadata và SHA-256 lên Git.

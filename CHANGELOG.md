@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 42
+
+Gợi ý và hội thoại hiển thị căn cứ theo nhãn, báo khi khớp yếu và giảm đề xuất phụ trong tài liệu dài. Xem [đối chứng](docs/sprint42.md).
+
 ## Sprint 41
 
 Gợi ý thêm nhãn từ cụm từ tiếng Việt khi không có ML và E5. Hiển thị căn cứ trên giao diện và giữ bước xác nhận.

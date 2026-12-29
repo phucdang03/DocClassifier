@@ -12,13 +12,14 @@ async function setup(page, info, prefix) {
   const choice = page
     .locator(".choices")
     .getByRole("checkbox", { name: "Giáo dục", exact: true });
-  async function upload(year) {
+  async function upload(year, text) {
     await button("Tải tài liệu").click();
     await page.locator("input[type=file]").setInputFiles({
       name: year + ".txt",
       mimeType: "text/plain",
       buffer: Buffer.from(
-        "Sinh viên đăng ký nhận học bổng mùa thu tại trường năm " + year,
+        text ??
+          "Sinh viên đăng ký nhận học bổng mùa thu tại trường năm " + year,
       ),
     });
     await button("Tải lên").click();
@@ -52,6 +53,9 @@ test("TC36 · Sửa lựa chọn trước khi lưu và dùng lại lịch sử r
   await expect(
     page.getByText(/1 tài liệu tương tự bạn đã gắn nhãn/),
   ).toBeVisible();
+  await expect(
+    page.getByText("Nhiều loại căn cứ", { exact: true }),
+  ).toBeVisible();
   await expect(choice).not.toBeChecked();
   await button("Chọn Giáo dục").click();
   await expect(choice).toBeChecked();
@@ -77,6 +81,13 @@ test("TC41 · Hiện căn cứ trên bộ riêng khi không có mô hình", asyn
   await button("Lưu").click();
   await expect(button("Ẩn nhãn")).toBeVisible();
   await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
+  await upload(2028, "Giáo trình về thiên văn");
+  await page.getByText("Gợi ý kết hợp", { exact: true }).click();
+  await button("Tìm nhãn phù hợp").click();
+  await expect(page.getByText(/Bằng chứng còn yếu/)).toBeVisible();
+  await expect(button("Chọn Giáo dục")).toHaveCount(0);
+  await expect(choice).not.toBeChecked();
+  await page.locator("nav").getByText("Tài liệu", { exact: true }).click();
   await upload(2027);
   await page.getByText("Gợi ý kết hợp", { exact: true }).click();
   await button("Tìm nhãn phù hợp").click();
@@ -84,6 +95,9 @@ test("TC41 · Hiện căn cứ trên bộ riêng khi không có mô hình", asyn
     page.getByText(/Cụm từ theo chủ đề · “Sinh viên”/),
   ).toBeVisible();
 
+  await expect(
+    page.getByText("Một loại căn cứ đạt ngưỡng", { exact: true }),
+  ).toBeVisible();
   await expect(choice).not.toBeChecked();
   await button("Chọn Giáo dục").click();
   await expect(choice).toBeChecked();
