@@ -1,5 +1,9 @@
 # Quyết định
 
+## Sprint 43
+
+Tách hiệu chuẩn cho vi94 bốn nhãn và Wikipedia năm nhãn. Brier trên wiki42 tăng khi dùng mức căn cứ, nên tiếp tục chỉ đo ngoại tuyến. Không tự lưu nhãn.
+
 ## Sprint 42
 
 Mức căn cứ phản ánh số loại tín hiệu và ngưỡng. Nhiều căn cứ vẫn có thể sai. Không hiển thị xác suất, không tự lưu và không dùng kết quả wiki42 để chỉnh ngưỡng trong Sprint 42.

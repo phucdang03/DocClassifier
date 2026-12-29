@@ -152,7 +152,25 @@ def confidence(items):
     return "low"
 
 
-def select_candidates(order, evidence, opening):
+def section_signal(text, pattern):
+    """Recover a coherent secondary topic, never a single incidental mention."""
+    offset = 0
+    for line in text.splitlines(keepends=True):
+        start = offset
+        offset += len(line)
+        if start < 180:
+            continue
+        hits = {}
+        for match in pattern.finditer(line):
+            key = " ".join(match.group().casefold().split())
+            hits[key] = match.start()
+            hits = {k: pos for k, pos in hits.items() if match.start() - pos <= 160}
+            if len(hits) >= 2:
+                return start + min(hits.values()), start + match.end()
+    return None
+
+
+def select_candidates(order, evidence, opening, sections):
     """Suppress incidental secondary mentions in long texts, preserving direct evidence."""
     selected = []
     for lid in order:
@@ -162,8 +180,14 @@ def select_candidates(order, evidence, opening):
             item = items[0]
             if "keyword" in kinds and lid not in opening and item["score"] < 0.08:
                 continue
-            if selected and not (
-                "model" in kinds or lid in opening or ("history" in kinds and item["count"] >= 2)
+            if (
+                selected
+                and lid not in sections
+                and not (
+                    "model" in kinds
+                    or lid in opening
+                    or ("history" in kinds and item["count"] >= 2)
+                )
             ):
                 continue
         selected.append(lid)
@@ -173,7 +197,16 @@ def select_candidates(order, evidence, opening):
 
 
 def suggest(
-    db, group, text, labels, encoder, examples=None, *, use_phrases=True, use_precision=True
+    db,
+    group,
+    text,
+    labels,
+    encoder,
+    examples=None,
+    *,
+    use_phrases=True,
+    use_precision=True,
+    use_recall=True,
 ):
     active = {item.id: item.name for item in labels}
     evidence = defaultdict(list)
@@ -237,18 +270,29 @@ def suggest(
                 sources.append("semantic")
                 for label, score in matches.items():
                     add(label, "semantic", score, 1 + score)
-    # Use phrases to support existing semantic votes, never to override a
-    # working model's abstention or a custom description.
+    # Only coherent late sections may supply an additional vote alongside E5.
+    sections = set()
     if use_phrases and "model" not in sources and (use_precision or "semantic" not in sources):
         for lid, count, phrase, excerpt in topic_signals(prefix, labels):
-            if "semantic" in sources and not any(
-                e["source"] == "semantic" for e in evidence.get(lid, ())
+            section = None
+            if use_recall and opening is not None and count >= 2:
+                section = section_signal(prefix, SIGNAL_PATTERNS[active[lid].casefold()])
+            if section:
+                sections.add(lid)
+            if (
+                "semantic" in sources
+                and lid not in sections
+                and not any(e["source"] == "semantic" for e in evidence.get(lid, ()))
             ):
                 continue
             if opening is not None and prefix.find(phrase) < 180:
                 opening.add(lid)
             if "phrase" not in sources:
                 sources.append("phrase")
+            if section and lid not in opening:
+                start, end = section
+                excerpt = discovery.excerpt(prefix, start, end)
+                phrase = SIGNAL_PATTERNS[active[lid].casefold()].match(prefix, start).group()
             add(lid, "phrase", count, 0.6 + 0.1 * count, phrase=phrase, excerpt=excerpt)
     if not use_precision and not weight and lexical:
         hit = lexical[0]
@@ -265,7 +309,7 @@ def suggest(
         weight[lid] += 0.3
     order = sorted(weight, key=lambda lid: (-weight[lid], lid))
     if use_precision:
-        order = select_candidates(order, evidence, opening)
+        order = select_candidates(order, evidence, opening, sections)
     else:
         order = order[:3]
     reason = None

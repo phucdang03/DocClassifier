@@ -1,5 +1,9 @@
 # Tiếp theo
 
+## Sprint 43
+
+Kiểm tra thêm ca mất xuống dòng, nhãn thừa ở văn bản một chủ đề và phủ định trên hồ sơ đa nhãn có phép. Cần đánh giá chéo và bộ kiểm tra mới trước khi áp dụng hiệu chuẩn.
+
 ## Sprint 42
 
 Đo lại độ bao phủ trên hồ sơ đa nhãn có phép, có hai người gán nhãn. Phân tích ca bỏ sót và hiệu chuẩn độc lập trước khi dùng mức căn cứ để tự động quyết định. Giữ mở UAT.

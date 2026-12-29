@@ -1,5 +1,9 @@
 # Trạng thái bàn giao
 
+## Sprint 43
+
+[Sprint 43](../sprint43.md) trên feat/sprint-43 từ 20eb818. E5 tăng recall 40% → 60% trên 15 cặp giả lập. Precision wiki42 giảm 90,48% → 87,50%. Giữ mở UAT, hoãn phát hành.
+
 ## Sprint 42
 
 [Sprint 42](../sprint42.md) trên feat/sprint-42 từ d53edcb. E5 giảm nhãn thừa từ 19 xuống 2 trên wiki42, bỏ sót tăng từ 3 lên 6. UAT nghiệp vụ vẫn mở, hoãn phát hành.
