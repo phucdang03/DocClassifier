@@ -2,13 +2,14 @@
 
 import re
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import Field
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
 from app.docclassifier_core.planning import preview_changes
 from app.models import DocumentLabel, Label
+from app.services import conversation
 from app.services.agent import Id, Name, Session, Stop, Strict
 from app.services.taxonomy import clean
 
@@ -151,3 +152,11 @@ def preview(s, body, *, selected=False):
 def plan(body: Plan, db: DbSession, user: CurrentUser, response: Response):
     s = Session(db, user)
     return respond(s, response, lambda: preview(s, body))
+
+
+@router.post("/conversation")
+def conversation_turn(
+    body: conversation.Turn, db: DbSession, user: CurrentUser, request: Request, response: Response
+):
+    response.headers["Cache-Control"] = "no-store"
+    return conversation.respond(db, user, body, getattr(request.app.state, "encoder", None))

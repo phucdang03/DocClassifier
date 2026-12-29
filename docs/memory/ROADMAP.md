@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 37
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 38
+
+## Sprint 38 · Hội thoại tài liệu
+
+R38.1 tìm và hỏi tiếp. R38.2 tóm tắt và so sánh. R38.3 phân loại và quy tắc một lần. R38.4 [kiểm tra nguồn và xác nhận](../sprint38.md).
 
 ## Sprint 37 · Sắp xếp thông minh
 
