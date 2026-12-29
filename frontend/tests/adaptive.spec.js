@@ -16,15 +16,13 @@ test("TC36 · Sửa lựa chọn trước khi lưu và dùng lại lịch sử r
     .getByRole("checkbox", { name: "Giáo dục", exact: true });
   async function upload(year) {
     await button("Tải tài liệu").click();
-    await page
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: year + ".txt",
-        mimeType: "text/plain",
-        buffer: Buffer.from(
-          "Sinh viên đăng ký nhận học bổng mùa thu tại trường năm " + year,
-        ),
-      });
+    await page.locator("input[type=file]").setInputFiles({
+      name: year + ".txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(
+        "Sinh viên đăng ký nhận học bổng mùa thu tại trường năm " + year,
+      ),
+    });
     await button("Tải lên").click();
     await expect(page.getByText("Nội dung trích xuất")).toBeVisible({
       timeout: 15000,
