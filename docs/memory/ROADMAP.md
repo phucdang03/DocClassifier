@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 41
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 42
+
+## Sprint 42
+
+R42.1 hiển thị căn cứ, R42.2 lọc nhãn phụ, R42.3 đối chứng wiki42, wiki41 và vi94, R42.4 kiểm thử và [tái lập](../sprint42.md).
 
 ## Sprint 41
 

@@ -1,5 +1,9 @@
 # Tiếp theo
 
+## Sprint 42
+
+Đo lại độ bao phủ trên hồ sơ đa nhãn có phép, có hai người gán nhãn. Phân tích ca bỏ sót và hiệu chuẩn độc lập trước khi dùng mức căn cứ để tự động quyết định. Giữ mở UAT.
+
 ## Sprint 41
 
 Đánh giá độc lập nhãn phụ ở Giáo dục và Nhân sự. Đo công sửa nhãn trên tệp có phép, kiểm tra phủ định và bản scan trước khi quyết định triển khai.

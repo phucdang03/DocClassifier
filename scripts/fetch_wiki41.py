@@ -1,4 +1,4 @@
-"""Rebuild public wiki41 excerpts outside Git. Optional dependency: lxml."""
+"""Rebuild public wiki41 or wiki42 excerpts outside Git. Optional dependency: lxml."""
 
 import argparse
 import hashlib
@@ -49,11 +49,13 @@ def fetch(item):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    root = parser.parse_args().folder.resolve()
+    parser.add_argument("--sprint", type=int, choices=(41, 42), default=41)
+    args = parser.parse_args()
+    root = args.folder.resolve()
     if root.is_relative_to(ROOT):
         parser.error("Choose a directory outside the checkout")
     root.mkdir(parents=True, exist_ok=True)
-    manifest = ROOT / "scripts/fixtures/wiki41.json"
+    manifest = ROOT / f"scripts/fixtures/wiki{args.sprint}.json"
     for i, item in enumerate(json.loads(manifest.read_text(encoding="utf8"))):
         target = root / f"{i:03}.txt"
         if target.is_symlink() or target.name != item["file"]:

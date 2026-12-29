@@ -1,5 +1,9 @@
 # Trạng thái bàn giao
 
+## Sprint 42
+
+[Sprint 42](../sprint42.md) trên feat/sprint-42 từ d53edcb. E5 giảm nhãn thừa từ 19 xuống 2 trên wiki42, bỏ sót tăng từ 3 lên 6. UAT nghiệp vụ vẫn mở, hoãn phát hành.
+
 ## Sprint 41
 
 [Sprint 41](../sprint41.md) đối chiếu 40 bài công khai và vi94. Nhánh từ main e3ab9f8. UAT nghiệp vụ vẫn mở, chưa phát hành.

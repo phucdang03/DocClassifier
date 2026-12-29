@@ -80,3 +80,20 @@ def test_conversation_cannot_plan_partial_label(client, make_user):
     response = dialogue(client, c, "Phân loại", items).json()
     assert not response["actions"] and response["items"][0]["abstention"] == "weak"
     assert not client.get(root + "/labels", headers=owner).json()
+
+
+def test_precision_metrics_count_missed_and_outside_separately():
+    from app.scripts.evaluate42 import metrics
+
+    rows = [
+        {"truth": ["A"], "m": [{"name": "A", "level": "high"}]},
+        {"truth": [], "m": []},
+        {"truth": ["B"], "m": []},
+        {"truth": [], "m": [{"name": "A", "level": "low"}]},
+    ]
+    result = metrics(rows, "m")
+    assert result["tp"] == result["fp"] == result["fn"] == 1
+    assert result["micro_f1"] == 0.5
+    assert result["missed_all"] == result["rejected_outside"] == 1
+    assert result["levels"]["low"] == {"total": 1, "correct": 0}
+    assert metrics(rows[1:3], "m")["precision"] is None

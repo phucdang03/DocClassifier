@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 42
+
+feat/sprint-42 từ d53edcb, danh mục 77c49ab, thuật toán 1e6eb64. Sửa adaptive, conversation, giao diện và thêm evaluate42. Ruff đạt, pytest 310 đạt / 6 bỏ qua (liên kết Windows, OCR và boto3), unittest scripts 42 đạt / 1 bỏ qua, tsc và Vite đạt, Playwright 24 đạt / 1 bỏ qua (E5 với pgvector). Xem [phép đo ngoại tuyến](../sprint42.md). Kiểm tra CI trên PR và main, giữ mở UAT và chưa phát hành.
+
 ## Sprint 41
 
 feat/sprint-41 từ e3ab9f8. Chốt danh mục f2ceb9d và bộ xếp hạng 508b67a. Chạy evaluate41 với E5, pytest 298 đạt và 6 bỏ qua, Playwright 24 đạt và 1 bỏ qua. Bổ sung fetch_wiki41, cập nhật review40 và kiểm tra dữ liệu sai. Chưa dùng hồ sơ nghiệp vụ.

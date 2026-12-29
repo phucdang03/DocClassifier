@@ -12,14 +12,20 @@ from app.services import e5
 FIXTURES = ROOT.parent / "scripts/fixtures"
 
 
-def public_rows(folder):
-    items = json.loads((FIXTURES / "wiki41.json").read_text(encoding="utf8"))
+def public_rows(folder, *, sprint=41):
+    if sprint not in (41, 42):
+        raise ValueError("Unknown sprint")
+    items = json.loads((FIXTURES / f"wiki{sprint}.json").read_text(encoding="utf8"))
     old = json.loads((FIXTURES / "wiki35.json").read_text(encoding="utf8"))
-    if Counter(i["label"] for i in items) != {key: 8 for key in {i["label"] for i in old}}:
-        raise ValueError("Expected eight samples for each reference topic")
+    expected = {key: 8 if sprint == 41 else 5 for key in {i["label"] for i in old}}
+    if sprint == 42:
+        old += json.loads((FIXTURES / "wiki41.json").read_text(encoding="utf8"))
+        expected["outside"] = 10
+    if Counter(i["label"] for i in items) != expected:
+        raise ValueError("Unexpected evaluation cohort")
     for key in ("revision", "title", "sha256"):
         unique = {i[key] for i in items}
-        if len(unique) != 40 or unique.intersection(i[key] for i in old):
+        if len(unique) != sum(expected.values()) or unique.intersection(i[key] for i in old):
             raise ValueError("Duplicate or previously used public sample")
     rows = []
     for i, item in enumerate(items):
@@ -35,7 +41,7 @@ def public_rows(folder):
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != item["sha256"]:
             raise ValueError(f"Changed sample {name}")
-        rows.append((raw.decode(), [item["label"]], "test"))
+        rows.append((raw.decode(), [] if item["label"] == "outside" else [item["label"]], "test"))
     return rows
 
 
