@@ -1,5 +1,7 @@
 # Quyết định
 
+- S39 bổ sung tùy chọn gửi câu hỏi và đoạn trích sau khi xác nhận từng lần. Mô hình chỉ chọn và nhóm chỉ số nguồn. Kiểm tra nội dung ở máy chủ, dùng lại ngân sách chung. Giữ chế độ cục bộ khi tắt LLM.
+
 - S38 giữ tối đa sáu lượt trong bộ nhớ giao diện. Kiểm tra chủ và phiên bản nguồn mỗi lượt. Chỉ tin nhắn người dùng quyết định thao tác. Không gửi tài liệu ra ngoài hoặc tự thực thi đề xuất.
 
 - S37 tái sử dụng action_plans, chỉ hoàn tác lô chuyển thư mục từ bảng sắp xếp. Kiểm tra thư mục đích hiện tại trước khi trả cả lô. Thư mục thông minh là bộ lọc nhãn. Không tự gộp hay xóa.

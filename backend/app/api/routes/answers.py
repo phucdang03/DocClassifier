@@ -10,15 +10,9 @@ from app.services import analysis as ai
 from app.services import answers as service
 from app.services.folding import FOLD
 from app.services.provider import invoke
+from app.services.synthesis import Approval
 
 router = APIRouter(prefix="/answers", tags=["answers"])
-
-
-class Approval(ai.Strict):
-    expires: int
-    nonce: str = Field(pattern="^[0-9a-f]{32}$")
-    token: str = Field(pattern="^[0-9a-f]{64}$")
-    consent: bool
 
 
 class Question(ai.Strict):

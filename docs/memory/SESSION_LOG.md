@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 39 · feat/sprint-39 từ 5ec0100
+
+R39.1–4 · services/conversation.py, synthesis.py, routes agent và answers, giao diện Synthesis, tests/test_rag39.py. Ruff, pytest 36 ca liên quan, Prettier, typecheck, build và Chromium 5 ca đạt. [Đánh giá với E5 thật và LLM giả lập](../sprint39.md). Chưa gọi API trả phí hoặc nghiệm thu trên hồ sơ nghiệp vụ.
+
 ## Sprint 38 · feat/sprint-38 từ 9e14f17
 
 R38.1–4 · services/conversation.py, routes agent và plans, React Conversation, Plans và TC38. Ruff, pytest 32 ca liên quan, Prettier, npm run typecheck, build và Playwright Chromium 5 ca đạt. [Thử nghiệm và giới hạn](../sprint38.md). Cần đối chiếu CI và thử hồ sơ nghiệp vụ độc lập.

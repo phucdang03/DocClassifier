@@ -1,5 +1,7 @@
 # Lịch sử thay đổi DocClassifier
 
+Sprint 39 thêm [tổng hợp có xác nhận và đánh giá RAG](docs/sprint39.md). Tìm kiếm kết hợp trong nhóm tệp và kiểm tra đầu ra theo chỉ số trích dẫn.
+
 Sprint 38 thêm [hội thoại cục bộ](docs/sprint38.md) trên tối đa bốn tệp, tóm tắt, so sánh theo chủ đề và kế hoạch có xác nhận.
 
 Sprint 37 thêm [sắp xếp thông minh](docs/sprint37.md), nhóm theo nội dung, kiểm tra trùng, đề xuất gộp nhãn, thư mục theo nhãn, phản hồi ML và hoàn tác lô chuyển thư mục.
