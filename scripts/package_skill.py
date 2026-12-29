@@ -38,11 +38,36 @@ def build(target: Path, root=ROOT):
             src = base / name
             if src.resolve(strict=True) != src.absolute() or not src.is_file():
                 raise ValueError(f"Unexpected source path {name}")
-            entries[prefix + name] = src.read_bytes()
+            entries[prefix + name] = src.read_text(encoding="utf-8").encode("utf-8")
     # Empty package markers avoid running application initialization in the skill.
     entries["scripts/app/__init__.py"] = b""
     for module in MODULES:
         entries[f"scripts/app/{module.split('/')[0]}/__init__.py"] = b""
+    return write_zip(target, entries)
+
+
+def build_marketplace(target: Path, root=ROOT):
+    folder = root / "marketplace" / SKILL
+    entries = {}
+    for name in ("SKILL.md", "scripts/preview.py"):
+        src = folder / name
+        if src.resolve(strict=True) != src.absolute() or not src.is_file():
+            raise ValueError(f"Unexpected source path {name}")
+        data = src.read_text(encoding="utf-8").encode("utf-8")
+        text = data.decode("utf-8")
+        if "\x00" in text or len(data) > 20000:
+            raise ValueError(f"Invalid text or size for {name}")
+        if name.endswith(".py"):
+            compile(text, name, "exec")
+        elif (
+            not text.startswith("---\nname: doc-classifier\ndescription: ") or "\n---\n" not in text
+        ):
+            raise ValueError("Invalid skill frontmatter")
+        entries[name] = data
+    return write_zip(target, entries)
+
+
+def write_zip(target, entries):
     with ZipFile(target, "x") as archive:
         for name, data in sorted(entries.items()):
             info = ZipInfo(f"{SKILL}/{name}")
@@ -55,4 +80,6 @@ def build(target: Path, root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    print(build(parser.parse_args().output))
+    parser.add_argument("--marketplace", action="store_true")
+    args = parser.parse_args()
+    print((build_marketplace if args.marketplace else build)(args.output))
