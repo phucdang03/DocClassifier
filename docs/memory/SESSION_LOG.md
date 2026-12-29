@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 38 · feat/sprint-38 từ 9e14f17
+
+R38.1–4 · services/conversation.py, routes agent và plans, React Conversation, Plans và TC38. Ruff, pytest 32 ca liên quan, Prettier, npm run typecheck, build và Playwright Chromium 5 ca đạt. [Thử nghiệm và giới hạn](../sprint38.md). Cần đối chiếu CI và thử hồ sơ nghiệp vụ độc lập.
+
 ## Sprint 37 · feat/sprint-37 từ c8a709d
 
 R37.1–4 · services/organization.py, plans, API documents, giao diện Organization và PlanDetail. Ruff, pytest 27 ca, Prettier, npm run typecheck, build và Playwright Chromium 3 ca đạt. PR #31 vào feat/sprint-35 sau khi #30 đã vào main 3797537 nên PR lần này bao gồm cả S36. [Giới hạn và nghiệm thu](../sprint37.md).

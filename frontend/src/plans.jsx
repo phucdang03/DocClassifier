@@ -2,7 +2,13 @@ import { useState } from "react";
 import { api, post, useApp } from "./ui";
 
 import { PlanDetail, states, createPlan, submitPlan } from "./PlanDetail";
-export function Plans({ payload, onFinish, children, organize = false }) {
+export function Plans({
+  payload,
+  onFinish,
+  children,
+  organize = false,
+  conversation = false,
+}) {
   const { busy, run } = useApp();
   const [filenames, nameFiles] = useState({});
   const [plan, set] = useState(null),
@@ -11,9 +17,11 @@ export function Plans({ payload, onFinish, children, organize = false }) {
   function create() {
     run(
       async () => {
-        const p = organize
-          ? await post("/plans/organize", payload)
-          : await createPlan(payload);
+        const p = conversation
+          ? await post("/plans/conversation", payload)
+          : organize
+            ? await post("/plans/organize", payload)
+            : await createPlan(payload);
         nameFiles(
           Object.fromEntries(p.preview.items.map((x) => [x.id, x.filename])),
         );
@@ -54,7 +62,11 @@ export function Plans({ payload, onFinish, children, organize = false }) {
       <div className="actions">
         {!plan && payload && (
           <button disabled={busy} onClick={create}>
-            {organize ? "Xem trước chuyển thư mục" : "Tạo bản nháp"}
+            {conversation
+              ? "Xem trước đề xuất"
+              : organize
+                ? "Xem trước chuyển thư mục"
+                : "Tạo bản nháp"}
           </button>
         )}
         <button disabled={busy} onClick={openHistory}>

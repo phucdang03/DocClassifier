@@ -1,3 +1,4 @@
+import { Conversation } from "./conversation";
 import { Plans } from "./plans";
 import { useState } from "react";
 import { post, useApp } from "./ui";
@@ -15,6 +16,7 @@ const names = {
 };
 
 export function Agent({ sid, onFinish }) {
+  const [chat, toggleChat] = useState(false);
   const { busy, run } = useApp();
   const [query, search] = useState("Tìm hợp đồng thuê nhà"),
     [label, tag] = useState(""),
@@ -46,9 +48,22 @@ export function Agent({ sid, onFinish }) {
       false,
     );
   }
+  if (chat)
+    return (
+      <Conversation
+        sid={sid}
+        onFinish={onFinish}
+        close={() => toggleChat(false)}
+      />
+    );
   return (
     <section className="card stack" aria-label="Trợ lý lập kế hoạch">
-      <h2>Trợ lý lập kế hoạch</h2>
+      <div className="row">
+        <h2>Trợ lý lập kế hoạch</h2>
+        <button disabled={busy} onClick={() => toggleChat(true)}>
+          Hội thoại tài liệu
+        </button>
+      </div>
       <p>
         Tìm theo cụm từ trong tên và nội dung. Điền nhãn hoặc thư mục để xem
         trước. Chọn tệp trong bản nháp, xác nhận rồi bấm thực hiện để áp dụng.

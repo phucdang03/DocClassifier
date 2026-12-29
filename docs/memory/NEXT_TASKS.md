@@ -1,6 +1,8 @@
 # Tiếp theo
 
-Đối chiếu CI và xác nhận main có cả S36–37 sau khi duyệt. Đo đề xuất nhóm, trùng và gộp nhãn với tài liệu nghiệp vụ có phép.
+Kiểm tra main có đủ S36–38 sau khi duyệt. Đánh giá trích dẫn, tóm tắt và so sánh trên PDF nhiều trang, OCR và hồ sơ nghiệp vụ có phép.
+
+Đo đề xuất nhóm, trùng và gộp nhãn với tài liệu nghiệp vụ có phép.
 
 Thử riêng cấu hình có và không có E5, đo số nhãn bỏ sót khi bật lịch sử trên tập độc lập.
 

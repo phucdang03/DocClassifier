@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Hội thoại tài liệu](docs/sprint38.md) · Hỏi tiếp trên nhiều tệp, đối chiếu trích dẫn, đề xuất nhãn và thư mục.
+
 [Sắp xếp thông minh trên website](docs/sprint37.md) · Tìm tệp gần giống, lọc theo nhãn, chuyển thư mục và hoàn tác.
 
 [Gợi ý kết hợp trên website](docs/sprint36.md) · Chọn và sửa nhãn trước khi lưu, tùy chọn dùng lịch sử cá nhân.
