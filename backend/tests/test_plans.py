@@ -245,3 +245,23 @@ def test_organization_bounds():
     groups, pairs = clusters(rows)
     assert sorted(map(len, groups)) == [2, 10]
     assert len(pairs) == 20 and not any(pair["exact"] for pair in pairs)
+
+
+def test_partial_undo_retains_history(monkeypatch):
+    from types import SimpleNamespace
+
+    p = SimpleNamespace(
+        id="partial",
+        state="partial",
+        version="v1",
+        confirmed=None,
+        expires=15,
+        results={"1": "done", "2": "failed"},
+        payload={"items": {}},
+    )
+    monkeypatch.setattr(plans, "now", lambda: 16)
+    assert plans.status(p)["state"] == "expired"
+    p.state = "undone"
+    p.results["1"] = "undone"
+    assert plans.status(p)["state"] == "undone"
+    assert plans.status(p)["results"]["2"] == "failed"
