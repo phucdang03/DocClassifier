@@ -1,5 +1,9 @@
 # Tiếp theo
 
+## Sprint 41
+
+Đánh giá độc lập nhãn phụ ở Giáo dục và Nhân sự. Đo công sửa nhãn trên tệp có phép, kiểm tra phủ định và bản scan trước khi quyết định triển khai.
+
 ## Sprint 40
 
 Ưu tiên giảm 22 nhãn bỏ sót trên vi94. Đo lại trên tập độc lập có phép, kiểm tra PDF scan và câu hỏi thiếu thông tin. Hoàn thiện UAT và hồ sơ máy đích trước khi đề nghị phát hành.

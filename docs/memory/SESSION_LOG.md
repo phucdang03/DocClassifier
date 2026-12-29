@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 41
+
+feat/sprint-41 từ e3ab9f8. Chốt danh mục f2ceb9d và bộ xếp hạng 508b67a. Chạy evaluate41 với E5, pytest 298 đạt và 6 bỏ qua, Playwright 24 đạt và 1 bỏ qua. Bổ sung fetch_wiki41, cập nhật review40 và kiểm tra dữ liệu sai. Chưa dùng hồ sơ nghiệp vụ.
+
 ## Sprint 40
 
 feat/sprint-40 từ 0488997. Thêm tests/test_sprint40.py, sửa services/answers.py và bổ sung scripts/review40.py vào CI. Pytest SQLite đạt 295, bỏ qua 6. Playwright đạt 23, bỏ qua 1. Unittest scripts đạt 42, bỏ qua 1. Đã chạy lại TC40 sau khi bổ sung vi94. Chưa có UAT, E5 thật hoặc nghiệm thu máy đích trong lần này.

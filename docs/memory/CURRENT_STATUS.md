@@ -1,5 +1,9 @@
 # Trạng thái bàn giao
 
+## Sprint 41
+
+[Sprint 41](../sprint41.md) đối chiếu 40 bài công khai và vi94. Nhánh từ main e3ab9f8. UAT nghiệp vụ vẫn mở, chưa phát hành.
+
 ## Sprint 40
 
 Đã tích hợp Sprint 36–39 ở 0488997. [Sprint 40](../sprint40.md) kiểm thử qua API và ghi nhận chất lượng phân loại còn thấp. Hoãn phát hành.

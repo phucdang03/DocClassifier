@@ -48,3 +48,41 @@ def test_explain_and_preserve_sources(monkeypatch):
         "app.services.adaptive.predictions.classify", lambda *_: SimpleNamespace(scores=[])
     )
     assert run()["matches"] == []
+
+
+def test_public_data_rejects_drift(tmp_path, monkeypatch):
+    import hashlib
+    import json
+
+    import pytest
+
+    from app.scripts import evaluate41
+
+    monkeypatch.setattr(evaluate41, "FIXTURES", tmp_path)
+
+    def save(name, rows):
+        (tmp_path / name).write_text(json.dumps(rows), encoding="utf8")
+
+    def item(i):
+        name = f"{i:03}.txt"
+        data = f"sample {i}".encode()
+        (tmp_path / name).write_bytes(data)
+        return dict(
+            file=name,
+            title=name,
+            revision=str(i),
+            label=str(i % 5),
+            sha256=hashlib.sha256(data).hexdigest(),
+        )
+
+    rows = [item(i) for i in range(40)]
+    save("wiki35.json", [item(i) for i in range(40, 45)])
+    save("wiki41.json", rows)
+    assert len(evaluate41.public_rows(tmp_path)) == 40
+    (tmp_path / "000.txt").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Changed"):
+        evaluate41.public_rows(tmp_path)
+    rows[1]["revision"] = "40"
+    save("wiki41.json", rows)
+    with pytest.raises(ValueError, match="Duplicate"):
+        evaluate41.public_rows(tmp_path)

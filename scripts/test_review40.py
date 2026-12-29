@@ -9,7 +9,7 @@ from release_candidate import package
 
 
 def evidence(sha):
-    score = dict(total=20, first=9, exact=4, empty=10, tp=10, fp=2, fn=22)
+    score = dict(total=20, first=19, exact=16, empty=1, tp=27, fp=0, fn=5)
     return dict(
         commit=sha,
         retrieval=review40.EXPECTED,
@@ -49,6 +49,11 @@ class ReadinessTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different commit"):
             review40.readiness(None, "b" * 40, evidence("a" * 40))
         record = evidence("a" * 40)
-        record["classification"]["lexical+history"]["exact"] = 3
+        record["classification"]["lexical+history"]["exact"] = 14
+        with self.assertRaisesRegex(ValueError, "regression"):
+            review40.readiness(None, "a" * 40, record)
+
+        record = evidence("a" * 40)
+        record["classification"]["lexical"]["fp"] = 1
         with self.assertRaisesRegex(ValueError, "regression"):
             review40.readiness(None, "a" * 40, record)
