@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 43
+
+Phục hồi nhãn phụ khi nhiều cụm từ cùng chủ đề xuất hiện gần nhau trên một dòng muộn. Thêm [đánh giá hiệu chuẩn ngoại tuyến](docs/sprint43.md).
+
 ## Sprint 42
 
 Gợi ý và hội thoại hiển thị căn cứ theo nhãn, báo khi khớp yếu và giảm đề xuất phụ trong tài liệu dài. Xem [đối chứng](docs/sprint42.md).

@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 43
+
+feat/sprint-43 từ 20eb818, multi43 ở 97c8d22. Sửa adaptive và evaluate42, bổ sung evaluate43 và test_sprint43. Ruff đạt, pytest 314 đạt / 6 bỏ qua (liên kết Windows, OCR và boto3). [Đối chứng](../sprint43.md) dùng E5 cục bộ. Xác minh CI trên PR và main. UAT nghiệp vụ còn mở.
+
 ## Sprint 42
 
 feat/sprint-42 từ d53edcb, danh mục 77c49ab, thuật toán 1e6eb64. Sửa adaptive, conversation, giao diện và thêm evaluate42. Ruff đạt, pytest 310 đạt / 6 bỏ qua (liên kết Windows, OCR và boto3), unittest scripts 42 đạt / 1 bỏ qua, tsc và Vite đạt, Playwright 24 đạt / 1 bỏ qua (E5 với pgvector). Xem [phép đo ngoại tuyến](../sprint42.md). Kiểm tra CI trên PR và main, giữ mở UAT và chưa phát hành.

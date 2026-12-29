@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 42
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 43
+
+## Sprint 43
+
+R43.1 tìm nhãn xuất hiện muộn, R43.2 so sánh recall, R43.3 đo hiệu chuẩn theo nhóm căn cứ, R43.4 [kiểm thử và tái lập](../sprint43.md).
 
 ## Sprint 42
 
