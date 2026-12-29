@@ -1,0 +1,322 @@
+[
+  {
+    "file": "000.txt",
+    "sha256": "a164b1465c092540052d9dabdffa4b4f5e2a262a179b56b83f2a8ff00edfd44a",
+    "title": "Kế toán",
+    "revision": "75627041",
+    "label": "Tài chính",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75627041"
+  },
+  {
+    "file": "001.txt",
+    "sha256": "11996c49564ca74ad2583dff66ee55d9684f6e50ff0f04059f7305db956f69f9",
+    "title": "Lãi suất",
+    "revision": "75904233",
+    "label": "Tài chính",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75904233"
+  },
+  {
+    "file": "002.txt",
+    "sha256": "c403f6f478f9f3a49f386bc43a939ff5224bf53e21167c3fa7ec855cd46fd46e",
+    "title": "Cổ phiếu",
+    "revision": "74393829",
+    "label": "Tài chính",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=74393829"
+  },
+  {
+    "file": "003.txt",
+    "sha256": "3c829c4642b7fb1578ba5f5b886ce53f616a5afa366f1e2ea43eb2e28bd80ac7",
+    "title": "Trái phiếu",
+    "revision": "75048875",
+    "label": "Tài chính",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75048875"
+  },
+  {
+    "file": "004.txt",
+    "sha256": "36761cb3129985fa5227d157cba59caa099db247a5cd3e1ca9f7c145d7699dbd",
+    "title": "Ngân hàng",
+    "revision": "75919982",
+    "label": "Tài chính",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75919982"
+  },
+  {
+    "file": "005.txt",
+    "sha256": "5168186e6391e9985924d755bf11215650ef1ca66c39a1799af34e137a9e17b1",
+    "title": "Thuế",
+    "revision": "75529338",
+    "label": "Tài chính",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75529338"
+  },
+  {
+    "file": "006.txt",
+    "sha256": "ecebe83b60e89d4f38a65e5dc41c517d779817b5d22f7558daeb553c3b8b0dee",
+    "title": "Lạm phát",
+    "revision": "75907181",
+    "label": "Tài chính",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75907181"
+  },
+  {
+    "file": "007.txt",
+    "sha256": "f1e0c5269c0725e0b8eb25ec7f08193ef7cd3455c975b7cc2eb778e59993a4a6",
+    "title": "Bảo hiểm",
+    "revision": "75704496",
+    "label": "Tài chính",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75704496"
+  },
+  {
+    "file": "008.txt",
+    "sha256": "e213fa58bbff953e5eecb83cdb053f4229ce9f167d9317ec0279dd866b83b776",
+    "title": "Tuyển dụng",
+    "revision": "64027328",
+    "label": "Nhân sự",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=64027328"
+  },
+  {
+    "file": "009.txt",
+    "sha256": "f6ab32061f69ef205b41cb9fe4b8f48ecc876918820b0e6879e1bc538995b1c6",
+    "title": "Hợp đồng lao động",
+    "revision": "74474094",
+    "label": "Nhân sự",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=74474094"
+  },
+  {
+    "file": "010.txt",
+    "sha256": "b219af0746c12cf4d10a067587075eadd29aa7d3bec73cce04b82b8354a45483",
+    "title": "Thất nghiệp",
+    "revision": "75883036",
+    "label": "Nhân sự",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75883036"
+  },
+  {
+    "file": "011.txt",
+    "sha256": "cd06105a7738a9ef2a785734cb71c4152f866eeff778c8bf919bfdaa01ad1659",
+    "title": "Người lao động",
+    "revision": "74487355",
+    "label": "Nhân sự",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=74487355"
+  },
+  {
+    "file": "012.txt",
+    "sha256": "58ed2211ad271fae152c85a9d62fa45bf9b0ac150344ecb59f11b84ff7fc0da6",
+    "title": "Tòa án",
+    "revision": "75620703",
+    "label": "Pháp lý",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75620703"
+  },
+  {
+    "file": "013.txt",
+    "sha256": "6d2c4680adb35513137b43b339f21108649aa26e70be2b13a6f7e5ff8a8912b3",
+    "title": "Hiến pháp",
+    "revision": "75039282",
+    "label": "Pháp lý",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75039282"
+  },
+  {
+    "file": "014.txt",
+    "sha256": "168176bacebdd0f1d820e3439a245e2faf8feaab965deed9b34ac586c4f7fc6a",
+    "title": "Luật dân sự",
+    "revision": "75903335",
+    "label": "Pháp lý",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75903335"
+  },
+  {
+    "file": "015.txt",
+    "sha256": "8bc497750362e27a32bb3f103b30a5f0efcec448f8210e9ff59326795105ccfd",
+    "title": "Công tố viên",
+    "revision": "72064310",
+    "label": "Pháp lý",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=72064310"
+  },
+  {
+    "file": "016.txt",
+    "sha256": "158623da12c16aaa303e4788545f4ca32ceaa1e54c20dd9a4de3721f35e4c2ee",
+    "title": "Học máy",
+    "revision": "75762866",
+    "label": "Công nghệ",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75762866"
+  },
+  {
+    "file": "017.txt",
+    "sha256": "981220ea2b6dab4bd2e86f6b688d643c96be50a9ccb356f37d33752a69dfe2b7",
+    "title": "Cơ sở dữ liệu",
+    "revision": "75853219",
+    "label": "Công nghệ",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75853219"
+  },
+  {
+    "file": "018.txt",
+    "sha256": "160f09d4c12381ca62038cdbe67d88ac143f64f80bc3f6ea90fb6e6706834ce0",
+    "title": "Mạng máy tính",
+    "revision": "75909940",
+    "label": "Công nghệ",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75909940"
+  },
+  {
+    "file": "019.txt",
+    "sha256": "be9f211c5e3af215a500baa16498dfb92345cb6c61e707f3a5a419cdbf3aed17",
+    "title": "Vi xử lý",
+    "revision": "70593808",
+    "label": "Công nghệ",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=70593808"
+  },
+  {
+    "file": "020.txt",
+    "sha256": "d1274546fb99ac4a4896ffe71a011b23a367c6ffa8a36cc030b7d8c213b38df2",
+    "title": "Giáo viên",
+    "revision": "75261698",
+    "label": "Giáo dục",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75261698"
+  },
+  {
+    "file": "021.txt",
+    "sha256": "93df7d1e2a8fa4548d906944efd3a685602385504f0ba2f61f3e2daf36e9a450",
+    "title": "Học sinh",
+    "revision": "75488913",
+    "label": "Giáo dục",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75488913"
+  },
+  {
+    "file": "022.txt",
+    "sha256": "7fda5529cba303fb4469028a95c840f82a3afb6e9408834e77529d8b27dbd835",
+    "title": "Đào tạo",
+    "revision": "63172159",
+    "label": "Giáo dục",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=63172159"
+  },
+  {
+    "file": "023.txt",
+    "sha256": "f20adb25d43637d388c55bfa1accae1b7bab7322788b63a4c1ac0a9b062ecc3d",
+    "title": "Nguồn nhân lực",
+    "revision": "75097414",
+    "label": "Nhân sự",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75097414"
+  },
+  {
+    "file": "024.txt",
+    "sha256": "243624e79afb658f7ea9b7703ad3e79e34549774dd7e9d1cd301cc668d537109",
+    "title": "Lương tối thiểu",
+    "revision": "75906880",
+    "label": "Nhân sự",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75906880"
+  },
+  {
+    "file": "025.txt",
+    "sha256": "5077cdf6e25af4b1016228b8f808335d8384ae8da28687c6b4c2ea4bbd8a1442",
+    "title": "Đình công",
+    "revision": "69594914",
+    "label": "Nhân sự",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=69594914"
+  },
+  {
+    "file": "026.txt",
+    "sha256": "d6d9a46282687416d2f97386f9ec8f0e3e1e844d38093045c09a2f4eccafaf76",
+    "title": "Nghề nghiệp",
+    "revision": "74216452",
+    "label": "Nhân sự",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=74216452"
+  },
+  {
+    "file": "027.txt",
+    "sha256": "a74aee412f21e510cc3051582d7949b3513848045f357ec709275bcea3f2ea0f",
+    "title": "Pháp luật",
+    "revision": "75903362",
+    "label": "Pháp lý",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75903362"
+  },
+  {
+    "file": "028.txt",
+    "sha256": "537e4ce8b16d97fe07ed038ec0322565991b8012e2b4fbbd2a3a8d38b1659b82",
+    "title": "Luật quốc tế",
+    "revision": "74580643",
+    "label": "Pháp lý",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=74580643"
+  },
+  {
+    "file": "029.txt",
+    "sha256": "1d21de6aec0751ab629d73be0b1aed921c33b2f8a6546505b3afaad976c54d64",
+    "title": "Tư pháp",
+    "revision": "75442689",
+    "label": "Pháp lý",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75442689"
+  },
+  {
+    "file": "030.txt",
+    "sha256": "53c67d07e0ae54476cc2a19b3e3abecc767bff1defc8923d8a6941d7e518966e",
+    "title": "Tội phạm",
+    "revision": "75060421",
+    "label": "Pháp lý",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75060421"
+  },
+  {
+    "file": "031.txt",
+    "sha256": "f6fe403abab9bbca82f6042fe830ac218abf3c794941cc218a2f2e8c42cc7ae7",
+    "title": "Máy tính",
+    "revision": "75912292",
+    "label": "Công nghệ",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75912292"
+  },
+  {
+    "file": "032.txt",
+    "sha256": "e00a682591ec9c4bf9ae23ff34d47562fde9a3435dd90c251dd22f35cbb97a92",
+    "title": "Internet",
+    "revision": "75348708",
+    "label": "Công nghệ",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75348708"
+  },
+  {
+    "file": "033.txt",
+    "sha256": "92041470e0f309f0156344cb5dd5f2fe540cd87cb159a7ae67a11fa333093785",
+    "title": "Lập trình máy tính",
+    "revision": "75107058",
+    "label": "Công nghệ",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75107058"
+  },
+  {
+    "file": "034.txt",
+    "sha256": "bd9138de2fd4ab7984120b0dd3a5bca282c76ab08b9df78ea6222e0ae4e2a2dc",
+    "title": "Thiết bị điện tử",
+    "revision": "74971451",
+    "label": "Công nghệ",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=74971451"
+  },
+  {
+    "file": "035.txt",
+    "sha256": "608134dc3f78f564f6bf701a9d0ea781e462d98722ae42476d000dd1a30920c6",
+    "title": "Sinh viên",
+    "revision": "74587691",
+    "label": "Giáo dục",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=74587691"
+  },
+  {
+    "file": "036.txt",
+    "sha256": "53f4b5048812b0f90a46b0e945f929104e8ff70887e0ce6cc12b32ba8df41ce6",
+    "title": "Trường học",
+    "revision": "75708600",
+    "label": "Giáo dục",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75708600"
+  },
+  {
+    "file": "037.txt",
+    "sha256": "814703067b2795ffedbb468042652f235ac6f7de670dde23d83ec9beb902f3a5",
+    "title": "Giáo dục đại học",
+    "revision": "75789033",
+    "label": "Giáo dục",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75789033"
+  },
+  {
+    "file": "038.txt",
+    "sha256": "08b9a1886c31e15db6e76b72b53f78a1786ad23aff360a779082f39b0c5d9c68",
+    "title": "Trung học phổ thông",
+    "revision": "75351663",
+    "label": "Giáo dục",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75351663"
+  },
+  {
+    "file": "039.txt",
+    "sha256": "d1f11a13833b91a686c44f91c72ef692770836c913ab69942269151a0adb6064",
+    "title": "Đại học Quốc gia Hà Nội",
+    "revision": "75845116",
+    "label": "Giáo dục",
+    "url": "https://vi.wikipedia.org/w/index.php?oldid=75845116"
+  }
+]
