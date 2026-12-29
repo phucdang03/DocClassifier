@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 35
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 36
+
+## Sprint 36 · Gợi ý kết hợp trên website
+
+R36.1 chọn và sửa nhãn. R36.2 kết hợp nguồn. R36.3 lịch sử riêng. R36.4 [đánh giá](../sprint36.md).
 
 ## Sprint 35 · Gợi ý nhãn theo chủ đề
 

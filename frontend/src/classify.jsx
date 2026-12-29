@@ -1,3 +1,4 @@
+import { Adaptive } from "./adaptive";
 import { Choices } from "./Choices";
 import { Answers } from "./answers";
 import { Analysis } from "./analysis";
@@ -241,6 +242,10 @@ function Annotation({ ann, labels, root, path }) {
         <span>Lần sửa {ann.revision}</span>
       </div>
       <Discovery {...{ ann, root, unchanged }} />
+      <Adaptive
+        key={root + ":" + sid + ":" + ann.revision}
+        {...{ root, ann, ids, set, labels }}
+      />
       <Choices {...{ labels, ids, set }} />
       <div className="actions">
         <button
