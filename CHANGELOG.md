@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 40
+
+Bổ sung kiểm tra tích hợp, kết quả chất lượng AI và readiness.json cho ứng viên. Hạn chế nhận nhầm số hồ sơ hoặc năm là số tiền chưa công bố.
+
 Sprint 39 thêm [tổng hợp có xác nhận và đánh giá RAG](docs/sprint39.md). Tìm kiếm kết hợp trong nhóm tệp và kiểm tra đầu ra theo chỉ số trích dẫn.
 
 Sprint 38 thêm [hội thoại cục bộ](docs/sprint38.md) trên tối đa bốn tệp, tóm tắt, so sánh theo chủ đề và kế hoạch có xác nhận.

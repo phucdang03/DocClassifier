@@ -93,13 +93,20 @@ def supports(question, quote, *, original=None):
         return False
     if not (query & {"coc", "gia", "phi", "luong", "thue", "lai", "han", "phat"}) <= words:
         return False
-    if "bao nhieu" in question.translate(FOLD) and "coc" in query:
-        if not re.search(
-            r"\d[\d., ]*(?:vnd|usd|eur|d(?:ong)?\b|₫|trieu|ty\b|nghin|%)", quote.translate(FOLD)
-        ):
+    if "bao nhieu" in question.translate(FOLD):
+        folded = quote.translate(FOLD)
+        if not re.search(r"\d", folded):
             return False
-    if "bao nhieu" in question.translate(FOLD) and not re.search(r"\d", quote):
-        return False
+        # Years and reference numbers in a pending notice are not amounts.
+        pending = re.search(
+            r"\bchua (?:duoc |the )?(?:cong bo|chot|xac dinh|thong bao|thong nhat|co)\b",
+            folded,
+        )
+        if (
+            "coc" in query
+            or (pending and query & {"phi", "thue", "luong", "gia", "phat", "lai", "tien"})
+        ) and not re.search(r"\d[\d., ]*(?:vnd|usd|eur|d(?:ong)?\b|₫|trieu|ty\b|nghin|%)", folded):
+            return False
     if "het han" in question.translate(FOLD) and not (
         ("han" in words or (literal and literal <= words)) and re.search(r"\d", quote)
     ):

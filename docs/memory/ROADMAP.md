@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 39
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 40
+
+## Sprint 40
+
+R40.1 kiểm thử liên thông qua API và PDF. R40.2 đo truy xuất cùng vi94. R40.3 kiểm tra gói và lưu [hồ sơ kỹ thuật](../sprint40.md).
 
 ## Sprint 39 · Tổng hợp nhiều nguồn
 

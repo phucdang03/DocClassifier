@@ -1,5 +1,9 @@
 # Trạng thái bàn giao
 
+## Sprint 40
+
+Đã tích hợp Sprint 36–39 ở 0488997. [Sprint 40](../sprint40.md) kiểm thử qua API và ghi nhận chất lượng phân loại còn thấp. Hoãn phát hành.
+
 Sprint 39 trên feat/sprint-39 từ 5ec0100 của PR #33. [Tổng hợp có xác nhận](../sprint39.md) đã kiểm thử cục bộ. Chưa phát hành.
 
 Sprint 38 trên feat/sprint-38 từ 9e14f17 của PR #32. [Hội thoại tài liệu](../sprint38.md) đã kiểm thử cục bộ. Chưa phát hành.
