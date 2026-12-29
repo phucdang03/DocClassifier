@@ -81,6 +81,7 @@ def test_rag39(client, make_user, session_factory):
                     query,
                     None,
                     conversation.query_encoder(encoder, q) if mode == "hybrid" else None,
+                    original=conversation.literal_terms(q) if mode != "baseline" else None,
                 )
                 actual = set()
                 for ref in refs:

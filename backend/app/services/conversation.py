@@ -41,11 +41,12 @@ def sentences(row):
     return seen
 
 
-def extracts(rows, compare, focus):
+def extracts(rows, compare, focus, original=None):
     sections = [sentences(row) for row in rows]
     if focus:
         sections = [
-            {k: v for k, v in parts.items() if answers.supports(focus, k)} for parts in sections
+            {k: v for k, v in parts.items() if answers.supports(focus, k, original=original)}
+            for parts in sections
         ]
     common = set.intersection(*(set(s) for s in sections)) if compare else set()
     result = []
@@ -71,7 +72,7 @@ def extracts(rows, compare, focus):
     return result
 
 
-def question_terms(message):
+def literal_terms(message):
     # Keep numbers, negation and subject terms. Remove conversational framing only.
     value = message.translate(FOLD).casefold().strip(" .!?")
     value = re.sub(
@@ -80,6 +81,11 @@ def question_terms(message):
         value,
     )
     value = re.sub(r" (?:thi sao|duoc khong|giup toi|nhe|voi a)$", "", value)
+    return value or message
+
+
+def question_terms(message):
+    value = literal_terms(message)
     for pattern, replacement in [
         (r"\b(?:khoan tien|khoan|tien) dat coc\b", "tien coc"),
         (r"\bdat coc\b", "coc"),
@@ -141,7 +147,9 @@ def respond(db, user, turn, encoder):
         if not ids:
             if intent != "answer":
                 raise HTTPException(422, "Hãy tìm và chọn tài liệu trước.")
-            refs = answers.retrieve(db, user.id, question_terms(message), None, encoder)
+            refs = answers.retrieve(
+                db, user.id, question_terms(message), None, encoder, original=literal_terms(message)
+            )
             ids = [r["document_id"] for r in refs]
     if intent == "compare" and len(ids) < 2:
         raise HTTPException(422, "Chọn ít nhất hai tài liệu để so sánh.")
@@ -181,7 +189,10 @@ def respond(db, user, turn, encoder):
         }:
             focus = ""
         for item, row, citations in zip(
-            items, rows, extracts(rows, intent == "compare", question_terms(focus)), strict=True
+            items,
+            rows,
+            extracts(rows, intent == "compare", question_terms(focus), literal_terms(focus)),
+            strict=True,
         ):
             item.update(citations=citations, truncated=len(row.text) > LIMIT)
     if intent == "answer":
@@ -190,7 +201,9 @@ def respond(db, user, turn, encoder):
             citations = (
                 [r for r in refs if r["document_id"] == item["id"]]
                 if refs
-                else answers.retrieve(db, user.id, question, item["id"], encoder)
+                else answers.retrieve(
+                    db, user.id, question, item["id"], encoder, original=literal_terms(message)
+                )
             )
             if any(r["text_revision"] != item["revision"] for r in citations):
                 raise HTTPException(409, "Nguồn đã thay đổi. Hãy tìm lại.")

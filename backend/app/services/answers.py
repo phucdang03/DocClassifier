@@ -81,9 +81,14 @@ def terms(text):
     return set(re.findall(r"\w+", text.translate(FOLD))) - STOP
 
 
-def supports(question, quote):
+def supports(question, quote, *, original=None):
     query = terms(question)
     words = terms(quote)
+    # Accept a literal alternative only when all its keywords occur. Keep the
+    # canonical amount and deadline guards for either wording.
+    literal = terms(original) if original else set()
+    if literal and literal <= words:
+        query = literal
     if not query or len(query & words) < min(len(query), max(2, (len(query) + 1) // 2)):
         return False
     if not (query & {"coc", "gia", "phi", "luong", "thue", "lai", "han", "phat"}) <= words:
@@ -95,13 +100,17 @@ def supports(question, quote):
             return False
     if "bao nhieu" in question.translate(FOLD) and not re.search(r"\d", quote):
         return False
-    if "het han" in question.translate(FOLD) and not ("han" in words and re.search(r"\d", quote)):
+    if "het han" in question.translate(FOLD) and not (
+        ("han" in words or (literal and literal <= words)) and re.search(r"\d", quote)
+    ):
         return False
     return True
 
 
-def retrieve(db, owner, question, doc_id, encoder):
+def retrieve(db, owner, question, doc_id, encoder, *, original=None):
     keys = sorted(terms(question), key=lambda k: (-len(k), k))[:4]
+    if original:
+        keys += sorted(terms(original) - terms(question), key=lambda k: (-len(k), k))[:4]
     if not keys:
         return []
     ranked = []
@@ -130,9 +139,9 @@ def retrieve(db, owner, question, doc_id, encoder):
             part = row.text[start:end]
             for match in re.finditer(r"[^\n]+?(?:[.!?;](?=\s|$)|(?=\n|$))", part):
                 sentence = match.group().strip()
-                if not supports(question, sentence):
+                if not supports(question, sentence, original=original):
                     continue
-                score = len(terms(question) & terms(sentence))
+                score = max(len(terms(q) & terms(sentence)) for q in (question, original) if q)
                 if passage and passage["start"] == start and part == passage["excerpt"]:
                     score += 0.5
                 left = start + match.start() + len(match.group()) - len(match.group().lstrip())

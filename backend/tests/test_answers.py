@@ -378,3 +378,17 @@ def test_scoped_encoder_fallback(client, case):
         assert calls == [["query: " + Q]] * 2
     finally:
         client.app.state.encoder = None
+
+
+def test_original_and_normalized_evidence(client, case):
+    for question, original, synonym in [
+        ("Ngày đáo hạn?", "Ngày đáo hạn 12/12/2027.", "Hết hạn ngày 01/01/2028."),
+        ("Khoản đặt cọc là bao nhiêu?", "Khoản đặt cọc là 2 triệu.", "Tiền cọc là 3 triệu."),
+    ]:
+        ids = [upload(client, case.owner, text) for text in (original, synonym)]
+        upload(client, case.other, original)
+        items = dialogue(client, case, question).json()["items"]
+        assert {item["id"] for item in items} == set(ids)
+        for message in (question, "Tóm tắt " + question, "So sánh " + question):
+            scoped = dialogue(client, case, message, items).json()["items"]
+            assert {i["citations"][0]["quote"] for i in scoped} == {original, synonym}
