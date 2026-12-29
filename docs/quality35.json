@@ -1,0 +1,116 @@
+{
+  "validation": {
+    "phrase": {
+      "total": 20,
+      "top1": 2,
+      "hit": 2,
+      "exact": 0,
+      "empty": 18,
+      "partial": 0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 30,
+      "micro_f1": 0.1176
+    },
+    "overlap": {
+      "total": 20,
+      "top1": 6,
+      "hit": 6,
+      "exact": 2,
+      "empty": 12,
+      "partial": 0,
+      "tp": 7,
+      "fp": 2,
+      "fn": 25,
+      "micro_f1": 0.3415
+    },
+    "semantic": {
+      "total": 20,
+      "top1": 19,
+      "hit": 20,
+      "exact": 13,
+      "empty": 0,
+      "partial": 0,
+      "tp": 27,
+      "fp": 3,
+      "fn": 5,
+      "micro_f1": 0.871
+    }
+  },
+  "test": {
+    "phrase": {
+      "total": 20,
+      "top1": 3,
+      "hit": 3,
+      "exact": 0,
+      "empty": 17,
+      "partial": 0,
+      "tp": 3,
+      "fp": 0,
+      "fn": 29,
+      "micro_f1": 0.1714
+    },
+    "overlap": {
+      "total": 20,
+      "top1": 4,
+      "hit": 5,
+      "exact": 1,
+      "empty": 13,
+      "partial": 0,
+      "tp": 5,
+      "fp": 4,
+      "fn": 27,
+      "micro_f1": 0.2439
+    },
+    "semantic": {
+      "total": 20,
+      "top1": 19,
+      "hit": 19,
+      "exact": 12,
+      "empty": 1,
+      "partial": 0,
+      "tp": 26,
+      "fp": 2,
+      "fn": 6,
+      "micro_f1": 0.8667
+    }
+  },
+  "wiki35": {
+    "phrase": {
+      "total": 40,
+      "top1": 21,
+      "hit": 21,
+      "exact": 18,
+      "empty": 13,
+      "partial": 0,
+      "tp": 21,
+      "fp": 10,
+      "fn": 19,
+      "micro_f1": 0.5915
+    },
+    "overlap": {
+      "total": 40,
+      "top1": 24,
+      "hit": 35,
+      "exact": 2,
+      "empty": 1,
+      "partial": 0,
+      "tp": 35,
+      "fp": 73,
+      "fn": 5,
+      "micro_f1": 0.473
+    },
+    "semantic": {
+      "total": 40,
+      "top1": 27,
+      "hit": 28,
+      "exact": 25,
+      "empty": 11,
+      "partial": 0,
+      "tp": 28,
+      "fp": 7,
+      "fn": 12,
+      "micro_f1": 0.7467
+    }
+  }
+}

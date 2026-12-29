@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 35 · feat/sprint-35 từ d5d1534
+
+R35.1–4 · scripts/quality35.py, scripts/fixtures/wiki35.json, marketplace và kiểm thử. 41 kiểm thử scripts Linux đạt. E5 thật trên Linux, Codex và Claude Code nhận diện skill. [Kết quả và hạn chế](../sprint35.md).
+
 ## Sprint 34 · feat/sprint-34 từ 68330f8
 
 R34.1–4 · scripts/quality34.py, scripts/check_readers34.py, marketplace, workflow Windows. 38 kiểm thử scripts đạt trên Linux. [Kết quả, hạn chế và cách chạy lại](../sprint34.md). Chưa thử mua hoặc hội thoại mô hình thật.

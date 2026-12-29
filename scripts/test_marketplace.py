@@ -112,3 +112,63 @@ class Marketplace(unittest.TestCase):
             build_marketplace(self.root / "win.zip", self.root),
             build_marketplace(self.root / "linux.zip"),
         )
+
+    def test_alias_keeps_original_name(self):
+        (self.docs / "file.txt").write_text("Tờ khai BHYT cho học sinh", encoding="utf8")
+        command = [
+            sys.executable,
+            "-I",
+            "-B",
+            "-S",
+            str(self.script),
+            str(self.docs),
+            "--label=Bảo hiểm",
+            "--alias=Bảo hiểm=BHYT",
+        ]
+        result = subprocess.run(command, capture_output=True, check=True, timeout=15)
+        row = json.loads(result.stdout)["items"][0]
+        self.assertEqual([s["name"] for s in row["suggestions"]], ["Bảo hiểm"])
+        self.assertNotIn("BHYT", str(row))
+        for arg in ("--alias=Unknown=Xyz", "--match=semantic", "--e5-dir=."):
+            invalid = subprocess.run([*command, arg], capture_output=True, timeout=15)
+            self.assertEqual(invalid.returncode, 2)
+
+    def test_invalid_model_fails_closed(self):
+        folder = self.root / "model"
+        folder.mkdir()
+        (folder / "tokenizer.json").write_text("{}")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-S",
+                "-B",
+                str(self.script),
+                str(self.docs),
+                "--match=semantic",
+                "--label=Finance",
+                "--e5-dir",
+                str(folder),
+            ],
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(b"verified local E5", result.stderr)
+        self.assertFalse(result.stdout)
+
+    def test_scores_and_model_identity(self):
+        import runpy
+
+        module = runpy.run_path(str(self.script))
+        self.assertEqual(
+            module["DIGESTS"], runpy.run_path(str(ROOT / "backend/app/services/e5.py"))["HASHES"]
+        )
+        select = module["select_semantic"]
+        self.assertEqual(select(["X"], [0.839]), [])
+        self.assertEqual(
+            [h["name"] for h in select(list("abcde"), [0.86, 0.84, 0.857, 0.855, 0.854])],
+            list("acd"),
+        )
+        with self.assertRaises(ValueError):
+            select(["X"], [float("nan")])

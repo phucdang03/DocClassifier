@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 34
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 35
+
+## Sprint 35 · Gợi ý nhãn theo chủ đề
+
+R35.1 bí danh. R35.2 E5 ngoại tuyến. R35.3 đo chất lượng trên hai tập. R35.4 kiểm tra agent. [Báo cáo](../sprint35.md).
 
 ## Sprint 34 · Đánh giá và chuẩn bị giới thiệu
 
