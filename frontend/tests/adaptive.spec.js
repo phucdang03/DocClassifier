@@ -47,6 +47,9 @@ test("TC36 · Sửa lựa chọn trước khi lưu và dùng lại lịch sử r
   await expect(
     page.getByText(/1 tài liệu tương tự bạn đã gắn nhãn/),
   ).toBeVisible();
+  await expect(
+    page.getByText(/Cụm từ theo chủ đề · “Sinh viên”/),
+  ).toBeVisible();
   await expect(choice).not.toBeChecked();
   await button("Chọn Giáo dục").click();
   await expect(choice).toBeChecked();

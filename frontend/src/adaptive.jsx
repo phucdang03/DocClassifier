@@ -14,6 +14,8 @@ function reason(item) {
     maximumFractionDigits: 3,
   });
   switch (item.source) {
+    case "phrase":
+      return "Cụm từ theo chủ đề · “" + item.phrase + "”";
     case "keyword":
       return (
         (item.partial
