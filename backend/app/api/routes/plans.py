@@ -6,7 +6,7 @@ from app.api.deps import CurrentUser, DbSession
 from app.api.routes.agent import Plan, preview
 from app.models import ActionPlan
 from app.services import plans
-from app.services.agent import Id, Session, Stop, Strict
+from app.services.agent import Id, Name, Session, Stop, Strict
 
 router = APIRouter(prefix="/plans", tags=["plans"])
 
@@ -77,3 +77,25 @@ def retry(pid: str, document_id: int, body: Execute, db: DbSession, user: Curren
 @router.post("/{pid}/execute")
 def execute(pid: str, body: Execute, db: DbSession, user: CurrentUser):
     return plans.execute(db, user.id, pid, body)
+
+
+class Move(Strict):
+    label_set_id: Id
+    folder: Name
+    document_ids: list[Id] = Field(min_length=1, max_length=10)
+
+
+@router.post("/organize", status_code=201)
+def organize(body: Move, db: DbSession, user: CurrentUser, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    request = Plan(query="Sắp xếp", **body.model_dump())
+    try:
+        view = preview(Session(db, user), request, selected=True)
+    except Stop as exc:
+        raise HTTPException(422, "Hãy chọn ít tài liệu hơn.") from exc
+    return plans.create(db, user, body.label_set_id, view, reversible=True)
+
+
+@router.post("/{pid}/undo")
+def undo(pid: str, body: Execute, db: DbSession, user: CurrentUser):
+    return plans.undo(db, user, plans.locked(db, user.id, pid), body)

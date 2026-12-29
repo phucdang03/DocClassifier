@@ -1,6 +1,8 @@
 # Tiếp theo
 
-Đối chiếu CI và hợp nhất theo thứ tự Sprint 35 rồi 36 sau khi duyệt. Thử riêng cấu hình có và không có E5, đo số nhãn bỏ sót khi bật lịch sử trên tập độc lập.
+Đối chiếu CI và xác nhận main có cả S36–37 sau khi duyệt. Đo đề xuất nhóm, trùng và gộp nhãn với tài liệu nghiệp vụ có phép.
+
+Thử riêng cấu hình có và không có E5, đo số nhãn bỏ sót khi bật lịch sử trên tập độc lập.
 
 Đo độ chính xác trên hồ sơ nghiệp vụ có phép, thử hội thoại agent thực và kiểm tra yêu cầu nền tảng cho tùy chọn E5 trước khi đăng.
 

@@ -1427,3 +1427,19 @@ dialog {
     width: 100%;
   }
 }
+
+.organizer {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.organizer .check {
+  margin: 10px 0;
+}
+.organizer p {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.organizer button {
+  white-space: normal;
+}

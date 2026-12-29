@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 36
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 37
+
+## Sprint 37 · Sắp xếp thông minh
+
+R37.1 nhóm và trùng lặp. R37.2 nhãn và thư mục thông minh. R37.3 chuyển và hoàn tác. R37.4 phản hồi ML. [Chi tiết](../sprint37.md).
 
 ## Sprint 36 · Gợi ý kết hợp trên website
 

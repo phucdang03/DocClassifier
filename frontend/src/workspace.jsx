@@ -1,3 +1,4 @@
+import { Organization } from "./organization";
 import { DocsTable } from "./LibraryTable";
 import { Agent } from "./agent";
 import { Answers } from "./answers";
@@ -195,6 +196,7 @@ export function Documents() {
   return location.hash === "#docs/trash" ? <Trash /> : <Library />;
 }
 function Library() {
+  const [organizing, organize] = useState(false);
   const [planning, togglePlan] = useState(false);
   const [asking, setAsking] = useState(false);
   const [semantic, toggleSemantic] = useState(false);
@@ -259,6 +261,12 @@ function Library() {
       <Title title="Tài liệu">
         <div className="actions">
           <button
+            aria-expanded={organizing}
+            onClick={() => organize(!organizing)}
+          >
+            {organizing ? "Đóng sắp xếp" : "Sắp xếp thông minh"}
+          </button>
+          <button
             aria-expanded={planning}
             onClick={() => togglePlan(!planning)}
           >
@@ -279,6 +287,19 @@ function Library() {
           <UploadButton />
         </div>
       </Title>
+      {organizing && (
+        <Organization
+          key={sid}
+          sid={sid}
+          revision={revision}
+          refresh={() => refresh((n) => n + 1)}
+          filter={(id) => {
+            clear();
+            choose([id]);
+            organize(false);
+          }}
+        />
+      )}
       {planning && (
         <Agent key={sid} sid={sid} onFinish={() => refresh((n) => n + 1)} />
       )}

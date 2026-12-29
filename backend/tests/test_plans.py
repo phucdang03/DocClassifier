@@ -164,3 +164,84 @@ def test_retry_one_failed(client, batch, monkeypatch, session_factory):
     assert retry(ids[1]).json()["success"] == 2
     with session_factory() as db:
         assert db.scalar(select(func.count()).select_from(AnnotationEvent)) == 2
+
+
+def test_organize_undo(client, batch, make_user, monkeypatch):
+    user, ids, _, _ = batch
+    other = make_user("another@example.org")
+
+    def folder(i):
+        return client.get(f"/api/documents/{i}", headers=user).json()["folder"]
+
+    def move(i, folder):
+        assert client.patch(f"/api/documents/{i}", headers=user, json={"folder": folder}).is_success
+
+    move(ids[0], "Ban đầu")
+    payload = dict(folder="Mới", label_set_id=1, document_ids=ids)
+    assert client.post("/api/plans/organize", headers=other, json=payload).status_code == 404
+    draft = client.post("/api/plans/organize", headers=user, json=payload)
+    assert draft.status_code == 201, draft.text
+    p = draft.json()
+    assert [folder(i) for i in ids] == ["Ban đầu", None]
+    url = "/api/plans/" + p["id"]
+    auth = approve(client, (user, ids, url, dict(version=p["version"], document_ids=ids)))
+
+    def undo(who=user, body=auth):
+        return client.post(url + "/undo", headers=who, json=body)
+
+    assert undo().status_code == 409
+    result = client.post(url + "/execute", headers=user, json=auth).json()
+    assert result["can_undo"] and result["success"] == 2
+    assert undo(other).status_code == 404
+    assert undo(body={**auth, "key": "0" * 64}).status_code == 409
+    with monkeypatch.context() as m:
+        m.setattr(plans, "now", lambda: p["expires"])
+        assert undo().status_code == 410
+    move(ids[1], "Khác")
+    assert undo().status_code == 409
+    assert [folder(i) for i in ids] == ["Mới", "Khác"]
+    move(ids[1], "Mới")
+    assert undo().json()["state"] == "undone"
+    assert [folder(i) for i in ids] == ["Ban đầu", None]
+    assert undo().status_code == 409
+    assert client.post(url + "/execute", headers=user, json=auth).status_code == 409
+
+
+def test_organize_scope(client, batch, make_user, session_factory):
+    user, ids, _, _ = batch
+    other = make_user("another@example.org")
+    upload(client, other, "Hợp đồng thuê nhà 1")
+    exact = upload(client, user, "HỢP ĐỒNG  thuê nhà 1")
+    url = "/api/documents/organization/1"
+    with session_factory() as db:
+        db.add_all([Label(name="Chứng từ"), Label(name="Chung tu")])
+        db.commit()
+    response = client.get(url, headers=user)
+    assert response.headers["cache-control"] == "no-store"
+    data = response.json()
+    assert len(data["documents"]) == 3 and len(data["similar"]) == 1
+    assert set(data["groups"][0]) == {*ids, exact}
+    assert any(p["exact"] and set(p["ids"]) == {ids[1], exact} for p in data["pairs"])
+    assert client.delete(f"/api/documents/{exact}", headers=user).is_success
+    assert len(client.get(url, headers=user).json()["documents"]) == 2
+    assert client.get(url, headers=other).json()["groups"] == []
+
+
+def test_organization_bounds():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from app.services.organization import clusters, similar_labels
+
+    labels = [Label(name="Nhân sự"), Label(name="Tuyển dụng")]
+    assert similar_labels(labels, None) == ([], False)
+    assert (
+        similar_labels(labels, lambda batch: np.array([[1.0, 0.0], [1.0, 0.0]]))[0][0][-1]
+        == "Ngữ nghĩa E5"
+    )
+    assert similar_labels(labels, lambda batch: None) == ([], False)
+    rows = [SimpleNamespace(id=i, text="hợp đồng " * 600, size=6100) for i in range(12)]
+    groups, pairs = clusters(rows)
+    assert sorted(map(len, groups)) == [2, 10]
+    assert len(pairs) == 20 and not any(pair["exact"] for pair in pairs)

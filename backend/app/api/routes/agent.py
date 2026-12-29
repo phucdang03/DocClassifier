@@ -88,8 +88,8 @@ def interpret(body):
     ), bool(exact)
 
 
-def preview(s, body):
-    body, exact = interpret(body)
+def preview(s, body, *, selected=False):
+    body, exact = (body, True) if selected else interpret(body)
     query = re.sub(r"^(?:hãy\s+)?(?:tìm|đọc|xem)\s+", "", body.query, flags=re.I)
     if re.match(r"^(?:hãy\s+)?(?:xóa|xoá|delete|purge|thực thi|chia sẻ)\b", query, re.I):
         raise Stop("tool")

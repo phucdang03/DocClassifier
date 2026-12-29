@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { api, useApp } from "./ui";
+import { api, post, useApp } from "./ui";
 
 import { PlanDetail, states, createPlan, submitPlan } from "./PlanDetail";
-export function Plans({ payload, onFinish, children }) {
+export function Plans({ payload, onFinish, children, organize = false }) {
   const { busy, run } = useApp();
   const [filenames, nameFiles] = useState({});
   const [plan, set] = useState(null),
@@ -11,7 +11,9 @@ export function Plans({ payload, onFinish, children }) {
   function create() {
     run(
       async () => {
-        const p = await createPlan(payload);
+        const p = organize
+          ? await post("/plans/organize", payload)
+          : await createPlan(payload);
         nameFiles(
           Object.fromEntries(p.preview.items.map((x) => [x.id, x.filename])),
         );
@@ -29,7 +31,8 @@ export function Plans({ payload, onFinish, children }) {
         const next = await submitPlan(plan, kind, ids, id);
         set({ ...next, preview: kind === "confirm" ? plan.preview : null });
         list(null);
-        if (kind === "execute" || kind === "retry") onFinish();
+        if (kind === "undo" || kind === "execute" || kind === "retry")
+          onFinish();
       },
       "",
       false,
@@ -51,7 +54,7 @@ export function Plans({ payload, onFinish, children }) {
       <div className="actions">
         {!plan && payload && (
           <button disabled={busy} onClick={create}>
-            Tạo bản nháp
+            {organize ? "Xem trước chuyển thư mục" : "Tạo bản nháp"}
           </button>
         )}
         <button disabled={busy} onClick={openHistory}>
@@ -87,8 +90,13 @@ export function Plans({ payload, onFinish, children }) {
                 list(null);
               }}
             >
-              {states[p.state]} · {p.id.slice(0, 8)} · {p.success}/
-              {Object.keys(p.results).length} thành công
+              {states[p.state]} · {p.id.slice(0, 8)}
+              {p.state !== "undone" &&
+                " · " +
+                  p.success +
+                  "/" +
+                  Object.keys(p.results).length +
+                  " thành công"}
             </button>
           ))}
         </>

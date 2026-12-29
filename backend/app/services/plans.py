@@ -57,6 +57,7 @@ def status(p):
     return dict(
         id=p.id,
         state=state,
+        can_undo=can_undo(p),
         version=p.version,
         expires=p.expires,
         confirmed=p.confirmed,
@@ -90,7 +91,7 @@ def revision(db, i, sid):
     return row.revision if row else 0
 
 
-def create(db, user, sid, view):
+def create(db, user, sid, view, *, reversible=False):
     items = {}
     for x in view["items"]:
         if x["state"] != "change":
@@ -108,6 +109,10 @@ def create(db, user, sid, view):
             original=digest([x["filename"], before["folder"], sorted(before["labels"])]),
             annotation=revision(db, i, sid),
         )
+        if reversible:
+            if target or not folder:
+                raise HTTPException(422, "Chỉ hỗ trợ chuyển thư mục.")
+            items[str(i)]["previous"] = before["folder"]
     if not items:
         raise HTTPException(422, "Không có thay đổi để lưu.")
     p = ActionPlan(
@@ -246,3 +251,39 @@ def execute(db, owner, pid, body, *, retry=None):
         db.commit()
         if retry is not None:
             return status(p)
+
+
+def can_undo(p):
+    return (
+        p.state in {"done", "partial"}
+        and p.expires > now()
+        and "done" in p.results.values()
+        and all("previous" in item and not item["target"] for item in p.payload["items"].values())
+    )
+
+
+def undo(db, user, p, body):
+    check(p, body.version)
+    if not can_undo(p) or not p.confirmed or not hmac.compare_digest(receipt(p), body.key):
+        raise HTTPException(409, "Không thể hoàn tác kế hoạch này.")
+    restored = {}
+    for key in sorted(p.results, key=int):
+        if p.results[key] != "done":
+            continue
+        item = p.payload["items"][key]
+        doc = db.scalar(
+            select(Document)
+            .where(Document.id == int(key), *scope(user))
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if not doc or doc.folder != item["folder"]:
+            raise HTTPException(409, "Thư mục hoặc quyền truy cập đã đổi. Chưa hoàn tác tệp nào.")
+        restored[key] = doc
+    check(p, body.version)
+    for key, doc in restored.items():
+        doc.folder = p.payload["items"][key]["previous"]
+    p.results = {**p.results, **dict.fromkeys(restored, "undone")}
+    p.state = "undone"
+    db.commit()
+    return status(p)

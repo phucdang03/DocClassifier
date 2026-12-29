@@ -229,3 +229,18 @@ def test_private_ai_feedback_is_editable_and_scoped(client, flow):
         == 200
     )
     assert client.get(c.url, headers=c.owner).json()[0]["status"] == "withdrawn"
+
+
+def test_organization_quality(client, flow):
+    c = flow
+    assert client.post(c.url, headers=c.owner, json=c.correct).is_success
+    url = "/api/documents/organization/1"
+    data = client.get(url, headers=c.owner).json()
+    assert data["quality"]["total"] == data["quality"]["corrected"] == 1
+    assert any(x["name"] == "Drama" and x["kind"] == "removed" for x in data["quality"]["changes"])
+    assert data["folders"] == [
+        dict(id=c.b, name="History", total=2),
+        dict(id=c.a, name="Drama", total=1),
+    ]
+    other = client.get(url, headers=c.other).json()
+    assert other["quality"]["total"] == 0 and other["folders"] == []

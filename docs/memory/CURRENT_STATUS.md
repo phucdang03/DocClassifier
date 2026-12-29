@@ -1,5 +1,7 @@
 # Trạng thái bàn giao
 
+Sprint 37 trên feat/sprint-37 từ c8a709d. [Sắp xếp thông minh](../sprint37.md) đã thử cục bộ. Nhánh bao gồm Sprint 36 còn thiếu trên main 3797537. Chưa phát hành.
+
 Sprint 36 trên feat/sprint-36 phát triển từ feat/sprint-35 (32c2bc4, PR #30). [Gợi ý kết hợp](../sprint36.md) đã thử cục bộ. Chưa phát hành.
 
 Sprint 35 trên feat/sprint-35 từ main d5d1534 sau PR #29. [Kết quả](../sprint35.md) trên 40 trích đoạn công khai và vi94. Chưa phát hành.
