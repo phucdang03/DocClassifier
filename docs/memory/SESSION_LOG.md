@@ -1,5 +1,9 @@
 # Nhật ký bàn giao
 
+## Sprint 44 · feat/sprint-44 từ f33f9ce
+
+Chốt challenge44 ở 79206f1, sửa adaptive và evaluate42, thêm evaluate44 cùng test_sprint44 ở ee80c8a. Tách blind44 sau khi chốt quy tắc ở b4250c1. Ruff đạt, 46 ca liên quan đạt. Sửa ca kiểm thử hạn mức hội thoại dùng lẫn thời hạn hai báo giá. [Lệnh đo và kết quả E5 cục bộ](../sprint44.md). Kiểm tra CI trước khi hợp nhất, chưa UAT.
+
 ## Sprint 43
 
 feat/sprint-43 từ 20eb818, multi43 ở 97c8d22. Sửa adaptive và evaluate42, bổ sung evaluate43 và test_sprint43. Ruff đạt, pytest 314 đạt / 6 bỏ qua (liên kết Windows, OCR và boto3). [Đối chứng](../sprint43.md) dùng E5 cục bộ. Xác minh CI trên PR và main. UAT nghiệp vụ còn mở.

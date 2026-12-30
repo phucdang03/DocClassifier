@@ -1,5 +1,9 @@
 # Quyết định
 
+## Sprint 44
+
+Giữ tín hiệu mở đầu và không loại phủ định nghĩa vụ. Hiệu chuẩn đẳng điệu chỉ dùng ngoại tuyến vì kết quả đánh giá chéo chưa nhất quán. Không tự lưu nhãn.
+
 ## Sprint 43
 
 Tách hiệu chuẩn cho vi94 bốn nhãn và Wikipedia năm nhãn. Brier trên wiki42 tăng khi dùng mức căn cứ, nên tiếp tục chỉ đo ngoại tuyến. Không tự lưu nhãn.

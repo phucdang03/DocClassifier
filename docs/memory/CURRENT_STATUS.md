@@ -1,5 +1,9 @@
 # Trạng thái bàn giao
 
+## Sprint 44
+
+[Phân loại theo ngữ cảnh](../sprint44.md) trên feat/sprint-44 từ f33f9ce. E5 trên blind44 giảm nhãn thừa từ 6 còn 3, vẫn thiếu 2. Chưa phát hành.
+
 ## Sprint 43
 
 [Sprint 43](../sprint43.md) trên feat/sprint-43 từ 20eb818. E5 tăng recall 40% → 60% trên 15 cặp giả lập. Precision wiki42 giảm 90,48% → 87,50%. Giữ mở UAT, hoãn phát hành.

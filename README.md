@@ -1,5 +1,7 @@
 # DocClassifier
 
+[Phân loại đa nhãn theo ngữ cảnh](docs/sprint44.md) · Đánh giá câu loại trừ, mất xuống dòng và độ tin cậy.
+
 [Tổng hợp nhiều nguồn bằng LLM](docs/sprint39.md) · Xem trích đoạn, dự trù chi phí và xác nhận từng lần. Mặc định xử lý cục bộ.
 
 [Hội thoại tài liệu](docs/sprint38.md) · Hỏi tiếp trên nhiều tệp, đối chiếu trích dẫn, đề xuất nhãn và thư mục.

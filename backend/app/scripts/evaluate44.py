@@ -68,8 +68,8 @@ def evaluate(groups, encoder):
         result = {"cv_brier": cross_validate(public, new)}
         for name, rows in details.items():
             result[name] = [metrics(rows, k) for k in (old, new)]
-            if name == "challenge44":
-                result["held_out"] = {
+            if name in {"challenge44", "blind44"}:
+                result[name + "_calibration"] = {
                     kind: reliability(rows, new, model) for kind, model in models.items()
                 }
             if name == "multi43":
@@ -91,6 +91,7 @@ def main():
         "wiki42": public_rows(args.wiki42, sprint=42),
         "multi43": fixture("multi43.jsonl"),
         "challenge44": fixture("challenge44.jsonl"),
+        "blind44": fixture("blind44.jsonl"),
     }
     report = evaluate(groups, encoder)
     vi = score(fixture("vi94.jsonl", "test"), encoder, compare_context=True)

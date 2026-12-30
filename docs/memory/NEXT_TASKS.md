@@ -1,5 +1,9 @@
 # Tiếp theo
 
+## Sprint 44
+
+Đánh giá riêng trường hợp phủ định nhiều lớp, OCR mất cả dấu câu và tài liệu nhiều chủ đề có phép. Đối chiếu người gắn nhãn độc lập, không dùng blind44 để tuyên bố chất lượng trên hồ sơ thật.
+
 ## Sprint 43
 
 Kiểm tra thêm ca mất xuống dòng, nhãn thừa ở văn bản một chủ đề và phủ định trên hồ sơ đa nhãn có phép. Cần đánh giá chéo và bộ kiểm tra mới trước khi áp dụng hiệu chuẩn.

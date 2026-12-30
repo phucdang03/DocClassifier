@@ -1,5 +1,9 @@
 # Lịch sử thay đổi DocClassifier
 
+## Sprint 44
+
+Lọc chủ đề bị loại trừ và khôi phục nhãn ở câu cuối khi mất xuống dòng. [Đánh giá trên các bộ đối chứng](docs/sprint44.md).
+
 ## Sprint 43
 
 Phục hồi nhãn phụ khi nhiều cụm từ cùng chủ đề xuất hiện gần nhau trên một dòng muộn. Thêm [đánh giá hiệu chuẩn ngoại tuyến](docs/sprint43.md).

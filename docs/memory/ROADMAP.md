@@ -1,4 +1,8 @@
-# Lộ trình DocClassifier từ Sprint 11 đến Sprint 43
+# Lộ trình DocClassifier từ Sprint 11 đến Sprint 44
+
+## Sprint 44
+
+R44.1 xử lý câu cuối. R44.2 loại trừ và nhãn yếu. R44.3 thử tập tách riêng. R44.4 [đánh giá chéo hiệu chuẩn](../sprint44.md).
 
 ## Sprint 43
 
