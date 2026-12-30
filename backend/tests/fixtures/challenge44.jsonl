@@ -1,0 +1,20 @@
+{"case":"flat","labels":["Công nghệ","Tài chính"],"text":"Báo cáo công nghệ ghi nhận máy chủ bị gián đoạn trong đêm. Nhóm trực đã khôi phục dữ liệu từ bản sao lưu và lập biên bản ngay sau khi hoàn tất. Bản ghi thời gian được chuyển cho trưởng nhóm để xác nhận lần cuối trước khi đóng yêu cầu. Đội kế toán đối chiếu các hóa đơn thuê ngoài, kiểm tra số dư rồi lập lệnh thanh toán cho nhà cung cấp."}
+{"case":"flat","labels":["Nhân sự","Giáo dục"],"text":"Đợt tuyển dụng trợ giảng kết thúc vào ngày thứ tư với sáu ứng viên đạt vòng phỏng vấn. Mỗi người nhận thông báo riêng qua thư điện tử. Danh sách sẽ được công bố khi những người đã trúng tuyển gửi đủ giấy tờ cho văn phòng khoa. Giáo viên lập kế hoạch giảng dạy, theo dõi tiến độ học tập của sinh viên và chấm bài cuối kỳ."}
+{"case":"flat","labels":["Pháp lý","Công nghệ"],"text":"Hai bên sửa điều khoản bồi thường khi chấm dứt hợp đồng trước hạn. Bản sửa dự kiến được hai đại diện ký vào sáng thứ năm ở trụ sở chi nhánh miền Nam. Vui lòng kiểm tra đủ số trang và chữ ký trên mỗi bản trước khi giao cho bên còn lại. Phụ lục kỹ thuật yêu cầu kiểm thử phần mềm, rà soát mã nguồn và tăng cường bảo mật máy chủ."}
+{"case":"flat","labels":["Giáo dục","Nhân sự"],"text":"Chương trình học bổng cho sinh viên năm cuối ưu tiên đề tài phục vụ cộng đồng. Ban tổ chức công bố kết quả vào tháng tới và chuyển thư đến từng khoa. Đề nghị xác nhận địa chỉ nhận thư trước chiều mai để tránh việc thư bị trả lại. Ban nhân sự sẽ tổ chức phỏng vấn ứng viên, trao đổi thời gian thử việc và mức phụ cấp."}
+{"case":"flat","labels":["Tài chính","Pháp lý"],"text":"Kế toán trình báo cáo doanh thu sau khi trừ chi phí vận hành trong tháng. Sổ theo dõi từng đợt phải kèm phiếu xác nhận của cửa hàng và số trang liên tục. Người phụ trách gửi bản cuối cùng vào ngày làm việc thứ ba của tuần tới để lãnh đạo xem xét. Luật sư rà lại hợp đồng, bổ sung điều khoản giải quyết tranh chấp tại tòa án."}
+{"case":"exclude","labels":["Giáo dục"],"text":"Khoa Giáo dục gửi giáo viên lịch giảng dạy và đề cương ôn thi. Thông báo này không đề cập đến ngân sách, chi phí và hóa đơn."}
+{"case":"exclude","labels":["Tài chính"],"text":"Báo cáo tài chính ghi rõ doanh thu và lợi nhuận. Phạm vi không bao gồm việc tuyển dụng và phỏng vấn ứng viên."}
+{"case":"exclude","labels":["Công nghệ"],"text":"Nhóm công nghệ cập nhật phần mềm trên máy trạm. Không liên quan đến hợp đồng hay tranh chấp."}
+{"case":"exclude","labels":["Pháp lý"],"text":"Hồ sơ pháp lý về tranh chấp bản quyền không bàn về học bổng hoặc sinh viên."}
+{"case":"exclude","labels":["Nhân sự"],"text":"Kế hoạch nhân sự và lịch tuyển dụng nhân viên. Không xét đến phần mềm hay bảo mật dữ liệu."}
+{"case":"affirm","labels":["Pháp lý"],"text":"Hợp đồng quy định bên nhận không được vi phạm điều khoản bảo mật thông tin."}
+{"case":"affirm","labels":["Nhân sự"],"text":"Nhân viên không được tự ý nghỉ phép trong thời gian thử việc."}
+{"case":"affirm","labels":["Giáo dục"],"text":"Không chỉ có học bổng, sinh viên còn được hỗ trợ tài liệu học tập."}
+{"case":"affirm","labels":["Công nghệ"],"text":"Chưa sao lưu dữ liệu máy chủ. Không được tắt máy khi phần mềm đang chạy."}
+{"case":"affirm","labels":["Tài chính"],"text":"Hóa đơn chưa được thanh toán vì số dư không đủ."}
+{"case":"outside","labels":[],"text":"Đây là bản tin thời tiết, không phải tài liệu về tài chính hoặc nhân sự."}
+{"case":"outside","labels":[],"text":"Hướng dẫn chăm sóc hoa lan. Không đề cập đến công nghệ, phần mềm hoặc dữ liệu."}
+{"case":"outside","labels":[],"text":"Lịch tập múa không liên quan đến giáo dục hay học bổng."}
+{"case":"outside","labels":[],"text":"Bản đồ đường mòn không bao gồm quy định pháp lý hay điều khoản hợp đồng."}
+{"case":"outside","labels":[],"text":"Dự báo gió mùa. Không bàn về kế toán, ngân sách và dòng tiền."}
