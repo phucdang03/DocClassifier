@@ -11,7 +11,7 @@ from app.scripts.evaluate41 import public_rows
 from app.services import adaptive, e5
 
 
-def score(rows, encoder, *, compare_recall=False):
+def score(rows, encoder, *, compare_recall=False, compare_context=False):
     names = sorted({name for _, truth, _ in rows for name in truth})
     labels = [SimpleNamespace(id=i, name=n, description=None) for i, n in enumerate(names)]
     group = SimpleNamespace(owner_id=1)
@@ -34,14 +34,18 @@ def score(rows, encoder, *, compare_recall=False):
                     text,
                     labels,
                     (lambda batch: cached(tuple(batch))) if model is not None else None,
-                    use_precision=enabled or compare_recall,
-                    use_recall=enabled and compare_recall,
+                    use_precision=enabled or compare_recall or compare_context,
+                    use_recall=(enabled and compare_recall) or compare_context,
+                    use_context=enabled and compare_context,
                 )
                 if "encoder_error" in result["unavailable"]:
                     raise RuntimeError("E5 unavailable")
-                version = (42 if compare_recall else 41) + int(enabled)
+                version = (43 if compare_context else 42 if compare_recall else 41) + int(enabled)
                 entry[f"{name}_{version}"] = [
-                    dict(name=m["name"], level=m["confidence"] if enabled else None)
+                    dict(
+                        name=m["name"],
+                        level=m["confidence"] if enabled or compare_context else None,
+                    )
                     for m in result["matches"]
                 ]
         details.append(entry)

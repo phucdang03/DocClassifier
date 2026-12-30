@@ -38,6 +38,44 @@ def compile_signal(terms):
 SIGNAL_PATTERNS = {key: compile_signal(value) for key, value in SIGNALS.items()}
 
 
+# Explicit topic exclusions only. "Không được", "chưa" and "không chỉ" can
+# express obligations, pending actions and inclusion respectively.
+EXCLUSION = re.compile(
+    r"(?<!\w)không\s+(?:đề cập(?:\s+đến)?|bao gồm|liên quan(?:\s+đến)?|"
+    r"bàn về|xét đến|phải (?:là )?tài liệu về)(?!\w)"
+    r"(?:(?!\b(?:nhưng|tuy nhiên|thay vào đó|mà là)\b)[^.!?;\n]){0,240}",
+    re.I,
+)
+
+
+def contextual_text(text):
+    # Replace excluded text with punctuation, not spaces that could join phrases.
+    return EXCLUSION.sub(lambda m: "·" * len(m.group()), text)
+
+
+def final_topic(text, pattern):
+    """A lost paragraph break needs stronger evidence than an intact line."""
+    tail = text.rstrip()
+    if not tail.endswith((".", "!", "?")):
+        return None
+    boundary = max(tail.rfind(mark, 0, len(tail) - 1) for mark in ".!?")
+    start = boundary + 1
+    if start < 180 or not 50 <= len(tail) - start <= 240:
+        return None
+    return nearby_terms(tail, pattern, start, 3)
+
+
+def nearby_terms(text, pattern, start, minimum):
+    hits = {}
+    for match in pattern.finditer(text, start):
+        key = " ".join(match.group().casefold().split())
+        hits[key] = match.start()
+        hits = {k: v for k, v in hits.items() if match.start() - v <= 160}
+        if len(hits) >= minimum:
+            return min(hits.values()), match.end()
+    return None
+
+
 def topic_signals(text, labels):
     for label in labels:
         pattern = SIGNAL_PATTERNS.get(label.name.casefold())
@@ -160,13 +198,8 @@ def section_signal(text, pattern):
         offset += len(line)
         if start < 180:
             continue
-        hits = {}
-        for match in pattern.finditer(line):
-            key = " ".join(match.group().casefold().split())
-            hits[key] = match.start()
-            hits = {k: pos for k, pos in hits.items() if match.start() - pos <= 160}
-            if len(hits) >= 2:
-                return start + min(hits.values()), start + match.end()
+        if span := nearby_terms(line, pattern, 0, 2):
+            return start + span[0], start + span[1]
     return None
 
 
@@ -207,6 +240,7 @@ def suggest(
     use_phrases=True,
     use_precision=True,
     use_recall=True,
+    use_context=True,
 ):
     active = {item.id: item.name for item in labels}
     evidence = defaultdict(list)
@@ -220,8 +254,19 @@ def suggest(
             weight[label] += points
 
     # A single common word in a multi-word name can swamp stronger signals.
-    lexical = discovery.rank(text, labels)
-    prefix = text[: discovery.LIMIT]
+    original = text[: discovery.LIMIT]
+    contextual = use_context and use_precision and use_recall and use_phrases
+    prefix = contextual_text(original) if contextual else original
+    lexical = discovery.rank(prefix, labels)
+    excluded_only = set()
+    if prefix != original:
+        for label in labels:
+            name = label.name.casefold()
+            if label.description or name not in SIGNAL_PATTERNS:
+                continue
+            mentions = compile_signal(name + "|" + SIGNALS[name])
+            if mentions.search(original) and not mentions.search(prefix):
+                excluded_only.add(label.id)
     opening = set() if use_precision and len(prefix) >= 300 else None
     for hit in lexical:
         phrase = r"\s+".join(map(re.escape, hit["name"].split()))
@@ -234,7 +279,7 @@ def suggest(
                 "keyword",
                 hit["score"],
                 1 + hit["score"],
-                excerpt=discovery.excerpt(prefix, match.start(), match.end()),
+                excerpt=discovery.excerpt(original, match.start(), match.end()),
             )
     if examples is not None:
         sources.append("history")
@@ -269,19 +314,43 @@ def suggest(
             else:
                 sources.append("semantic")
                 for label, score in matches.items():
-                    add(label, "semantic", score, 1 + score)
+                    if label not in excluded_only:
+                        add(label, "semantic", score, 1 + score)
     # Only coherent late sections may supply an additional vote alongside E5.
     sections = set()
     if use_phrases and "model" not in sources and (use_precision or "semantic" not in sources):
-        for lid, count, phrase, excerpt in topic_signals(prefix, labels):
+        signals = list(topic_signals(prefix, labels))
+        recovered = {}
+        if contextual and opening is not None:
+            for lid, count, _, _ in signals:
+                if count >= 3 and (
+                    span := final_topic(prefix, SIGNAL_PATTERNS[active[lid].casefold()])
+                ):
+                    recovered[lid] = span
+        for lid, count, phrase, excerpt in signals:
             section = None
             if use_recall and opening is not None and count >= 2:
                 section = section_signal(prefix, SIGNAL_PATTERNS[active[lid].casefold()])
+            if not section:
+                section = recovered.get(lid)
             if section:
                 sections.add(lid)
+            # Keep an independently supported opening topic when the last
+            # sentence would otherwise be the only suggestion alongside E5.
+            strong_start = (
+                bool(recovered)
+                and len(
+                    {
+                        " ".join(m.group().casefold().split())
+                        for m in SIGNAL_PATTERNS[active[lid].casefold()].finditer(prefix[:180])
+                    }
+                )
+                >= 3
+            )
             if (
                 "semantic" in sources
                 and lid not in sections
+                and not strong_start
                 and not any(e["source"] == "semantic" for e in evidence.get(lid, ()))
             ):
                 continue
@@ -289,10 +358,12 @@ def suggest(
                 opening.add(lid)
             if "phrase" not in sources:
                 sources.append("phrase")
+            start = prefix.find(phrase)
+            end = start + len(phrase)
             if section and lid not in opening:
                 start, end = section
-                excerpt = discovery.excerpt(prefix, start, end)
                 phrase = SIGNAL_PATTERNS[active[lid].casefold()].match(prefix, start).group()
+            excerpt = discovery.excerpt(original, start, end)
             add(lid, "phrase", count, 0.6 + 0.1 * count, phrase=phrase, excerpt=excerpt)
     if not use_precision and not weight and lexical:
         hit = lexical[0]
@@ -308,6 +379,28 @@ def suggest(
     for lid in opening or ():
         weight[lid] += 0.3
     order = sorted(weight, key=lambda lid: (-weight[lid], lid))
+    # Preserve a leading single signal (often the subject) and suppress only
+    # weak trailing mentions after three distinct terms from the main topic.
+    dominant = min(
+        (
+            prefix.find(e["phrase"])
+            for lid in order
+            for e in evidence[lid]
+            if e["source"] == "phrase" and e["score"] >= 3
+        ),
+        default=None,
+    )
+    if contextual and dominant is not None:
+        order = [
+            lid
+            for lid in order
+            if not (
+                len(evidence[lid]) == 1
+                and evidence[lid][0]["source"] == "phrase"
+                and evidence[lid][0]["score"] == 1
+                and prefix.find(evidence[lid][0]["phrase"]) > dominant
+            )
+        ]
     if use_precision:
         order = select_candidates(order, evidence, opening, sections)
     else:
