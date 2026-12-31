@@ -324,10 +324,9 @@ def test_synthesis_approval_and_isolation(client, case, monkeypatch, session_fac
     assert not any(s in str(sent) for s in ["9 triệu", "Bí mật", "a.txt", "revision", "filename"])
     assert submit(approval=approval).status_code == 409
     other = submit().json()["preview"]
-    assert (
-        submit(approval={**approval, "nonce": other["nonce"], "token": other["token"]}).status_code
-        == 429
-    )
+    # The second preview may be issued in the next second. Use all its fields.
+    second = {k: other[k] for k in ("nonce", "token", "expires")}
+    assert submit(approval={**second, "consent": True}).status_code == 429
     with session_factory() as db:
         assert db.scalar(select(AnalysisCall)).micro_usd == preview["micro_usd"]
         db.get(DocumentContent, doc).text = "Đã sửa"
